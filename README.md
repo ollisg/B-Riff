@@ -8,7 +8,7 @@ A bass guitar riff trainer that runs in the browser. It listens through the micr
 
 Open the link in Chrome on a computer, allow the microphone, pick a riff and press start.
 
-There is nothing to install. The sound is analysed on your own computer and is not sent anywhere. Your best takes stay in the Hall of Fame of that browser. An internet connection is only needed to open the page, for the font and for downloading a recording as an MP3.
+There is nothing to install. The sound is analysed on your own computer and is not sent anywhere, unless you attach a recording to feedback yourself. Your best takes stay in the Hall of Fame of that browser. An internet connection is only needed to open the page, for the font, for downloading a recording as an MP3 and for sending feedback.
 
 To play without the website, download [`b-riff.html`](b-riff.html) (**Download raw file** on GitHub) and open it in Chrome.
 
@@ -20,6 +20,20 @@ Turn off calls and other sounds while you play. If you use speakers, the app che
 2. **Play along.** The tempo rises towards the original after every take. After a good take you play the riff twice in a row. The run ends when the score of a single take drops, and your best take gives the grade.
 
 The default tuning is A4 = 432 Hz. Change it from the **Tuning** menu, for example to 440 Hz.
+
+## Feedback and your data
+
+The **Feedback** button is in the bottom right corner. You do not need an account. You can also [open an issue](https://github.com/OlliSG/B-Riff/issues) on GitHub, where everything is public.
+
+When you send feedback, this data is sent to the maker of B-Riff through [Tally](https://tally.so), a form service:
+
+- the boxes you tick and the text you write
+- one audio or image file, if you add one (at most 10 MB)
+- technical details: browser version, window size, page version, the chosen riff, the messages on the screen, and the latest errors and warnings from the browser console
+
+The technical details are plain text of at most 1500 characters. They go in their own field, separate from your message. You can read and edit them first, or untick **Attach technical details** to leave them out. They are passed to Tally when you press **Continue**, and the rest is sent when you press **Submit**. If you do not use the button, nothing is sent to Tally. Tally handles the data under its own [privacy policy](https://tally.so/help/privacy-policy).
+
+The app has no visitor tracking.
 
 ## Develop
 
