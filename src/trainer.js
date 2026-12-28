@@ -1,0 +1,227 @@
+// Riffitreeni: kohdistaa soitetut sävelet riffiin, arvioi yrityksen ja päättää seuraavan askeleen.
+// Ei DOM-riippuvuuksia: sama koodi toimii selaimessa ja Nodessa.
+(function (root) {
+const { noteName } = root.Bass, OPEN = { E: 28, A: 33, D: 38, G: 43 };
+const med = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+// sävel: kieli+nauha, alku iskuina, kesto iskuina
+const N = str => str.trim().split(/\s+/).map(q => { const [p, b, d] = q.split('/'), s = p[0], f = +p.slice(1); return { s, f, midi: OPEN[s] + f, b: +b, d: +d }; });
+const RIFFS = [
+  { id: 'seven', name: 'Seven Nation Army', by: 'The White Stripes', bpm: 124, beats: 8, train: 'tight rhythm, full length on long notes, shifts along one string', notes: N('A7/0/1.5 A7/1.5/.5 A10/2/.75 A7/2.75/.75 A5/3.5/.5 A3/4/2 A2/6/2') },
+  { id: 'dust', name: 'Another One Bites the Dust', by: 'Queen', bpm: 110, beats: 8, train: 'rests, muting, short clean notes', notes: N('E0/0/.5 E0/1/.5 E0/2/.5 E0/3.75/.25 E0/4/.4 E0/4.5/.4 E3/5/.4 E0/5.5/.25 E5/5.75/.5') },
+  { id: 'smoke', name: 'Smoke on the Water', by: 'Deep Purple', bpm: 112, beats: 16, train: 'clean note changes, rests', notes: N('E3/0/.9 A1/1/.9 A3/2/1.4 E3/3.5/.9 A1/4.5/.9 A4/5.5/.5 A3/6/1.8 E3/8/.9 A1/9/.9 A3/10/1.4 A1/11.5/.9 E3/12.5/2') },
+  { id: 'under', name: 'Under Pressure', by: 'Queen and David Bowie', bpm: 114, beats: 4, train: 'fast repeats, muting, an exact rest', notes: N('A5/0/.5 A5/.5/.5 A5/1/.5 A5/1.5/.25 A5/1.75/.25 A5/2/.5 E5/2.5/.5') },
+  { id: 'billie', name: 'Billie Jean', by: 'Michael Jackson', bpm: 117, beats: 4, train: 'steady pulse, even volume, stamina', notes: N('E2/0/.5 A4/.5/.5 D2/1/.5 D4/1.5/.5 D2/2/.5 A4/2.5/.5 A2/3/.5 A4/3.5/.5') },
+  { id: 'without', name: 'With or Without You', by: 'U2', bpm: 110, beats: 16, train: 'even eighth notes, quiet position shifts', notes: ['A5', 'E5', 'E7', 'E3'].flatMap((p, k) => N(Array.from({ length: 8 }, (_, i) => `${p}/${k * 4 + i * .5}/.5`).join(' '))) },
+  { id: 'feel', name: 'Feel Good Inc.', by: 'Gorillaz', bpm: 139, beats: 16, train: 'syncopation, notes that land between the beats, long held notes', notes: N('E0/0/.9 E0/1.5/.45 E2/2/.45 E3/2.5/.9 A3/3.5/.9 A2/4.5/3 A0/8/.9 A0/9.5/.45 A3/10/.45 A2/10.5/.9 E3/11.5/.9 E0/12.5/2.5') },
+  { id: 'sunshine', name: 'Sunshine of Your Love', by: 'Cream', bpm: 116, beats: 8, train: 'heavy groove, playing off the beat, the blues scale', notes: N('A5/0/.45 A5/.5/.45 A3/1/.45 A5/1.5/.6 E5/2.5/.6 E4/3.5/.6 E3/4.5/.7 A5/5.5/.45 A8/6/.9 A5/7/.9') },
+  { id: 'money', name: 'Money', by: 'Pink Floyd', bpm: 120, beats: 7, bar: 7, train: 'counting to seven, big string jumps, shuffle feel', notes: N('A2/0/.8 G4/1/.6 D4/1.67/.3 A2/2/.8 E2/3/.8 A0/4/.8 A2/5/.6 A2/5.67/.3 D0/6/.8') },
+  { id: 'comeas', name: 'Come As You Are', by: 'Nirvana', bpm: 120, beats: 10, train: 'crossing between two strings, even eighth notes, half-step moves', notes: N('E0/.5/.45 E0/1/.45 E1/1.5/.45 E2/2/.9 A0/3/.45 E2/3.5/.45 A0/4/.45 E2/4.5/.45 E2/5/.45 E1/5.5/.45 E0/6/.45 A2/6.5/.45 E0/7/.45 E0/7.5/.9 A2/8.5/.45') },
+  { id: 'together', name: 'Come Together', by: 'The Beatles', bpm: 83, beats: 8, train: 'reaching across all four strings, quick sixteenth notes, long held notes', notes: N('E10/0/.45 E10/.5/.45 A12/1/.25 G10/1.25/.25 D12/1.5/1.4 E10/4/.45 E10/4.5/.45 A12/5/.25 G10/5.25/.25 D12/5.5/1.4') },
+  { id: 'chameleon', name: 'Chameleon', by: 'Herbie Hancock', bpm: 108, beats: 8, train: 'jazz-funk, chromatic walk-ups, syncopated sixteenth notes', notes: N('E3/.5/.45 E4/1/.45 E5/1.5/.45 E6/2/.7 D6/2.75/.25 D8/3.5/.45 A3/4.5/.45 A4/5/.45 A5/5.5/.45 A6/6/.7 D8/6.75/.25 G6/7.5/.45') },
+  { id: 'allblues', name: 'All Blues', by: 'Miles Davis', bpm: 138, beats: 12, bar: 3, train: 'jazz in 6/8, one click is an eighth note, smooth rocking lines, long roots', notes: N('E3/0/2.8 D0/3/.9 D2/4/.9 D0/5/.9 D3/6/2.8 D0/9/.9 D2/10/.9 D0/11/.9') }
+];
+const repeat = (r, n) => Array.from({ length: n }, (_, k) => r.notes.map(q => ({ ...q, b: q.b + k * r.beats }))).flat();
+const nm = m => noteName(m).replace(/-?\d+$/, '');
+
+// Soitetut sävelet tarkkoina korkeuksina; saman näppäyksen kahtia jakautunut havainto yhdistetään
+const fresh = n => !n.legato && !(n.rise < 4.5); // oikea uusi näppäys nostaa tasoa selvästi (oikeilla nauhoilla yli 12 dB), sormen kosketus tai jälkisointi ei
+function heard(engine, from, minGap) {
+  const out = [];
+  const lvl = med(engine.notes.filter(n => n.t >= from && !n.legato).map(n => n.db)); // hiljaiset jälkisoinnit pois
+  for (const n of engine.notes) {
+    if (n.t < from || n.db < lvl - (n.legato && n.end - n.t < .6 ? 12 : 16)) continue; const m = n.m ?? (n.p.length >= 3 ? med(n.p.map(q => q[1])) : null), age = (n.end ?? engine.time) - n.t;
+    if (m === null && (!n.done || n.db < lvl - 8)) continue; if (m > 58) continue; // metronomin napse, ei riffien alueella
+    const l = out[out.length - 1], same = l && m !== null && l.m !== null && Math.abs(((m - l.m) % 12 + 18) % 12 - 6) < .5;
+    if (same && n.t - l.t < minGap) { l.end = n.end ?? engine.time; l.done = n.done; l.buzz = n.buzz && n.end - n.t > .3; continue; }
+    out.push({ db: n.db, rise: n.rise, t: n.t, end: n.end ?? engine.time, m, done: n.done, buzz: n.buzz, legato: n.legato, poly: n.poly || [], age });
+  }
+  return out;
+}
+const dist = (m, e, off) => { if (m === null) return 99; const d = m - off / 100 - e; return Math.min(Math.abs(d), Math.abs(d - 12), Math.abs(d + 12)); };
+
+// Mille kielelle kuultu sävel piirretään: ensin odotettu paikka, sitten vapaa kieli, sitten odotetun sävelen kieli
+function spot(m, near) {
+  const r = Math.round(m); for (const q of near) if ((r - q.midi) % 12 === 0 && Math.abs(r - q.midi) <= 12) return { s: q.s, f: q.f };
+  for (const s of 'EADG') if (OPEN[s] === r) return { s, f: 0 };
+  const order = [near[0]?.s, ...'EADG'].filter(Boolean); for (const s of order) { const f = r - OPEN[s]; if (f >= 0 && f <= 14) return { s, f }; }
+  return { s: r < 33 ? 'E' : 'G', f: null };
+}
+
+// Kierros kiinteässä tempossa: iskun 0 aika t0 ja iskun kesto k sekunteina. Toimii myös kesken kierroksen.
+function evalGrid(engine, exp, t0, k, now = engine.time, again = 0, cap = .35) {
+  const w = engine.warp || (t => t); // mikrofonin hukkaamat palat pois ajoista (ClickEar)
+  const gaps = exp.slice(1).map((e, i) => e.b - exp[i].b), end = exp[exp.length - 1].b + exp[exp.length - 1].d, W = Math.min(1, Math.max(.6, .3 / k));
+  const obs = heard(engine, t0 - .5 * k, Math.min(.24, .6 * Math.min(...gaps) * k)).filter(n => n.t < t0 + (end + .4) * k).map(n => ({ ...n, b: (w(n.t) - t0) / k, eb: (w(n.end) - t0) / k })), O = obs.length, E = exp.length;
+  let best = null;
+  for (const off of new Set([engine.offset, 0, -50, 45])) {
+    const S = Array.from({ length: O + 1 }, () => new Float64Array(E + 1)), B = Array.from({ length: O + 1 }, () => new Uint8Array(E + 1));
+    for (let j = 1; j <= E; j++) { S[0][j] = -.3 * j; B[0][j] = 2; } for (let i = 1; i <= O; i++) { S[i][0] = S[i - 1][0] - .2; B[i][0] = 3; }
+    for (let i = 1; i <= O; i++) for (let j = 1; j <= E; j++) {
+      const o = obs[i - 1], d = Math.abs(o.b - exp[j - 1].b), ok = dist(o.m, exp[j - 1].midi, off) <= .5, a = S[i - 1][j - 1] + (d > W ? -9 : ok ? 1 - .5 * d / W : o.m !== null && d < .5 * W ? -.35 : -9), b = S[i][j - 1] - .3, c = S[i - 1][j] - .2;
+      S[i][j] = Math.max(a, b, c); B[i][j] = S[i][j] === a ? 1 : S[i][j] === b ? 2 : 3;
+    }
+    if (!best || S[O][E] > best.score + (Math.abs(off) >= 45 && off !== engine.offset ? 1.5 : .01)) /* puolikas askel vain, kun koko basso on selvästi siinä vireessä; muuten väärä nauha menisi oikeasta */ best = { score: S[O][E], S, B, off };
+  }
+  const map = Array(E).fill(null), extra = []; let i = O, j = E;
+  while (i > 0 || j > 0) { const b = best.B[i][j]; if (b === 1) { map[j - 1] = i - 1; i--; j--; } else if (b === 2) j--; else { extra.push(i - 1); i--; } }
+  for (const o of [...extra].sort((a, b) => a - b)) { const n = obs[o], q = obs[o - 1]; if (q && q.m !== null && (n.m === null ? n.db < q.db : !fresh(n) && Math.abs(n.m - q.m) < .6) && n.t - q.end < .06) { q.end = n.end; q.eb = n.eb; q.done = n.done; n.tail = true; } } // sama näppäys soi edelleen
+  for (const o of extra.filter(o => obs[o].tail).sort((a, b) => a - b)) { let i = o - 1; while (i >= 0 && obs[i].tail) i--; if (i >= 0) { obs[i].eb = Math.max(obs[i].eb, obs[o].eb); obs[i].end = Math.max(obs[i].end, obs[o].end); obs[i].done = obs[o].done; } }
+  const nowB = (now - t0) / k, R = { exp, faults: [], marks: [], state: Array(E).fill(''), hits: 0, bpm: 60 / k, spread: 0 }, name = m => nm(Math.round(m - best.off / 100)), dev = [];
+  map.forEach((o, i) => { if (o !== null && dist(obs[o].m, exp[i].midi, best.off) <= .5) dev.push(obs[o].b - exp[i].b); });
+  const mid = dev.length >= 3 ? med(dev) : 0, shift = Math.sign(mid) * Math.min(Math.abs(mid), (again ? .3 * cap : cap) / k); // pieni tasainen viive on laitteen, ei soittajan
+  if (!again && Math.abs(shift) * k > .06) { const q = evalGrid(engine, exp, t0 + shift * k, k, now, 1, cap); q.shift += shift * k; q.applied += shift * k; return q; } // tasainen viive pois ja kohdistus uudestaan
+  R.shift = mid * k; R.applied = shift * k; R.synced = cap < .2; /* metronomin viive mitattu: loppu viive on soittajan */ const near = b => [...exp].sort((x, y) => Math.abs(x.b - b) - Math.abs(y.b - b)).slice(0, 2), idx = b => exp.reduce((a, e, i) => e.b <= b + .1 ? i : a, 0), used = [], loud = med(obs.filter(o => o.m !== null).map(o => o.db));
+  map.forEach((o, i) => {
+    const e = exp[i]; if (o === null) { if (nowB > e.b + W + .15 / k) { R.state[i] = 'miss'; R.faults.push({ i, type: 'miss' }); R.marks.push({ i, kind: 'miss', s: e.s, f: e.f, b: e.b, d: e.d }); } return; }
+    const n = obs[o], b = n.b - shift, len = Math.max(.1, n.eb - n.b);
+    if (dist(n.m, e.midi, best.off) > .5) { R.state[i] = 'wrong'; R.faults.push({ i, type: 'wrong', got: name(n.m) }); R.marks.push({ i, kind: 'wrong', ...spot(n.m - best.off / 100, [e]), b, d: len, got: name(n.m) }); return; }
+    R.hits++; R.state[i] = 'hit'; used.push([i, n]); const d = b - e.b, off = Math.abs(d) > Math.max(.22, .09 / k); R.spread += d * d; let kind = 'ok';
+    if (off) { kind = d > 0 ? 'late' : 'early'; R.faults.push({ i, type: kind }); }
+    R.marks.push({ i, kind, s: e.s, f: e.f, b, d: Math.min(len, 4), db: n.db, end: n.done ? b + len : null, cents: (((n.m - e.midi + 6) % 12 + 12) % 12 - 6) * 100 - best.off });
+    const next = exp[i + 1]?.b ?? Infinity, stop = e.b + e.d, gap = next - stop, over = Math.min(b + len, next) - stop, held = `held ${len.toFixed(1)} of ${e.d.toFixed(1)} beats`;
+    if (e.d >= .8 && n.done && len < .5 * e.d && len * k < 1.2) { R.faults.push({ i, type: 'short', held }); R.marks.push({ i, kind: 'short', held, s: e.s, f: e.f, b: b + len, d: Math.max(.2, stop - b - len) }); }
+    if (gap >= .4 && gap < 99 && over > .6 * gap && over * k > .15) { R.faults.push({ i, type: 'long', held }); R.marks.push({ i, kind: 'long', held, s: e.s, f: e.f, b: stop, d: over }); } // soi tauon päälle
+    if (n.buzz) { R.faults.push({ i, type: 'buzz' }); R.marks.push({ i, kind: 'buzz', s: e.s, f: e.f, b, d: len }); }
+    if (n.db < loud - 8) { R.faults.push({ i, type: 'soft' }); R.marks.push({ i, kind: 'soft', s: e.s, f: e.f, b, d: len }); }
+    for (const p of n.poly.slice(0, 1)) { const q = spot(p - best.off / 100, []); R.faults.push({ i, type: 'ring', got: q.f === 0 ? q.s : name(p) }); R.marks.push({ i, kind: 'ring', got: q.f === 0 ? q.s : name(p), ...q, b: b + .2, d: Math.min(len, 1) }); }
+  });
+  for (const o of extra) { const n = obs[o]; if (n.tail) continue; const b = n.b - shift; if (n.m === null) { if (n.done) R.marks.push({ i: idx(b), kind: 'noise', b, d: 0 }), R.faults.push({ i: idx(b), type: 'noise' }); } else { R.faults.push({ i: idx(b), type: 'extra', got: name(n.m) }); R.marks.push({ i: idx(b), kind: 'extra', ...spot(n.m - best.off / 100, near(b)), b, d: Math.max(.1, n.eb - n.b), got: name(n.m) }); } }
+  for (const n of engine.noises) { if (!(n.db > loud - 12)) continue; /* hiljaisempi häly ei kuulu soitossa */ const b = (w(n.t) - t0) / k - shift; if (b > -.4 && b < end + .2 && !obs.some(o => Math.abs(o.t - n.t) < .1)) { R.marks.push({ i: idx(b), kind: 'noise', b, d: 0 }); R.faults.push({ i: idx(b), type: 'noise' }); } }
+  R.spread = Math.sqrt(R.spread / Math.max(1, R.hits)); R.complete = R.hits >= .6 * E; R.offset = best.off; return R;
+}
+
+// Vaihe 1: linja odottaa jokaisen sävelen kohdalla, kunnes oikea sävel kuuluu
+class Wait {
+  constructor(engine, exp, from) { Object.assign(this, { e: engine, exp, from, i: 0, pos: -1, marks: [], seen: new Set(), wrong: 0, at: [], last: null, lastT: -9, badT: -9, run: [], weak: [], skipped: 0 }); }
+  fits(m, e) { return [this.e.offset, 0, -50].some(o => dist(m, e.midi, o) <= .5); }
+  hit(j, t) { const e = this.exp[j]; this.marks.push({ kind: 'ok', s: e.s, f: e.f, b: e.b, d: e.d * .9 }); this.at[j] = t; this.lastT = t; this.last = null; if (!j || dist(e.midi, this.exp[j - 1].midi, 0) > .5) this.weak = []; }
+  fill(j) { // saman sävelen toistot, joista osa erottui heikosti: ajat soittojärjestykseen
+    let a = this.i; while (a > 0 && dist(this.exp[a - 1].midi, this.exp[this.i - 1].midi, 0) < .5) a--; const W = this.weak; for (let k = this.i; k < j; k++) this.hit(k, W[k - this.i]); this.at.slice(a, j).sort((x, y) => x - y).forEach((t, k) => this.at[a + k] = t); this.i = j; this.weak = []; }
+  skip(j) { const e = this.exp[j]; this.marks.push({ kind: 'miss', s: e.s, f: e.f, b: e.b, d: e.d }); this.skipped++; }
+  update() {
+    const lvl = med(this.e.notes.filter(n => n.t >= this.from && !n.legato).map(n => n.db)), N = this.exp.length;
+    for (const n of this.e.notes) {
+      if (n.t < this.from || this.seen.has(n) || this.i >= N) continue; const m = n.m ?? (n.p.length >= 4 ? med(n.p.map(q => q[1])) : null);
+      if (m > 58) { this.seen.add(n); continue; } if (m === null) { if (n.done) { this.seen.add(n); if (n.db > lvl - 10) this.marks.push({ kind: 'noise', b: this.pos + .15, d: 0 }); } continue; }
+      this.seen.add(n); const e = this.exp[this.i], prev = this.exp[this.i - 1], ok = this.fits(m, e);
+      if (n.db < lvl - 10 && !(ok && n.db > lvl - 18 && n.rise >= 12)) continue; // hiljainenkin näppäys kelpaa, jos se on juuri odotettu sävel
+      if (prev && this.fits(m, prev) && (!ok || n.t - this.lastT < .15 || !fresh(n)) && !(fresh(n) && n.t - this.lastT > .4 && this.run.length)) { if (ok && n.t - (this.weak[this.weak.length - 1] ?? this.lastT) > .1) this.weak.push(n.t); if (this.weak.length >= N - this.i && this.exp.slice(this.i).every(q => dist(q.midi, prev.midi, 0) < .5)) { this.fill(N); return 'done'; } continue; } // edellinen sävel soi tai jakautui kahtia; toiston mahdollinen osuma muistiin
+      if (!ok && this.weak.length) { let j = this.i; while (j < N && dist(this.exp[j].midi, prev.midi, 0) < .5) j++; if (j < N && j > this.i && this.weak.length >= j - this.i && this.fits(m, this.exp[j])) { this.fill(j); this.run = []; this.hit(j, n.t); this.i = j + 1; if (this.i < N) continue; return 'done'; } } // nopeat toistot erottuvat heikosti: seuraava sävel vahvistaa, että ne soitettiin
+      if (ok) { this.run = []; this.hit(this.i, n.t); this.i++; if (this.i < N) continue; return 'done'; }
+      const l = this.run[this.run.length - 1]; if (l && n.t - l.t < .2 && Math.abs(l.m - m) < .6) continue; const q = { m, t: n.t, mark: null }; this.run.push(q);
+      if (this.follow()) { if (this.i < N) continue; return 'done'; }
+      if (n.t - this.badT < .25) continue; this.badT = n.t; this.wrong++; const x = m - this.e.offset / 100; this.last = nm(Math.round(x)); q.mark = { kind: 'wrong', ...spot(x, [e]), b: e.b, d: .3, got: this.last }; this.marks.push(q.mark);
+    }
+    return this.i >= N ? 'done' : null;
+  }
+  follow() { // yksi kuulematta jäänyt sävel ei saa pysäyttää linjaa: jos soitto jatkuu riffin mukaan, linja hyppää perään
+    const R = this.run, N = this.exp.length, len = j => { let k = 0; while (k < R.length && j - k >= 0 && this.fits(R[R.length - 1 - k].m, this.exp[j - k])) k++; return k; };
+    const take = (j, k) => { for (let a = 0; a < k; a++) { const q = R[R.length - 1 - a]; if (q.mark) { this.marks.splice(this.marks.indexOf(q.mark), 1); this.wrong--; } } for (let a = k - 1; a >= 0; a--) this.hit(j - a, R[R.length - 1 - a].t); this.i = j + 1; this.run = []; return true; };
+    for (let j = this.i + 2; j < Math.min(N, this.i + 5); j++) { const k = Math.min(len(j), j - this.i); if (k >= 2 && j - k + 1 - this.i <= 2) { for (let a = this.i; a <= j - k; a++) this.skip(a); return take(j, k); } }
+    if (this.i > 3 && len(3) >= 4) { // riffi alkoi alusta
+      if (this.i >= .6 * N) { for (let a = this.i; a < N; a++) this.skip(a); this.i = N; return true; }
+      this.marks.length = 0; R.forEach(q => q.mark = null); this.at = []; this.wrong = 0; this.skipped = 0; return take(3, 4);
+    }
+    return false;
+  }
+  pace() { // tempo, jolla sävelet löytyivät: mediaani ei välitä yksittäisistä etsintätauoista
+    const v = []; for (let j = 1; j < this.at.length; j++) if (this.at[j] !== undefined && this.at[j - 1] !== undefined) v.push(60 * (this.exp[j].b - this.exp[j - 1].b) / (this.at[j] - this.at[j - 1])); return v.length ? med(v) : NaN;
+  }
+}
+
+const WHAT = { soft: 'note too quiet', wrong: 'wrong note', miss: 'note missing', extra: 'extra note', late: 'too late', early: 'too early', short: 'note cut off too soon', long: 'note rang too long', noise: 'scrape or thump', buzz: 'fret buzz', ring: 'another string ringing' };
+const TIP = { long: 'Stop the string when the block ends: lift the finger slightly or rest your palm on it.', wrong: 'Check the fret before you play it.', miss: 'Pluck every note clearly.', extra: 'Mute the strings you are not playing.', late: 'Move your hand early, while the previous note rings.', early: 'Let the beat finish before you change.', short: 'Keep the finger pressed for the whole note.', noise: 'Lighten your grip before you shift.', soft: 'Pluck harder and press the string all the way down.', buzz: 'Press closer to the fret, just behind it.', ring: 'Rest your free fingers on the other strings.' };
+const WEIGHT = { wrong: 10, miss: 10, extra: 6, late: 4, early: 4, short: 3, long: 3, noise: .7, buzz: .7, soft: .7, ring: 1.5 };
+const place = (exp, i, len) => `Note ${(i % len) + 1} (${nm(exp[i].midi)})`;
+
+function points(R) { let p = 100; for (const f of R.faults) p -= WEIGHT[f.type] * 14 / Math.max(7, R.exp.length); p -= Math.max(0, R.spread - .08) * 60; return Math.max(0, Math.round(p * 10) / 10); }
+// alarajat pisteinä; S++ annetaan erikseen vain virheettömästä vedosta täydellä tempolla
+const SCALE = [['S+', 97], ['S', 94], ['S-', 92], ['A+', 89], ['A', 86], ['A-', 83], ['B+', 80], ['B', 76], ['B-', 73], ['C+', 69], ['C', 64], ['C-', 60], ['D+', 55], ['D', 50], ['D-', 45], ['F+', 35], ['F', 22], ['F-', 8], ['F--', 0]];
+const letter = q => SCALE.find(x => q >= x[1])[0];
+function grade(R, ratio) { // pisteet = tarkkuus × tempon osuus alkuperäisestä: puhdas veto puolella tempolla on 50 pistettä
+  const p = points(R), q = Math.round(p * Math.min(1, ratio) * 10) / 10;
+  const g = q >= 99 && R.faults.every(f => f.type === 'noise' || f.type === 'buzz' || f.type === 'soft') ? 'S++' : letter(q);
+  return { grade: g, points: q };
+}
+// Loppuarviointi: asiat, joita yksittäiset virhemerkit eivät kerro. Uusi arvio = uusi rivi tähän; pct 0–100 tai null, jos ei voi arvioida.
+const REVIEW = [{ id: 'volume', name: 'Volume consistency', from: 95, cost: .4, low: 'Uneven volume', check(R) {
+  const v = R.marks.filter(m => m.db !== undefined); if (v.length < 4) return null; const mid = med(v.map(m => m.db)), notes = v.map(m => ({ i: m.i, off: m.db - mid })).sort((a, b) => a.i - b.i);
+  const pct = one(100 * notes.reduce((s, n) => s + Math.max(0, Math.min(1, 1 - (Math.abs(n.off) - 3) / 9)), 0) / notes.length); // 3 dB on tasaista, 12 dB täysin eri tasoa
+  const w = notes.reduce((a, n) => Math.abs(n.off) > Math.abs(a.off) ? n : a), out = Math.abs(w.off) > 3;
+  return { pct, notes: notes.map(n => ({ i: n.i, h: 50 + n.off * 4, off: Math.abs(n.off) > 3 })), tip: out ? `${place(R.exp, w.i, R.exp.length)} stood out most, it was ${one(Math.abs(w.off))} dB ${w.off > 0 ? 'louder' : 'quieter'} than the others. ${w.off > 0 ? 'Pluck it as lightly as the rest.' : 'Give it the same push as the rest.'}` : 'Every note was about equally loud.' };
+} }, { id: 'start', name: 'Note start timing', from: 90, cost: .4, low: 'Loose note starts', check(R) {
+  const add = R.synced ? R.applied * 1000 : 0; return timing(R, 500, 40, R.marks.filter(m => m.db !== undefined).map(m => ({ i: m.i, ms: (m.b - R.exp[m.i].b) * 60000 / R.bpm + add })), 'started');
+} }, { id: 'end', name: 'Note end timing', from: 85, cost: .3, low: 'Loose note endings', check(R) {
+  return timing(R, 1000, 80, R.marks.filter(m => m.db !== undefined && m.end !== null && m.end !== undefined).map(m => { // oikea lopetus on lohkon lopun ja heti seuraavan sävelen alun välissä; viimeinen saa jäädä soimaan
+    const e = R.exp[m.i], stop = e.b + e.d, next = R.exp[m.i + 1]?.b ?? Infinity, hi = next === Infinity || next - stop < .3 ? next : stop; return { i: m.i, ms: (m.end < stop ? m.end - stop : m.end > hi ? m.end - hi : 0) * 60000 / R.bpm }; }), 'ended');
+} }, { id: 'drift', name: 'Tempo steadiness', from: 90, cost: .3, low: 'Drifting tempo', check(R) { // kiihtyykö vai hidastuuko soitto vedon aikana: poikkeamien kulmakerroin (mediaani kaikista pareista)
+  const v = R.marks.filter(m => m.db !== undefined).map(m => [R.exp[m.i].b, m.b - R.exp[m.i].b, m.i]).sort((a, b) => a[0] - b[0]), S = []; for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if (v[j][0] - v[i][0] >= 2) S.push((v[j][1] - v[i][1]) / (v[j][0] - v[i][0]));
+  if (v.length < 6 || S.length < 6) return null; const k = med(S), p = Math.abs(100 * (1 / (1 + k) - 1)), base = med(v.map(q => q[1] - k * q[0])), mid = (v[0][0] + v[v.length - 1][0]) / 2;
+  return { pct: one(Math.max(0, 100 - 5 * p)), notes: v.map(q => { const y = (base + k * q[0] - (base + k * mid)) * 60000 / R.bpm; return { i: q[2], h: 50 + y * .3, off: p > 2 }; }), tip: p < .3 ? 'You kept the same tempo from start to end.' : `You ${k < 0 ? 'sped up' : 'slowed down'} by ${two(p)}% during the take, from ${R.bpm.toFixed(0)} to about ${one(R.bpm / (1 + k))} bpm.${p > 1 ? ' Lean on the click.' : ''}` };
+} }, { id: 'pitch', name: 'Pitch steadiness', from: 90, cost: .3, low: 'Bent notes', check(R) { // painaako sormi kieltä vinoon: verrataan saman kielen muihin säveliin, joten kielen oma viritys ei vaikuta
+  const v = R.marks.filter(m => m.cents !== undefined), out = []; for (const s of new Set(v.map(m => m.s))) { const q = v.filter(m => m.s === s); if (q.length < 3) continue; const c = med(q.map(m => m.cents)); for (const m of q) if (Math.abs(m.cents - c) < 40) out.push({ i: m.i, c: m.cents - c }); /* yli 40 senttiä on eri nauha tai mittausvirhe */ }
+  if (out.length < 4) return null; out.sort((a, b) => a.i - b.i); const avg = out.reduce((s, n) => s + Math.min(50, Math.abs(n.c)), 0) / out.length, w = out.reduce((a, n) => Math.abs(n.c) > Math.abs(a.c) ? n : a);
+  return { pct: one(Math.max(0, 100 - 2.5 * avg)), notes: out.map(n => ({ i: n.i, h: 50 + n.c * 2, off: Math.abs(n.c) > 8 })), tip: `Off by ${one(avg)} cents on average.${Math.abs(w.c) > 8 ? ` ${place(R.exp, w.i, R.exp.length)} was ${one(Math.abs(w.c))} cents ${w.c > 0 ? 'high. Press straight down, without bending the string.' : 'low.'}` : ' No bent notes.'}` };
+} }];
+// Kielten keskinäinen viritys: neuvo, ei vaikuta arvosanaan
+function strings(R) {
+  const S = {}; for (const m of R.marks) if (m.cents !== undefined && Math.abs(m.cents) < 60) (S[m.s] ||= []).push(m.cents); const L = Object.entries(S).filter(q => q[1].length >= 3).map(q => [q[0], med(q[1])]).sort((a, b) => a[1] - b[1]);
+  const d = L.length > 1 ? L[L.length - 1][1] - L[0][1] : 0; return d > 8 ? `Tuning tip, not graded: your ${L[0][0]} string is ${one(d)} cents lower than your ${L[L.length - 1][0]} string.` : '';
+}
+const two = x => Math.round(x * 100) / 100;
+const one = x => Math.round(x * 10) / 10;
+function timing(R, zero, fine, v, verb) { // zero ms = 0 %, fine ms = vielä huomaamaton heitto
+  if (v.length < 4) return null; v.sort((a, b) => a.i - b.i); const avg = v.reduce((s, n) => s + Math.abs(n.ms), 0) / v.length, lean = v.reduce((s, n) => s + n.ms, 0) / v.length, pct = one(100 * v.reduce((s, n) => s + Math.max(0, 1 - Math.abs(n.ms) / zero), 0) / v.length);
+  const w = v.reduce((a, n) => Math.abs(n.ms) > Math.abs(a.ms) ? n : a), side = x => x > 0 ? 'late' : 'early';
+  return { pct, avg: one(avg), notes: v.map(n => ({ i: n.i, h: 50 + n.ms / fine * 12, off: Math.abs(n.ms) > fine })), tip: `Off by ${one(avg)} ms on average${Math.abs(lean) > .5 * avg && avg > 5 ? `, mostly ${side(lean)}` : ''}.${Math.abs(w.ms) > fine ? ` ${place(R.exp, w.i, R.exp.length)} ${verb} ${one(Math.abs(w.ms))} ms ${side(w.ms)}.` : ''}` };
+}
+const word = (p, id) => p >= 95 ? 'Very good' : p >= 88 ? 'Good' : p >= 78 ? 'OK' : { volume: 'Uneven', drift: 'Drifting', pitch: 'Bent' }[id] || 'Loose';
+function review(R) { return REVIEW.map(q => { const r = q.check(R); return r && { id: q.id, name: q.name, low: q.low, ...r, word: word(r.pct, q.id), minus: Math.min(15, one(Math.max(0, q.from - r.pct) * q.cost)) }; }).filter(Boolean); }
+function final(take) { // parhaan vedon arvosana, johon loppuarviointi vaikuttaa
+  const minus = Math.min(30, take.review.reduce((s, r) => s + r.minus, 0)), points = Math.max(0, one(take.points - minus - (minus ? .05 : 0))), g = letter(points); return { ...take, before: take.grade, points, grade: minus ? g : take.grade };
+}
+const ORDER = [...SCALE.map(x => x[0]).reverse(), 'S++'];
+
+const SLOW = 25, LOW = .45; // hitain tempo ja hitain aloitus alkuperäisestä: sitä hitaampi kuulostaa jo eri biisiltä
+// Treenin kulku. Kierrosta ei koskaan keskeytetä: tulos annetaan vasta lopussa.
+class Trainer {
+  constructor(riff) { this.riff = riff; this.stage = 1; this.tempo = Math.round(riff.bpm * .5); this.log = []; this.shift = 0; /* laitteen tasainen viive, s */ this.streak = {}; this.best = null; this.over = false; this.undo = null; this.ignored = new Set(); }
+  exp() { return this.riff.notes; }
+  key(f) { return (f.i % this.riff.notes.length) + f.type; }
+  clean(R) { R.faults = R.faults.filter(f => !this.ignored.has(this.key(f))); return R; }
+  describe(f, exp) { return `${place(exp, f.i, this.riff.notes.length)}: ${f.type === 'ring' && f.got ? `${f.got} string or note rang along` : WHAT[f.type]}${f.held ? ', ' + f.held : ''}${f.got && f.type !== 'ring' ? ', I heard ' + f.got : ''}`; }
+  main(R) { return [...R.faults].sort((a, b) => WEIGHT[b.type] - WEIGHT[a.type] || (this.streak[this.key(b)] || 0) - (this.streak[this.key(a)] || 0) || a.i - b.i)[0] || null; }
+  note(o) { this.log.push({ stage: this.stage, ...o }); }
+  found(w) { // huono etsintäkierros ei toistu, vaan toinen vaihe alkaa hitaammin
+    const N = this.riff.notes.length, pace = w.pace(), B = this.riff.bpm, bad = Math.min(1, w.wrong / N); if (pace > 0) this.tempo = Math.round(Math.min(.75 * B, Math.max(LOW * B, (.9 - .35 * bad) * pace)));
+    this.note({ result: 'pass', wrong: w.wrong, pace: Math.round(pace) }); this.stage = 2;
+    return { type: 'pass', text: `You found the notes${w.wrong ? `, with ${w.wrong} wrong on the way` : ' without a mistake'}! Now the line moves by itself, at ${this.tempo} bpm${bad > .3 ? ', a bit slower to start with' : ''}. The tempo goes up after every take, and the run ends when your score drops.` };
+  }
+  fresh() { // uusi yritys alkaa aina etsintäkierroksella eikä muista vanhaa tempoa
+    this.stage = 1; this.tempo = Math.round(this.riff.bpm * .5); this.best = null; this.over = false; this.reopened = false; this.streak = {}; this.undo = null;
+  }
+  redo(R) { // pelaaja kumosi virheen: sama veto arvioidaan uudelleen
+    if (!this.undo) return null; const u = this.undo; Object.assign(this, { tempo: u.tempo, best: u.best, over: false, reopened: true, streak: { ...u.streak } }); const old = this.log.splice(u.log).find(l => l.bpm); const ev = this.judge(R), l = this.log.findLast(q => q.bpm); if (old && l) { l.t0 = old.t0; l.metronome = old.metronome; } return ev;
+  }
+  judge(R) { // jokainen veto saa arvosanan; kun arvosana laskee parhaasta, yritys loppuu ja paras veto jää voimaan
+    this.undo = { tempo: this.tempo, best: this.best, streak: { ...this.streak }, log: this.log.length };
+    this.clean(R); const seen = new Set(R.faults.map(f => this.key(f))); for (const k of Object.keys(this.streak)) if (!seen.has(k)) delete this.streak[k]; seen.forEach(k => this.streak[k] = (this.streak[k] || 0) + 1);
+    const f = this.main(R), T = this.tempo, B = this.riff.bpm, n = f ? this.streak[this.key(f)] : 0, tip = f ? `${this.describe(f, R.exp)}${n > 2 ? `, ${n} rounds in a row` : ''}. ${TIP[f.type]}` : '', base = { bpm: T, faults: R.faults.slice(0, 30).map(q => this.describe(q, R.exp)) };
+    if (!R.hits && !R.marks.some(m => m.kind === 'wrong' || m.kind === 'extra')) { this.note({ ...base, result: 'none' }); return { type: 'none', points: 0, text: 'I did not hear the riff. Start playing when the line reaches the first note.', R, f: null }; }
+    const p = points(R), g = grade(R, T / B), was = this.best, r = q => ORDER.indexOf(q.grade), take = { grade: g.grade, points: g.points, clean: p, bpm: T, hits: R.hits, of: R.exp.length, review: review(R), strings: strings(R) };
+    // tempo nousee joka vedon jälkeen, ja heti kun pisteet (tarkkuus × tempo) jäävät parhaasta, yritys loppuu. 3 pisteen vara kattaa mittauksen epävarmuuden
+    const lost = R.faults.filter(q => q.type === 'miss' || q.type === 'wrong').length > .4 * R.exp.length, /* kumotut virheet eivät ole mukana */ drop = lost || (was && take.points < was.points - 3), top = g.grade === 'S++';
+    if (!was || r(take) > r(was) || (r(take) === r(was) && (take.points > was.points || (take.points === was.points && T > was.bpm)))) this.best = take;
+    const b = this.best, ev = { points: p, grade: b.grade, take: take.grade, best: b, R, f };
+    ev.final = final(b);
+    if (drop || top) { const z = ev.final, cut = z.grade !== b.grade ? ` ${b.review.filter(q => q.minus).map(q => q.low).join(' and ')} lowered it from ${b.grade}.` : ''; this.over = true; this.final = z; this.note({ ...base, result: 'end', points: p, total: take.points, take: take.grade, before: b.grade, grade: z.grade, review: b.review.map(q => ({ id: q.id, pct: q.pct, avgMs: q.avg ?? null, tip: q.tip })) }); return { ...ev, grade: z.grade, type: 'end', text: top ? `Perfect take at full tempo! This run is done. Your grade is ${z.grade}.${cut} Play it again, or choose another riff?` : `This run is done. Your grade is ${z.grade}.${cut} ${b === take ? `You got ${b.hits} of ${b.of} notes at ${b.bpm} bpm.` : `Best take: ${b.hits} of ${b.of} notes at ${b.bpm} bpm. The last one slipped: ${tip}`} Play it again, or choose another riff?` }; }
+    const good = p >= 80, last = T >= B; this.note({ ...base, result: last ? 'same' : 'up', points: p, total: take.points, take: take.grade, grade: b.grade });
+    if (last) return { ...ev, type: good ? 'up' : 'same', text: `${tip || 'Clean round!'} You are at the original tempo. Now make it cleaner.` };
+    // 30 -> 50 on mitätön nousu, 100 -> 110 iso. Siksi noustaan osuus jäljellä olevasta matkasta: kaukaa hypätään, lähellä hiotaan. Ratkaisevaa on, menivätkö sävelet oikein; hitaan soiton pituus- ja päällekkäisyysvirheet eivät jarruta.
+    const slip = R.faults.filter(q => q.type === 'miss' || q.type === 'wrong').length, share = slip > 2 ? .2 : slip ? .35 : p >= 95 ? .6 : .5;
+    this.tempo = Math.min(B, Math.max(T + 3, Math.round(T + share * (B - T)))); if (B - this.tempo < .07 * B) this.tempo = B;
+    return { ...ev, type: good ? 'up' : 'same', text: `${tip || 'Clean round!'} Next ${this.tempo} bpm${this.tempo === B ? ', the original tempo' : `, the original is ${B}`}.` };
+  }
+}
+root.BassTrainer = { letter, strings, TIP, RIFFS, Trainer, Wait, evalGrid, grade, points, review, final, repeat, nm, spot, ORDER, WHAT };
+})(typeof window === 'undefined' ? globalThis : window);

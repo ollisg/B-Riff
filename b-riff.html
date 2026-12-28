@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>B-Riff</title>
+<meta name="claude:search" content="Live listener for bass guitar practice. Records from the microphone, shows the ringing note on a fretboard and marks wrong notes, scrapes, fret buzz and strings ringing by accident. The riff trainer teaches famous riffs on a karaoke-style tab timeline in two stages and grades the best take from F-- to S++. Dark theme with an orange glow that reacts to playing. B-Riff, Bass Listener, Bassokuuntelija, bassotreeni.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#110e0c;--ink:#f3e9dc;--soft:#b9a994;--card:#211b17;--line:#3d332b;--hot:#ffa65c;--accent:#ff8a2b;--accent-ink:#1d0f04}
+@property --glow{syntax:'<color>';inherits:true;initial-value:#ff8a2b}
+@property --g{syntax:'<number>';inherits:true;initial-value:.25}
+body{transition:--glow .25s ease-out,--g .45s ease-out}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 calc(50px + 130px*var(--g)) color-mix(in srgb,var(--glow) calc(var(--g)*52%),transparent)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:22px max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+header{color:var(--ink)}
+h1{font-size:22px;font-weight:700;margin:0;line-height:1.1}h2{font-size:21px;margin:0 0 10px;line-height:1.15}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.now{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:center;min-height:150px;margin-block:12px}
+#note{font-size:88px;font-weight:800;line-height:1;font-stretch:80%;white-space:nowrap}
+#big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 18px}#gr{font-size:60px;font-weight:800;line-height:1;font-stretch:80%;color:var(--accent);opacity:.38;transition:opacity .4s}#gr:empty{display:none}#gr.lock{opacity:1;font-size:88px;text-shadow:0 0 26px color-mix(in srgb,var(--accent) 60%,transparent)}
+.vol{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 4px}.vol input{flex:1 1 200px;min-width:0;max-width:420px;accent-color:var(--accent)}.vol output{min-width:76px;font-variant-numeric:tabular-nums}.vol button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#hall{list-style:none;margin:0;padding:0}#hall li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#hall li:first-child{border-top:0}#hall .hg{font-size:28px;line-height:1;color:var(--accent)}#hall strong,#hall .mut{display:block}
+#after{margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#191411}#after h2{margin:0 0 6px}#after .rv+.rv{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}#after .rv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline}#after .pc{font-weight:800;font-size:26px;color:var(--accent);font-variant-numeric:tabular-nums}#after p{margin:0;grid-column:1/-1}#after .lv{grid-column:1/-1;display:flex;align-items:flex-end;gap:4px;height:58px;margin:6px 0;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}#after .lv i{flex:1;max-width:44px;border-radius:4px;background:#58c795}#after .lv i.off{background:#ffd23f}
+#cents{min-height:24px;font-variant-numeric:tabular-nums}
+#say{font-size:clamp(20px,2.6vw,29px);line-height:1.25;font-weight:600;margin:0;overflow-wrap:anywhere}
+nav{display:flex;gap:4px;background:var(--card);border-radius:10px;padding:4px}nav button{background:none;border:0;padding:6px 14px}nav button[aria-pressed=true]{background:#3a2c20;color:#ffb877}
+#steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:16px auto 0}#steps li{display:block;border:0;border-top:3px solid var(--line);padding:6px 0 0;font-size:15px;line-height:1.25}#steps li.on{border-color:var(--accent);font-weight:700}#steps li.ok{border-color:#58c795}
+#roll{overflow-x:auto;border-radius:10px;background:#191411;margin-top:12px;border:1px solid color-mix(in srgb,var(--glow) calc(55% + var(--g)*45%),#191411);box-shadow:0 0 calc(8px + 38px*var(--g)) color-mix(in srgb,var(--glow) calc(15% + var(--g)*50%),transparent)}#sync{margin:8px auto 0;font-size:15px;color:var(--soft)}#sync.good{color:#7fd9ae}#sync.warn{color:#ffd23f}#lane{display:block;width:100%;height:348px}.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:8px auto 0}.key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:1px solid #fff}#go{background:var(--accent);color:var(--accent-ink);border:0;font-size:18px;font-weight:700}#key canvas{width:22px;height:22px;vertical-align:-6px;margin-right:4px}#faults{list-style:none;margin:12px auto 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:6px}#faults li{display:flex;gap:6px;border:0;padding:0}#faults button{text-align:left;font-weight:400;font-size:15px;line-height:1.3;flex:1;border:1px solid var(--line)}#faults button+button{flex:none;font-size:14px}#faults button[aria-pressed=true]{border-color:var(--accent);background:#3a2c20}#faults b{display:block;margin:0}#act{grid-column:2}#go{font-size:20px;padding:12px 26px}@media(max-width:560px){#act{grid-column:1}}.train .now{min-height:84px;margin-block:10px}.train #note{font-size:60px}#beat{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--accent);opacity:.2;vertical-align:-3px;margin-right:8px}
+.riffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-bottom:14px}.riffs button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;text-align:left;font-weight:400;padding:12px 14px;line-height:1.35}.riffs b{font-size:17px}.riffs i{font:800 26px/1 Archivo,sans-serif;grid-row:1/3;grid-column:2;align-self:center;color:var(--hot)}.riffs span{font-size:14px;color:var(--soft)}.riffs button[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-1px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;color:var(--ink)}.check input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+#board{display:block;width:100%;height:190px}
+.meter{height:6px;background:var(--card);border-radius:3px;overflow:hidden;margin-top:12px}.meter i{display:block;height:100%;width:0;background:var(--accent)}
+button,select,input[type=text]{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ffd9b0;outline-offset:2px}
+#rec{background:var(--accent);color:var(--accent-ink);border:0;padding:10px 24px;font-size:18px;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}label>*{width:100%}.wide{grid-column:1/-1}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+ul{list-style:none;margin:0;padding:0}li{border-bottom:1px solid var(--line);padding:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+li b{font-variant-numeric:tabular-nums;color:var(--hot);margin-right:6px}li button{flex:none;font-size:14px;padding:6px 12px}
+.list{max-height:420px;overflow-y:auto}
+pre{margin:0;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow-y:auto;background:var(--card);padding:14px;border-radius:8px}
+h3{font-size:17px;margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{font-weight:600;color:var(--hot);margin:0 0 8px}
+#coach p,#review p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}small,.mut{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+@media(max-width:560px){.now{grid-template-columns:1fr;gap:4px}#note{font-size:64px}#gr{font-size:46px}#gr.lock{font-size:64px}#board{height:150px}}
+</style><style>label:has(#pace),div:has(>#coach){display:none}</style></head><body>
+<header class="band">
+  <div class="top"><h1>B-Riff</h1><nav aria-label="Mode"><button id="mTrain">Riff trainer</button><button id="mFree">Free play</button></nav><div class="acts"><span id="beat" class="tr" aria-hidden="true"></span><span id="clock">0:00</span><button id="rec">Start listening</button></div></div>
+  <ol id="steps" class="tr"><li>Find the notes, the line waits for you</li><li>Play along, tempo goes up every take. The closer to the original tempo, the better the grade</li></ol>
+  <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite">Start listening and play. Notes and mistakes show up here right away.</p><div class="acts tr" id="act"><button id="go" hidden>Next round</button><button id="other" hidden>Choose another riff</button><button id="hear" hidden>Hear your take</button></div></div>
+  <div id="roll" class="tr"><canvas id="lane" role="img" aria-label="Riff tab on top and your own playing below on the same timeline"></canvas></div>
+  <div class="key tr" id="key"></div>
+  <p id="sync" class="tr" aria-live="polite">The metronome is checked through your microphone when a round starts.</p>
+  <div id="after" class="tr" hidden></div>
+  <ol id="faults" class="tr" hidden></ol>
+  <svg id="board" role="img" aria-label="Fretboard showing the note that is ringing"></svg>
+  <div class="meter"><i id="lvl"></i></div>
+</header>
+<section class="band tr"><h2>Choose a riff</h2><div class="riffs" id="riffs"></div>
+  <div class="acts"><button id="demo">Hear the riff</button><button id="again" disabled>Restart round</button><button id="skip" disabled>Skip to stage 2</button><button id="reset" disabled>Back to stage 1</button><button id="slower" disabled>Slower</button><button id="faster" disabled>Faster</button></div>
+  <div class="set" style="margin-top:12px"><label>Metronome<select id="metro"><option value=".5">Normal</option><option value=".18">Quiet</option><option value="1">Loud</option><option value="0">Only the count-in</option></select></label></div>
+  <h2 style="margin-top:22px">Hall of Fame</h2><p class="mut" id="hallE">Your best takes are kept here, one for each riff and grade.</p><ul id="hall"></ul>
+  <h2 style="margin-top:22px">Rounds</h2><ul id="rounds"><li class="mut">Every round and its main finding are listed here.</li></ul></section>
+<section class="band"><div class="set">
+  <label class="wide fr">What are you playing?<input type="text" id="goal" maxlength="200" placeholder="For example: E minor riff, eighth notes, 90 bpm"></label>
+  <label class="fr">Root note<select id="root"></select></label>
+  <label class="fr">Scale<select id="scale"></select></label>
+  <label>Bass<select id="strings"><option value="4">4 strings</option><option value="5">5 strings</option></select></label>
+  <label>Tuning (A4)<select id="a4"><option value="432">432 Hz</option><option value="440">440 Hz (standard)</option><option value="430">430 Hz</option><option value="435">435 Hz</option><option value="438">438 Hz</option><option value="442">442 Hz</option><option value="444">444 Hz</option></select></label>
+  <label>Strings<select id="drop"><option value="0">E A D G</option><option value="1">Half step down (Eb)</option><option value="2">Whole step down (D)</option></select></label>
+  <label class="fr">Claude feedback<select id="pace"><option value="8">About every 8 s</option><option value="20">About every 20 s</option><option value="0">Off while playing</option></select></label>
+  <label id="devL" hidden>Microphone<select id="dev"></select></label>
+</div><p class="mut" id="msg">Choose a scale and notes outside it get marked.</p></section>
+<section class="band"><div class="cols">
+  <div><h2>Findings</h2><p id="tune" hidden></p><div class="list"><ul id="ev"><li class="mut">Mistakes and odd sounds are listed here.</li></ul></div></div>
+  <div><h2>Claude feedback</h2><div id="review"></div><div id="coach" class="list"><p class="mut">Feedback appears here while you play.</p></div><button id="ask" disabled>Ask for feedback on the whole recording</button></div>
+</div></section>
+<section class="band"><h2>Recording</h2>
+  <div class="acts"><button id="play" disabled>Play</button><button id="save" disabled>Download audio file</button><button id="open">Open audio file</button><input type="file" id="file" accept="audio/*,video/mp4" hidden></div>
+  <div class="vol"><label for="vol">Playback volume</label><input type="range" id="vol" min="0" max="40" step="0.5" value="0"><output id="volv" for="vol">Auto</output><button id="vauto" aria-pressed="true">Auto</button></div>
+  <p class="mut" id="saved"></p><pre id="log">Second-by-second analysis appears here.</pre></section>
+<section class="band" id="old" hidden><h2>Earlier recordings</h2><p class="mut">New recordings are no longer saved here. Only the Hall of Fame is.</p><button id="wipe" style="margin-bottom:12px">Delete all old recordings</button><ul id="sess"></ul></section>
+<script>
+// Selainversio ilman Claudea: Hall of Fame ja ennätykset tallentuvat tämän selaimen IndexedDB:hen, tiedostot ladataan suoraan.
+if (!window.claude?.use) {
+  const open = new Promise((ok, no) => { const r = indexedDB.open('b-riff', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const run = async (mode, f) => { const d = await open; return new Promise((ok, no) => { const t = d.transaction('docs', mode), r = f(t.objectStore('docs')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => { const e = t.error || r.error; no(Object.assign(new Error(e?.message || 'storage'), { code: e?.name === 'QuotaExceededError' ? 'quota_exceeded' : 'failed' })); }; }); };
+  const doc = path => ({ get: async () => { const v = await run('readonly', s => s.get(path)); return { exists: v !== undefined, id: path.split('/').pop(), data: () => v }; }, set: v => run('readwrite', s => s.put(JSON.parse(JSON.stringify(v)), path)), delete: () => run('readwrite', s => s.delete(path)) });
+  const collection = path => ({ orderBy() { return this; }, limit() { return this; }, get: async () => { const depth = path.split('/').length + 1, keys = (await run('readonly', s => s.getAllKeys(IDBKeyRange.bound(path + '/', path + '/\uffff')))).filter(k => k.split('/').length === depth), docs = await Promise.all(keys.map(k => doc(k).get())); return { size: docs.length, docs }; } });
+  const downloads = { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } };
+  window.claude = { use: async n => n === 'db' ? open.then(() => ({ doc, collection })) : n === 'downloads' ? downloads : null };
+}
+</script>
+<script>
+// Basson analyysimoottori. Ei DOM-riippuvuuksia: sama koodi toimii selaimessa ja Nodessa.
+(function (root) {
+const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const SCALES = {
+  vapaa: null, duuri: [0,2,4,5,7,9,11], molli: [0,2,3,5,7,8,10],
+  mollipentatoninen: [0,3,5,7,10], duuripentatoninen: [0,2,4,7,9],
+  blues: [0,3,5,6,7,10], doorinen: [0,2,3,5,7,9,10], miksolyydinen: [0,2,4,5,7,9,10]
+};
+const noteName = m => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+const toMidi = f => 69 + 12 * Math.log2(f / 440);
+const toHz = m => 440 * 2 ** ((m - 69) / 12);
+const dB = x => 10 * Math.log10(x + 1e-12);
+const median = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = -2 * Math.PI / len, h = len >> 1;
+    for (let k = 0; k < h; k++) {
+      const c = Math.cos(a * k), s = Math.sin(a * k);
+      for (let i = k; i < n; i += len) {
+        const x = re[i + h] * c - im[i + h] * s, y = re[i + h] * s + im[i + h] * c;
+        re[i + h] = re[i] - x; im[i + h] = im[i] - y; re[i] += x; im[i] += y;
+      }
+    }
+  }
+}
+const hann = n => Float64Array.from({ length: n }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / n));
+
+const CLICK = [2400, 1600], QCUT = 4, HOLE = 250; // metronomin klik ja klok (Hz)
+// pehmeä puinen isku: verho nousee ja laskee sileästi, joten ääni pysyy kapealla kaistalla ja sen voi suodattaa pois
+const clickShape = (kind, u) => { const x = u / (kind ? .0055 : .004); return u < 0 ? 0 : x * x * Math.exp(2 - x) / 4; };
+class Engine {
+  toMidi(f) { return toMidi(f * 440 / this.a4); }
+  toHz(m) { return toHz(m) * this.a4 / 440; }
+  constructor(sampleRate, opts = {}) {
+    this.a4 = opts.a4 || 440; // viritystaso: A4:n taajuus, vapaat kielet nimetään aina E A D G
+    this.D = Math.max(1, Math.round(sampleRate / 12000));
+    this.fs = sampleRate / this.D;
+    this.scale = opts.scale || 'vapaa'; this.root = opts.root ?? 4;
+    // alipäästö ennen harvennusta
+    const L = this.D === 1 ? 1 : 16 * this.D + 1, fc = .45 / this.D; this.fir = new Float64Array(L);
+    let s = 0;
+    for (let i = 0; i < L; i++) { const x = i - (L - 1) / 2; this.fir[i] = (x ? Math.sin(2 * Math.PI * fc * x) / (Math.PI * x) : 2 * fc) * (L > 1 ? .54 - .46 * Math.cos(2 * Math.PI * i / (L - 1)) : 1); s += this.fir[i]; }
+    for (let i = 0; i < L; i++) this.fir[i] /= s;
+    this.tail = new Float64Array(L - 1); this.phase = 0;
+    this.clicks = false; this.cut = [...CLICK, ...CLICK].map(f => { const w = 2 * Math.PI * f / this.fs, a = Math.sin(w) / (2 * QCUT), b = 1 / (1 + a), c = 2 * Math.cos(w); return { b, c, c1: c * b, c2: (1 - a) * b, x1: 0, x2: 0, y1: 0, y2: 0 }; });
+    this.H = 8192; this.buf = new Float64Array(this.H * 2); this.n = 0;  // näytteitä harvennettuna
+    this.hop = Math.round(this.fs * .01); this.next = this.hop;
+    this.w512 = hann(512); this.w4096 = hann(4096);
+    this.frames = []; this.fi = 0; this.notes = []; this.noises = []; this.cur = null;
+    this.raw = new Float64Array(this.H * 2); this.hum = []; this.humHist = []; this.w8192 = hann(8192); this.nb = null; this.offset = 0;
+    this.floor = -70; this.lastOn = -1; this.lastNoise = -1; this.hfSus = [];
+  }
+  get offHum() { return this.hum.map(h => Math.round(h.hz)); }
+  get time() { return this.n / this.fs; }
+  push(x) {
+    const T = this.tail.length, all = new Float64Array(T + x.length); all.set(this.tail); all.set(x, T);
+    let p = this.phase;
+    for (; p < x.length; p += this.D) {
+      let v = 0; for (let k = 0; k <= T; k++) v += all[p + k] * this.fir[k];
+      const i = this.n % this.H; this.raw[i] = this.raw[i + this.H] = v; if (this.rec) this.rec.push(v);
+      if (this.clicks) for (const h of this.cut) { const y = h.b * (v - h.c * h.x1 + h.x2) + h.c1 * h.y1 - h.c2 * h.y2; h.x2 = h.x1; h.x1 = v; h.y2 = h.y1; h.y1 = y; v = y; } // metronomin klik ja klok pois analyysistä
+      for (const h of this.hum) { const y = h.b * (v - h.c * h.x1 + h.x2) + h.c1 * h.y1 - h.c2 * h.y2; h.x2 = h.x1; h.x1 = v; h.y2 = h.y1; h.y1 = y; v = y; }
+      this.buf[i] = this.buf[i + this.H] = v; this.n++;
+      if (this.n >= this.next) { this.next += this.hop; this.frame(); }
+    }
+    this.phase = p - x.length; this.tail = all.slice(all.length - T);
+  }
+  partial(hz) { return this.notes.slice(-12).some(n => { const m = n.m ?? n.midi; if (!m || this.time - (n.end ?? this.time) > 7) return false; const r = hz / this.toHz(m), k = Math.round(r); return k >= 1 && k < 9 && Math.abs(r / k - 1) < .012; }) && !this.hum.some(h => Math.abs(h.hz - hz) < 2.5); }
+  findHum() { // tuulettimen ja sähköverkon hurina: kapeat piikit, joiden taso ei muutu
+    const e = (this.n - 1) % this.H + 1, re = new Float64Array(8192), im = new Float64Array(8192), bw = this.fs / 8192, K = Math.floor(700 / bw);
+    for (let i = 0; i < 8192; i++) re[i] = this.raw[e + i] * this.w8192[i];
+    fft(re, im); const p = new Float64Array(K + 2); for (let i = 0; i < K + 2; i++) p[i] = dB((re[i] ** 2 + im[i] ** 2) * 16 / 8192 ** 2);
+    this.humHist.push(p); if (this.humHist.length > 24) this.humHist.shift();
+    const Hh = this.humHist, early = Hh.length < 24; if (Hh.length < 5) return;
+    const lo = new Float64Array(K + 2), hi = new Float64Array(K + 2).fill(-200), out = [];
+    for (let i = 0; i < K + 2; i++) { const v = Hh.map(q => q[i]).sort((a, b) => a - b); lo[i] = v[0]; hi[i] = v[Math.floor(v.length * .5)]; }
+    for (let i = Math.ceil(25 / bw); i < K; i++) if (lo[i] > lo[i - 1] && lo[i] >= lo[i + 1] && lo[i] > -85 && hi[i] - lo[i] < (early ? 4 : 6)) {
+      const near = [...lo.slice(Math.max(1, i - 14), i - 3), ...lo.slice(i + 4, i + 15)]; if (lo[i] < median(near) + 11) continue; if (!early && this.partial(i * bw)) continue;
+      const a = p[i - 1], b = p[i], c = p[i + 1], q = a - 2 * b + c, hz = (i + (q < 0 ? Math.max(-1, Math.min(1, .5 * (a - c) / q)) : 0)) * bw; out.push({ hz, db: lo[i], seen: this.time });
+    }
+    out.sort((a, b) => b.db - a.db);
+    const was = this.hum; // opittu hurina pysyy, vaikka soitto peittäisi sen hetkeksi
+    for (const o of out) { const h = was.find(q => Math.abs(q.hz - o.hz) < 2.5); if (h && (p[Math.round(h.hz / bw)] > h.db + 5 || Math.abs(h.hz - o.hz) < .4)) { o.hz = h.hz; o.db = h.db; } } // sävel hurinan päällä ei siirrä suodatinta
+    for (const h of was) if (this.time - h.seen < 12 && !out.some(o => Math.abs(o.hz - h.hz) < 2.5)) out.push({ hz: h.hz, db: h.db, seen: h.seen });
+    out.sort((a, b) => b.db - a.db);
+    const next = out.slice(0, 10), same = next.length === was.length && next.every(o => was.some(h => h.hz === o.hz));
+    if (same) { for (const o of next) was.find(h => h.hz === o.hz).seen = o.seen; } else {
+    this.hum = out.slice(0, 10).map(o => {
+      const w = 2 * Math.PI * o.hz / this.fs, rr = 1 - Math.PI * 3.5 / this.fs, c = 2 * Math.cos(w);
+      return { hz: o.hz, db: o.db, seen: o.seen, c, c1: rr * c, c2: rr * rr, b: (1 - rr * c + rr * rr) / (2 - c) };
+    });
+    this.swap = this.time;
+    for (const h of this.hum) h.x1 = h.x2 = h.y1 = h.y2 = 0; // esilämmitys, ettei suodattimen vaihto kuulu napsahduksena
+    for (let i = 8192 - 4000; i < 8192; i++) { let v = this.raw[e + i]; for (const h of this.hum) { const y = h.b * (v - h.c * h.x1 + h.x2) + h.c1 * h.y1 - h.c2 * h.y2; h.x2 = h.x1; h.x1 = v; h.y2 = h.y1; h.y1 = y; v = y; } }
+    }
+    this.bg = new Float64Array(K + 2); for (let i = 0; i < K + 2; i++) { const v = Hh.map(q => q[i]).sort((a, b) => a - b); this.bg[i] = v[Math.floor(v.length * .25)]; }
+  }
+  last(len) { const e = (this.n - 1) % this.H + 1 + this.H; return this.buf.subarray(e - len, e); }
+  spectrum(len, win) {
+    const x = this.last(len), re = new Float64Array(len), im = new Float64Array(len);
+    for (let i = 0; i < len; i++) re[i] = x[i] * win[i];
+    fft(re, im); const p = new Float64Array(len / 2);
+    for (let i = 0; i < p.length; i++) p[i] = (re[i] * re[i] + im[i] * im[i]) * 16 / (len * len);
+    return p;
+  }
+  pitch() { // McLeodin normalisoitu neliöerotus
+    const max = Math.ceil(this.fs / 28), W = 720, x = this.last(W + max + 2), min = Math.floor(this.fs / 420);
+    let e0 = 0, e1; for (let i = 0; i < W; i++) e0 += x[i] * x[i]; e1 = e0;
+    if (e0 / W < 1e-10) return null;
+    const d = new Float64Array(max + 2);
+    for (let t = 1; t <= max + 1; t++) {
+      e1 += x[W + t - 1] ** 2 - x[t - 1] ** 2;
+      let r = 0; for (let i = 0; i < W; i++) r += x[i] * x[i + t];
+      d[t] = 2 * r / (e0 + e1 + 1e-12);
+    }
+    let t = 1; while (t < max && d[t] > 0) t++;
+    const pk = []; let best = 0;
+    for (; t <= max; t++) if (t >= min && d[t] > .3 && d[t] >= d[t - 1] && d[t] > d[t + 1]) { pk.push(t); best = Math.max(best, d[t]); }
+    if (!pk.length) return null;
+    const q = pk.find(k => d[k] >= .955 * best), a = d[q - 1], b = d[q], c = d[q + 1];
+    return { hz: this.fs / (q + .5 * (a - c) / (a - 2 * b + c)), clar: b };
+  }
+  frame() {
+    if (this.n > 8192 && this.fi % 25 === 0) this.findHum();
+    const f = { t: this.time }, S = this.spectrum(512, this.w512), bw = this.fs / 512;
+    if (this.clicks) for (let i = 1; i < 256; i++) { const c = CLICK.find(q => Math.abs(i * bw - q) < HOLE); if (c) { const n = Math.ceil(HOLE / bw) + 1, j = Math.round(c / bw); S[i] = i % 2 ? S[j - n] : S[j + n]; } } // klikin kaista korvataan naapureilla
+    f.log = new Float64Array(256); let e = 0, hf = 0, lg = 0, c = 0;
+    if (!this.nb) this.nb = Float64Array.from(S, v => Math.max(v, 1e-9));
+    const lo = Math.round(1300 / bw), hi = Math.min(250, Math.round(5000 / bw));
+    for (let i = 1; i < 256; i++) { this.nb[i] = Math.max(1e-9, S[i] < this.nb[i] ? this.nb[i] + .06 * (S[i] - this.nb[i]) : this.nb[i] * 1.003); f.log[i] = Math.log10(1 + .3 * Math.sqrt(S[i] / this.nb[i])); e += S[i]; if (i >= lo && i < hi) { hf += S[i]; lg += Math.log(S[i] + 1e-14); c++; } }
+    f.db = dB(e); f.hf = dB(hf); f.flat = Math.exp(lg / c) / (hf / c + 1e-14);
+    const p2 = this.frames[this.frames.length - 2]; f.flux = 0;
+    if (p2) for (let i = 2; i < 254; i++) { const v = Math.max(0, f.log[i] - Math.max(p2.log[i - 1], p2.log[i], p2.log[i + 1])); f.flux += v; }
+    this.floor = f.db < this.floor ? Math.max(-90, f.db) : Math.min(-48, this.floor + .004);
+    f.on = f.db > Math.max(-62, this.floor + 9);
+    if (this.fi++ % 2 === 0 && (f.on || this.cur)) { const p = this.pitch(); if (p) { f.hz = p.hz; f.clar = p.clar; } }
+    this.frames.push(f); if (this.frames.length > 120) this.frames.shift();
+    this.level = f.db; this.live = f.clar > .85 && f.on ? f.hz : f.on || this.cur ? this.live : null;
+    this.decide(); this.sustain(f); this.settle(f.t);
+  }
+  decide() { // aluke hyväksytään 60 ms viiveellä
+    const F = this.frames, k = F.length - 7; if (k < 8) return;
+    const f = F[k]; let mean = 0; const a = Math.max(0, k - 40); for (let i = a; i < k + 4; i++) mean += F[i].flux; mean /= k + 4 - a;
+    let peak = f.flux > 9 && f.flux > 1.8 * mean; for (let i = k - 4; i <= k + 4; i++) if (F[i].flux > f.flux || (F[i].flux === f.flux && i < k)) peak = false;
+    if (!peak || f.t - this.lastOn < .07) return;
+    const before = Math.max(F[k - 5].db, F[k - 4].db), after = Math.max(...F.slice(k, k + 7).map(q => q.db)), t = Math.max(0, f.t - .02);
+    if (!F.slice(k, k + 7).some(q => q.on)) return;
+    const rise = after - before;
+    const hfRise = Math.max(...F.slice(k - 1, k + 5).map(q => q.hf)) - F[k - 5].hf;
+    if (rise > .4 && (!(Math.abs(f.t - this.swap) < .08) || hfRise > 6)) { this.lastOn = f.t; this.trim(t); this.close(t); this.open(t, after, false); this.cur.rise = rise; }
+    else if (hfRise > 10 && !(Math.abs(f.t - this.swap) < .08) && f.t - this.lastNoise > .15) { this.lastNoise = f.t; this.noise(t, 'kopsahdus', after); }
+  }
+  trim(t) { // aluke todetaan 60 ms myöhässä: uuden näppäyksen ääni ei saa jäädä edellisen sävelen piikiksi (sormi koskettaa kieltä juuri ennen näppäystä)
+    const c = this.cur; if (!c || !c.lv) return; const old = c.lv.filter(q => q[0] <= t - .005); c.db = old.length ? Math.max(...old.map(q => q[1])) : c.db;
+    c.p = c.p.filter(q => q[0] <= t); if (c.p.length < 3) c.midi = null;
+  }
+  open(t, db, legato) {
+    // aluke kuuluu säveleen, ei erilliseksi hälyksi
+    if (!legato) { this.cand = null; this.noises = this.noises.filter(n => Math.abs(n.t - t) > .09); }
+    this.cur = { t, db, legato, p: [], hf: [], sc: [], flags: [], end: null, midi: null, done: false, peakT: t }; this.notes.push(this.cur); }
+  noise(t, type, db) { const n = { t, type, db: Math.round(db) }; this.noises.push(n); return n; }
+  sustain(f) {
+    const c = this.cur; if (!c) { return this.scrape(f); }
+    const age = f.t - c.t; c.db = Math.max(c.db, f.db); (c.lv ||= []).push([f.t, f.db]);
+    if (f.hz && f.on && f.clar > .8 && age > .09) c.p.push([f.t, this.toMidi(f.hz)]);
+    if (age > .15 && age < .4) c.hf.push(f.hf - f.db);
+    if (c.midi === null && c.p.length >= 3) c.midi = Math.round(median(c.p.map(q => q[1])));
+    // sävel vaihtuu ilman uutta näppäystä: hammer-on, pull-off tai liuku
+    const r = c.p.slice(-4);
+    if (c.midi !== null && r.length === 4 && r.every(q => Math.abs(q[1] - c.midi) > .7 && Math.abs(q[1] - r[3][1]) < .3) && f.t - r[0][0] < .12) {
+      const j = Math.abs(r[3][1] - c.midi);
+      if (j < 11.5 && r[0][0] - c.t > .13) { c.p.length -= 4; const t = r[0][0] - .06, F = this.frames, was = Math.max(...F.slice(-26, -14).map(q => q.db)); this.close(t); if (f.db < was - 10) return; /* vaimennuksen jäännös, ei uusi sävel */ this.open(t, f.db, true); this.cur.p = r; return; }
+      if (r[0][0] - c.t <= .13) { c.p = r; c.midi = Math.round(r[3][1]); }
+    }
+    if (age > .44 && !c.poly) { c.poly = this.poly(c); }
+    this.scrape(f);
+    // sävel soi niin kauan kuin sen korkeus kuuluu, vaikka taso painuisi huoneen kohinan tuntumaan
+    // ja kun sävel on tunnistettu, pelkkä kohina ei pidä sitä elossa: vaimennettu sävel loppuu heti
+    const tone = f.hz && f.clar > .62 && c.midi !== null && Math.abs((this.toMidi(f.hz) - c.midi + 18) % 12 - 6) < .7 && f.db > c.db - 36;
+    if (tone) c.toneT = f.t; // pitkään pelkkää kohinaa: sävel on sammutettu
+    if (c.midi !== null && c.toneT && f.t - c.toneT > .9) { this.close(c.toneT); return; }
+    if (tone || (f.on && f.db >= c.db - (c.midi === null ? 32 : 20))) c.good = f.t; else if (f.t - (c.good ?? c.t) > .3 || f.db < c.db - 36) this.close((c.good ?? f.t) - .02);
+  }
+  settle(now) { const c = this.cand; if (c && now - c.t > .2) { this.cand = null; this.noise(c.t, 'hankaus', c.hf); } }
+  scrape(f) { // laahaus- ja vinkaisuääni: korkea kohina kasvaa ilman näppäystä
+    const F = this.frames, k = F.length - 1; if (k < 30 || f.t - this.swap < .12 || f.t - this.lastOn < .16 || f.t - this.lastNoise < .25) return;
+    const ref = median(F.slice(k - 28, k - 8).map(q => q.hf)), now = F.slice(k - 4, k + 1);
+    if (now.every(q => q.hf > ref + 9 && q.hf > Math.max(-72, this.floor - 4))) { this.lastNoise = f.t; this.cand = { t: f.t - .06, hf: f.hf }; }
+  }
+  peaks() {
+    const S = this.spectrum(4096, this.w4096), bw = this.fs / 4096, out = [];
+    for (let i = Math.floor(35 / bw); i < 500 / bw; i++) if (S[i] > S[i - 1] && S[i] >= S[i + 1]) {
+      const a = dB(S[i - 1]), b = dB(S[i]), c = dB(S[i + 1]); out.push({ hz: (i + .5 * (a - c) / (a - 2 * b + c)) * bw, db: b });
+    }
+    const m = Math.max(...out.map(p => p.db)); const over = p => { // erottuuko taustasta
+       if (!this.bg) return true; const i = Math.round(p.hz / (this.fs / 8192)); return p.db > Math.max(this.bg[i - 1], this.bg[i], this.bg[i + 1] || -200) + 12; };
+    this.weak = out.filter(p => p.db > m - 30 && over(p)).map(p => p.hz);
+    return out.filter(p => p.db > m - 18 && over(p)).sort((a, b) => a.hz - b.hz);
+  }
+  poly(c) { // soiko samaan aikaan toinen sävel
+    const P = this.peaks(); if (!P.length) return [];
+    const hz = c.midi !== null ? this.toHz(median(c.p.slice(-6).map(q => q[1]))) : P[0].hz, found = [];
+    const fits = (p, f) => { const h = Math.max(1, Math.round(p / f)); return Math.abs(p - h * f) < Math.max(4.5, .02 * p); };
+    const own = p => p.hz < 160 && this.weak.some(w => Math.abs(w - 2 * p.hz) < Math.max(4, .03 * p.hz) && (c.midi === null || !fits(w, hz) || p.db > P[0].db - 6)); // oikealla sävelellä on myös yläsävel
+    for (const p of P) if (own(p) && !fits(p.hz, hz) && !found.some(m => fits(p.hz, this.toHz(m)))) found.push(this.toMidi(p.hz));
+    if (c.midi === null) { found.unshift(this.toMidi(P[0].hz)); return found.length > 1 ? found : []; }
+    return found;
+  }
+  close(t) {
+    const c = this.cur; if (!c) return; this.cur = null; c.end = Math.max(t, c.t + .02); c.done = true;
+    if (c.p.length) c.m = median(c.p.map(q => q[1]));
+    if (c.m && c.hf.length > 8) {
+      const h = median(c.hf), near = this.hfSus.filter(q => Math.abs(q[0] - c.m) <= 4.5).map(q => q[1]);
+      c.buzz = near.length >= 4 && h > median(near) + 9 && h > -38; this.hfSus.push([c.m, h]); if (this.hfSus.length > 60) this.hfSus.shift();
+    }
+    this.tune(); this.judge(this.notes.length - 1);
+  }
+  tune() { // koko basson yhteinen virepoikkeama; nimet lasketaan sen mukaan
+    const U = this.notes.filter(n => n.done && n.m && n.m < 56 && n.end - n.t > .3).slice(-16); if (U.length < 5) return;
+    let c = 0, s = 0; for (const n of U) { c += Math.cos(2 * Math.PI * n.m); s += Math.sin(2 * Math.PI * n.m); }
+    if (Math.hypot(c, s) / U.length < .8) return;
+    let o = Math.atan2(s, c) / (2 * Math.PI) * 100; if (o > 40) o -= 100; // kielet löystyvät useammin kuin kiristyvät
+    if (Math.abs(o) < 12) o = 0; if (Math.abs(o - this.offset) < 4) return;
+    this.offset = Math.round(o); this.notes.forEach((n, i) => n.done && this.judge(i));
+  }
+  judge(i) {
+    const c = this.notes[i], prev = this.notes[i - 1], poly = c.poly || [], len = c.end - c.t; c.flags = [];
+    if (!c.m) { c.flags.push(poly.length > 1 ? 'several notes: ' + poly.slice(0, 3).map(p => this.name(p)).join(' + ') : 'unclear sound, no clear note'); return; }
+    c.midi = Math.round(c.m - this.offset / 100); c.cents = Math.round((c.m - c.midi) * 100 - this.offset);
+    if (poly.length) c.flags.push(prev && prev.m && poly.some(p => Math.abs(p - prev.m) < .5) ? 'previous note kept ringing: ' + noteName(prev.midi) : 'another string ringing: ' + this.name(poly[0]));
+    const sc = SCALES[this.scale]; if (sc && !sc.includes(((c.midi - this.root) % 12 + 12) % 12)) c.flags.push('not in the scale');
+    if (prev && prev.m && !c.legato && Math.abs(prev.midi - c.midi) === 1 && prev.end - prev.t < .18 && c.t - prev.end < .1 && len > .2 && !prev.flags.some(f => f.startsWith('quick'))) prev.flags.push('quick correction to the next fret');
+    if (Math.abs(c.cents) > 25 && len > .25) c.flags.push('out of tune ' + (c.cents > 0 ? '+' : '') + c.cents + ' cents');
+    if (c.buzz) c.flags.push('fret buzz');
+  }
+  name(m) { return noteName(Math.round(m - this.offset / 100)); }
+  finish() { this.settle(Infinity); this.close(this.time); }
+  events() { // kaikki huomiot aikajärjestyksessä
+    const o = [];
+    for (const n of this.notes) if (n.done) for (const f of n.flags) o.push({ t: n.t, note: n.midi === null ? null : noteName(n.midi), text: f });
+    for (const n of this.noises) o.push({ t: n.t, note: null, text: n.type === 'hankaus' ? 'scrape or squeak' : 'thump' });
+    return o.sort((a, b) => a.t - b.t);
+  }
+  second(s) {
+    const a = this.notes.filter(n => Math.floor(n.t) === s).map(n => {
+      const nm = n.midi === null ? (n.done ? '?' : '…') : noteName(n.midi);
+      return `${nm} @${n.t.toFixed(2)} ${n.done ? Math.round((n.end - n.t) * 1000) + 'ms' : 'ringing'} ${Math.round(n.db)}dB${n.cents ? ` ${n.cents > 0 ? '+' : ''}${n.cents}c` : ''}${n.legato ? ' legato' : ''}${n.flags.length ? ' [' + n.flags.join('; ') + ']' : ''}`;
+    });
+    for (const n of this.noises) if (Math.floor(n.t) === s) a.push(`(${n.type === 'hankaus' ? 'scrape' : 'thump'} @${n.t.toFixed(2)})`);
+    const ring = this.notes.some(n => n.t < s && (n.end ?? Infinity) > s);
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}  ${a.join(' | ') || (ring ? '(previous still ringing)' : '(quiet)')}`;
+  }
+  text(from = 0, to = Math.ceil(this.time)) { const o = []; for (let s = Math.floor(from); s < to; s++) o.push(this.second(s)); return o.join('\n'); }
+  timing(from = 0) { // tasaisin jako, johon alukkeet osuvat
+    const T = this.notes.filter(n => n.t >= from && !n.legato && n.midi !== null).map(n => n.t); if (T.length < 8) return null;
+    const sc = p => { let c = 0, s = 0; for (const t of T) { c += Math.cos(2 * Math.PI * t / p); s += Math.sin(2 * Math.PI * t / p); } return [Math.hypot(c, s) / T.length, Math.atan2(s, c)]; };
+    const C = []; for (let bpm = 40; bpm <= 640; bpm *= 1.0015) C.push([60 / bpm, sc(60 / bpm)[0]]);
+    const top = Math.max(...C.map(c => c[1])); if (top < .75) return { steady: false };
+    let i = C.findIndex(c => c[1] > .93 * top); while (C[i + 1] && C[i + 1][1] > C[i][1]) i++;
+    const p = C[i][0], ph = sc(p)[1], dev = T.map(t => { let d = (t / p - ph / (2 * Math.PI)) % 1; if (d > .5) d--; if (d < -.5) d++; return d * p * 1000; });
+    let bpm = 60 / p; while (bpm > 160) bpm /= 2; while (bpm < 60) bpm *= 2;
+    return { steady: true, bpm: Math.round(bpm), spread: Math.round(Math.sqrt(dev.reduce((a, d) => a + d * d, 0) / dev.length)), n: T.length };
+  }
+  summary(from = 0) {
+    const N = this.notes.filter(n => n.done && n.t >= from), P = N.filter(n => n.midi !== null), c = {}, tm = this.timing(from);
+    P.forEach(n => c[noteName(n.midi)] = (c[noteName(n.midi)] || 0) + 1); const ds = P.map(n => n.db), m = ds.reduce((a, b) => a + b, 0) / ds.length;
+    const g = {}; this.events().filter(e => e.t >= from).forEach(e => { const k = e.text.split(/[:+-]/)[0].trim(); g[k] = (g[k] || 0) + 1; });
+    return [`Notes: ${P.length}`, this.offset ? `Overall bass tuning: ${this.offset > 0 ? '+' : ''}${this.offset} cents from the chosen tuning (note names are corrected for this)` : '', this.hum.length ? 'Steady background hum removed: ' + this.hum.map(h => h.hz).sort((a, b) => a - b).map(h => h.toFixed(0)).join(', ') + ' Hz' : '', 'Distribution: ' + (Object.entries(c).sort((a, b) => b[1] - a[1]).map(q => q.join('×')).join(', ') || '-'),
+      'Timing: ' + (!tm ? 'too few notes' : tm.steady ? `about ${tm.bpm} bpm (could be half or double), spread ${tm.spread} ms` : 'no steady pulse'),
+      ds.length ? `Volume spread: ${Math.sqrt(ds.reduce((a, d) => a + (d - m) ** 2, 0) / ds.length).toFixed(1)} dB` : '',
+      'Findings: ' + (Object.entries(g).map(q => q[0] + ' ' + q[1]).join(', ') || 'none')].filter(Boolean).join('\n');
+  }
+}
+// Metronomin korva: naksu soi 7,5-8,5 kHz:ssä, jota sävelanalyysi ei kuule, ja tämä mittaa milloin se tuli mikrofoniin
+const RISE = [.0028, .00405]; // mitattu: kuinka paljon verhon nousu näkyy myöhässä klikissä ja klokissa
+class ClickEar {
+  constructor(sr) { this.ok = sr >= 8000; this.sr = sr; this.w = Math.round(sr * .01); this.hop = Math.round(sr * .0025); this.c = [...CLICK, 1200, 2000, 2800].map(f => 2 * Math.cos(2 * Math.PI * f / sr)); this.win = Float64Array.from({ length: this.w }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * (i + .5) / this.w)); this.q = new Float64Array(0); this.p = [[], []]; this.first = 0; }
+  push(x) {
+    if (!this.ok) return; const a = new Float64Array(this.q.length + x.length); a.set(this.q); a.set(x, this.q.length); let i = 0;
+    for (; i + this.w <= a.length; i += this.hop) { const P = this.c.map(c => { let u = 0, v = 0; for (let k = 0; k < this.w; k++) { const s = a[i + k] * this.win[k] + c * u - v; v = u; u = s; } return u * u + v * v - c * u * v; }); this.p[0].push(Math.max(0, P[0] - 2 * (P[3] + P[4]))); this.p[1].push(Math.max(0, P[1] - 2 * (P[2] + P[3]))); } // leveä kohina (näppäys, hankaus) pois vertailukaistoilla
+    this.q = a.slice(i); if (this.p[0].length > 24000) { for (const p of this.p) p.splice(0, 8000); this.first += 8000; }
+  }
+  t(i) { return ((i + this.first) * this.hop + this.w / 2) / this.sr; }
+  check(times, period, kinds) { // times: odotetut hetket äänen ajassa, kinds: 0 klik, 1 klok; palauttaa yhteisen viiveen ja hajonnan (s)
+    if (!this.ok || times.length < 3) return null; const D = [], span = Math.min(.5, .8 * period);
+    times.forEach((e, n) => {
+      const p = this.p[kinds[n]], a = Math.max(0, Math.round((e - .1) * this.sr / this.hop) - this.first), b = Math.round((e + span) * this.sr / this.hop) - this.first; if (b > p.length || b - a < 20) return;
+      const w = p.slice(a, b), pk = Math.max(...w), floor = 16 * median(w) + 1e-9; if (pk < floor) { D.push([]); return; }
+      const c = []; for (let i = 1; i < w.length - 1; i++) if (w[i] >= w[i - 1] && w[i] > w[i + 1] && w[i] > floor && w[i] > .02 * pk) { let j = i; while (j > 0 && w[j - 1] > .25 * w[i]) j--; const g = j ? (.25 * w[i] - w[j - 1]) / (w[j] - w[j - 1]) - 1 : 0; c.push({ d: this.t(a + j + g) - e - RISE[kinds[n]], n, l: dB(w[i]), k: kinds[n] }); }
+      D.push(c); // näppäyskin voi soida samalla kaistalla: kaikki ehdokkaat talteen, yhteinen viive ratkaisee
+    });
+    let best = []; // metronomi toistuu samalla viiveellä ja samalla voimakkuudella, soitto ei
+    for (const o of D.flat()) { const g = D.map(c => c.reduce((m, q) => !m || Math.abs(q.d - o.d) < Math.abs(m.d - o.d) ? q : m, null)).filter(q => q && Math.abs(q.d - o.d) < .012); const L = [0, 1].map(k => { const v = g.filter(q => q.k === k).map(q => q.l); return v.length ? median(v) : 0; }), h = g.filter(q => Math.abs(q.l - L[q.k]) < 3); if (h.length > best.length) best = h; }
+    if (best.length < 3) return { heard: best.length, of: D.length, ok: false };
+    // Selaimen mikrofoni hukkaa välillä 3–12 ms ääntä, jolloin kaikki sen jälkeen kuuluu liian aikaisin. Seurataan viivettä klikki klikiltä, jotta hyppykohdan jälkeisetkin löytyvät.
+    const lev = [0, 1].map(k => median(best.filter(q => q.k === k).map(q => q.l))), at = []; best.forEach(q => at[q.n] = q);
+    const grow = (n, p) => { if (!at[n] && at[p]) { const q = (D[n] || []).filter(q => Math.abs(q.d - at[p].d) < .014 && Math.abs(q.l - lev[q.k]) < 3).sort((a, b) => Math.abs(a.d - at[p].d) - Math.abs(b.d - at[p].d))[0]; if (q) at[n] = q; } };
+    for (let n = 1; n < D.length; n++) grow(n, n - 1); for (let n = D.length - 2; n >= 0; n--) grow(n, n + 1);
+    const a = at.filter(Boolean), pair = []; for (let i = 1; i < a.length; i++) if (a[i].n === a[i - 1].n + 1 && a[i].k !== a[i - 1].k) pair.push((a[i].d - a[i - 1].d) * (a[i].k ? 1 : -1));
+    const bias = pair.length > 4 ? median(pair) : 0, d = a.map(q => q.d - (Math.abs(bias) < .0015 ? (q.k ? bias / 2 : -bias / 2) : 0)); // huone värittää klikin ja klokin hieman eri tavalla
+    const seg = [[0]], mid = g => median(g.map(i => d[i])); for (let i = 1; i < d.length; i++) { const m = mid(seg[seg.length - 1]), z = d[i] - m, y = i + 1 < d.length ? d[i + 1] - m : 0; if (Math.abs(z) > .0018 && z * y > 0 && Math.abs(y) > .0018) seg.push([i]); else seg[seg.length - 1].push(i); } // hyppy vain, kun seuraavakin klikki on siirtynyt samaan suuntaan; yksittäinen heitto jää näkyviin
+    const all = d.map((_, i) => i), delay = mid(all), rms = f => Math.sqrt(d.reduce((s, v, i) => s + (v - f(i)) ** 2, 0) / d.length), own = i => mid(seg.find(g => g.includes(i)));
+    const steps = seg.map((g, i) => ({ from: i ? (times[a[g[0]].n] + times[a[g[0] - 1].n]) / 2 + delay : -Infinity, shift: mid(g) - delay })), skipped = seg.slice(1).reduce((s, g, i) => s + Math.abs(mid(g) - mid(seg[i])), 0);
+    return { heard: a.length, of: D.length, delay, spread: rms(own), raw: rms(() => delay), steps, skipped, warp: t => { let z = 0; for (const q of steps) if (t >= q.from) z = q.shift; return t - z; }, ok: a.length >= Math.max(3, .75 * D.length) };
+  }
+}
+// Nauhoituksen voimakkuus. autoGain: paljonko (dB) soitto pitää nostaa, jotta se kuuluu hyvin; mitataan vain soivien sävelten kohdalta, ei tauoista.
+const LOUD = -17, MAXGAIN = 40;
+function autoGain(slice, notes, len) {
+  const L = [], all = notes.filter(n => n.m || n.midi), step = Math.max(1, Math.floor(all.length / 200)), rms = (a, b) => { const x = slice(a, b); let s = 0; for (const v of x) s += v * v; return 10 * Math.log10(s / Math.max(1, x.length) + 1e-12); };
+  for (let i = 0; i < all.length; i += step) { const n = all[i]; L.push(rms(n.t + .03, Math.min(n.end ?? n.t + .5, n.t + .5))); }
+  if (L.length < 3) { L.length = 0; const h = Math.max(.1, len / 300); for (let t = 0; t + .1 <= len; t += h) L.push(rms(t, t + .1)); L.sort((a, b) => a - b); L.splice(0, Math.floor(L.length * .8)); }
+  if (!L.length) return 0; const m = median(L); return m < -85 ? 0 : Math.round(Math.max(0, Math.min(MAXGAIN, LOUD - m)) * 2) / 2;
+}
+// Nosto ja pehmeä rajoitin: kovat piikit painetaan alas ennakoiden, joten ääni ei säröydy. Tulos on sama riippumatta siitä, missä paloissa se lasketaan.
+function boost(slice, sr, a, b, db) {
+  const B = Math.round(sr * .005), P = 12, g = 10 ** (db / 20), i0 = Math.max(0, Math.floor(a * sr)), first = Math.floor(i0 / B) - P, x0 = Math.max(0, first * B), x = slice(x0 / sr + 1e-9, b + (P + 1) * B / sr), n = Math.max(0, Math.min(x.length - (i0 - x0), Math.floor(b * sr) - i0)), K = Math.ceil((i0 + n) / B) - first + P + 1;
+  const need = new Float64Array(K).fill(1); for (let k = 0; k < K; k++) { let p = 0; for (let i = Math.max(0, (first + k) * B - x0), z = Math.min(x.length, (first + k + 1) * B - x0); i < z; i++) p = Math.max(p, Math.abs(x[i])); need[k] = Math.min(1, .89 / (p * g + 1e-9)); }
+  const low = need.map((_, k) => { let m = 1; for (let j = Math.max(0, k - 5); j <= Math.min(K - 1, k + 5); j++) m = Math.min(m, need[j]); return m; }), env = low.map((_, k) => { let s = 0, c = 0; for (let j = Math.max(0, k - 4); j <= Math.min(K - 1, k + 4); j++) { s += low[j]; c++; } return s / c; });
+  const y = new Float32Array(n); for (let i = 0; i < n; i++) { const q = (i0 + i) / B - first - .5, k = Math.floor(q), f = q - k; y[i] = Math.max(-1, Math.min(1, x[i0 - x0 + i] * g * (env[k] * (1 - f) + (env[k + 1] ?? env[k]) * f))); }
+  return y;
+}
+// IMA ADPCM: 4 bittiä näytettä kohden, neljäsosa 16-bittisestä. Jokainen pala alkaa omasta alkutilastaan (p, s).
+const STEP = [7]; while (STEP.length < 89) STEP.push(Math.min(32767, Math.max(STEP[STEP.length - 1] + 1, Math.floor(STEP[STEP.length - 1] * 1.1 + .5)))); const IDX = [-1, -1, -1, -1, 2, 4, 6, 8];
+const code = (st, q) => { const d = STEP[st.s]; let v = d >> 3; if (q & 4) v += d; if (q & 2) v += d >> 1; if (q & 1) v += d >> 2; st.p = Math.max(-32768, Math.min(32767, st.p + (q & 8 ? -v : v))); st.s = Math.max(0, Math.min(88, st.s + IDX[q & 7])); };
+function pack(x) {
+  const y = Array.from(x, v => Math.round(Math.max(-1, Math.min(1, v)) * 32767)); let far = 0; for (let i = 1; i < Math.min(200, y.length); i++) far = Math.max(far, Math.abs(y[i] - y[i - 1])); let s0 = STEP.findIndex(v => v >= far); if (s0 < 0) s0 = 88;
+  const st = { p: y[0] || 0, s: s0 }, head = { ...st }, b = new Uint8Array(Math.ceil(y.length / 2)); y.forEach((v, i) => { let e = v - st.p, q = 0, d = STEP[st.s]; if (e < 0) { q = 8; e = -e; } if (e >= d) { q |= 4; e -= d; } if (e >= d >> 1) { q |= 2; e -= d >> 1; } if (e >= d >> 2) q |= 1; code(st, q); b[i >> 1] |= i & 1 ? q << 4 : q; });
+  let t = ''; for (const v of b) t += String.fromCharCode(v); return { n: y.length, p: head.p, s: head.s, ima: btoa(t) };
+}
+function unpack(d) {
+  if (d.pcm16) { const p = atob(d.pcm16), x = new Float32Array(p.length >> 1); for (let i = 0; i < x.length; i++) x[i] = ((p.charCodeAt(2 * i) | p.charCodeAt(2 * i + 1) << 8) << 16 >> 16) / 32767; return x; }
+  const t = atob(d.ima), st = { p: d.p, s: d.s }, x = new Float32Array(d.n); for (let i = 0; i < d.n; i++) { const c = t.charCodeAt(i >> 1); code(st, i & 1 ? c >> 4 : c & 15); x[i] = st.p / 32767; } return x;
+}
+root.Bass = { pack, unpack, autoGain, boost, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
+})(typeof window === 'undefined' ? globalThis : window);
+</script>
+<script>
+// Riffitreeni: kohdistaa soitetut sävelet riffiin, arvioi yrityksen ja päättää seuraavan askeleen.
+// Ei DOM-riippuvuuksia: sama koodi toimii selaimessa ja Nodessa.
+(function (root) {
+const { noteName } = root.Bass, OPEN = { E: 28, A: 33, D: 38, G: 43 };
+const med = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+// sävel: kieli+nauha, alku iskuina, kesto iskuina
+const N = str => str.trim().split(/\s+/).map(q => { const [p, b, d] = q.split('/'), s = p[0], f = +p.slice(1); return { s, f, midi: OPEN[s] + f, b: +b, d: +d }; });
+const RIFFS = [
+  { id: 'seven', name: 'Seven Nation Army', by: 'The White Stripes', bpm: 124, beats: 8, train: 'tight rhythm, full length on long notes, shifts along one string', notes: N('A7/0/1.5 A7/1.5/.5 A10/2/.75 A7/2.75/.75 A5/3.5/.5 A3/4/2 A2/6/2') },
+  { id: 'dust', name: 'Another One Bites the Dust', by: 'Queen', bpm: 110, beats: 8, train: 'rests, muting, short clean notes', notes: N('E0/0/.5 E0/1/.5 E0/2/.5 E0/3.75/.25 E0/4/.4 E0/4.5/.4 E3/5/.4 E0/5.5/.25 E5/5.75/.5') },
+  { id: 'smoke', name: 'Smoke on the Water', by: 'Deep Purple', bpm: 112, beats: 16, train: 'clean note changes, rests', notes: N('E3/0/.9 A1/1/.9 A3/2/1.4 E3/3.5/.9 A1/4.5/.9 A4/5.5/.5 A3/6/1.8 E3/8/.9 A1/9/.9 A3/10/1.4 A1/11.5/.9 E3/12.5/2') },
+  { id: 'under', name: 'Under Pressure', by: 'Queen and David Bowie', bpm: 114, beats: 4, train: 'fast repeats, muting, an exact rest', notes: N('A5/0/.5 A5/.5/.5 A5/1/.5 A5/1.5/.25 A5/1.75/.25 A5/2/.5 E5/2.5/.5') },
+  { id: 'billie', name: 'Billie Jean', by: 'Michael Jackson', bpm: 117, beats: 4, train: 'steady pulse, even volume, stamina', notes: N('E2/0/.5 A4/.5/.5 D2/1/.5 D4/1.5/.5 D2/2/.5 A4/2.5/.5 A2/3/.5 A4/3.5/.5') },
+  { id: 'without', name: 'With or Without You', by: 'U2', bpm: 110, beats: 16, train: 'even eighth notes, quiet position shifts', notes: ['A5', 'E5', 'E7', 'E3'].flatMap((p, k) => N(Array.from({ length: 8 }, (_, i) => `${p}/${k * 4 + i * .5}/.5`).join(' '))) },
+  { id: 'feel', name: 'Feel Good Inc.', by: 'Gorillaz', bpm: 139, beats: 16, train: 'syncopation, notes that land between the beats, long held notes', notes: N('E0/0/.9 E0/1.5/.45 E2/2/.45 E3/2.5/.9 A3/3.5/.9 A2/4.5/3 A0/8/.9 A0/9.5/.45 A3/10/.45 A2/10.5/.9 E3/11.5/.9 E0/12.5/2.5') },
+  { id: 'sunshine', name: 'Sunshine of Your Love', by: 'Cream', bpm: 116, beats: 8, train: 'heavy groove, playing off the beat, the blues scale', notes: N('A5/0/.45 A5/.5/.45 A3/1/.45 A5/1.5/.6 E5/2.5/.6 E4/3.5/.6 E3/4.5/.7 A5/5.5/.45 A8/6/.9 A5/7/.9') },
+  { id: 'money', name: 'Money', by: 'Pink Floyd', bpm: 120, beats: 7, bar: 7, train: 'counting to seven, big string jumps, shuffle feel', notes: N('A2/0/.8 G4/1/.6 D4/1.67/.3 A2/2/.8 E2/3/.8 A0/4/.8 A2/5/.6 A2/5.67/.3 D0/6/.8') },
+  { id: 'comeas', name: 'Come As You Are', by: 'Nirvana', bpm: 120, beats: 10, train: 'crossing between two strings, even eighth notes, half-step moves', notes: N('E0/.5/.45 E0/1/.45 E1/1.5/.45 E2/2/.9 A0/3/.45 E2/3.5/.45 A0/4/.45 E2/4.5/.45 E2/5/.45 E1/5.5/.45 E0/6/.45 A2/6.5/.45 E0/7/.45 E0/7.5/.9 A2/8.5/.45') },
+  { id: 'together', name: 'Come Together', by: 'The Beatles', bpm: 83, beats: 8, train: 'reaching across all four strings, quick sixteenth notes, long held notes', notes: N('E10/0/.45 E10/.5/.45 A12/1/.25 G10/1.25/.25 D12/1.5/1.4 E10/4/.45 E10/4.5/.45 A12/5/.25 G10/5.25/.25 D12/5.5/1.4') },
+  { id: 'chameleon', name: 'Chameleon', by: 'Herbie Hancock', bpm: 108, beats: 8, train: 'jazz-funk, chromatic walk-ups, syncopated sixteenth notes', notes: N('E3/.5/.45 E4/1/.45 E5/1.5/.45 E6/2/.7 D6/2.75/.25 D8/3.5/.45 A3/4.5/.45 A4/5/.45 A5/5.5/.45 A6/6/.7 D8/6.75/.25 G6/7.5/.45') },
+  { id: 'allblues', name: 'All Blues', by: 'Miles Davis', bpm: 138, beats: 12, bar: 3, train: 'jazz in 6/8, one click is an eighth note, smooth rocking lines, long roots', notes: N('E3/0/2.8 D0/3/.9 D2/4/.9 D0/5/.9 D3/6/2.8 D0/9/.9 D2/10/.9 D0/11/.9') }
+];
+const repeat = (r, n) => Array.from({ length: n }, (_, k) => r.notes.map(q => ({ ...q, b: q.b + k * r.beats }))).flat();
+const nm = m => noteName(m).replace(/-?\d+$/, '');
+
+// Soitetut sävelet tarkkoina korkeuksina; saman näppäyksen kahtia jakautunut havainto yhdistetään
+const fresh = n => !n.legato && !(n.rise < 4.5); // oikea uusi näppäys nostaa tasoa selvästi (oikeilla nauhoilla yli 12 dB), sormen kosketus tai jälkisointi ei
+function heard(engine, from, minGap) {
+  const out = [];
+  const lvl = med(engine.notes.filter(n => n.t >= from && !n.legato).map(n => n.db)); // hiljaiset jälkisoinnit pois
+  for (const n of engine.notes) {
+    if (n.t < from || n.db < lvl - (n.legato && n.end - n.t < .6 ? 12 : 16)) continue; const m = n.m ?? (n.p.length >= 3 ? med(n.p.map(q => q[1])) : null), age = (n.end ?? engine.time) - n.t;
+    if (m === null && (!n.done || n.db < lvl - 8)) continue; if (m > 58) continue; // metronomin napse, ei riffien alueella
+    const l = out[out.length - 1], same = l && m !== null && l.m !== null && Math.abs(((m - l.m) % 12 + 18) % 12 - 6) < .5;
+    if (same && n.t - l.t < minGap) { l.end = n.end ?? engine.time; l.done = n.done; l.buzz = n.buzz && n.end - n.t > .3; continue; }
+    out.push({ db: n.db, rise: n.rise, t: n.t, end: n.end ?? engine.time, m, done: n.done, buzz: n.buzz, legato: n.legato, poly: n.poly || [], age });
+  }
+  return out;
+}
+const dist = (m, e, off) => { if (m === null) return 99; const d = m - off / 100 - e; return Math.min(Math.abs(d), Math.abs(d - 12), Math.abs(d + 12)); };
+
+// Mille kielelle kuultu sävel piirretään: ensin odotettu paikka, sitten vapaa kieli, sitten odotetun sävelen kieli
+function spot(m, near) {
+  const r = Math.round(m); for (const q of near) if ((r - q.midi) % 12 === 0 && Math.abs(r - q.midi) <= 12) return { s: q.s, f: q.f };
+  for (const s of 'EADG') if (OPEN[s] === r) return { s, f: 0 };
+  const order = [near[0]?.s, ...'EADG'].filter(Boolean); for (const s of order) { const f = r - OPEN[s]; if (f >= 0 && f <= 14) return { s, f }; }
+  return { s: r < 33 ? 'E' : 'G', f: null };
+}
+
+// Kierros kiinteässä tempossa: iskun 0 aika t0 ja iskun kesto k sekunteina. Toimii myös kesken kierroksen.
+function evalGrid(engine, exp, t0, k, now = engine.time, again = 0, cap = .35) {
+  const w = engine.warp || (t => t); // mikrofonin hukkaamat palat pois ajoista (ClickEar)
+  const gaps = exp.slice(1).map((e, i) => e.b - exp[i].b), end = exp[exp.length - 1].b + exp[exp.length - 1].d, W = Math.min(1, Math.max(.6, .3 / k));
+  const obs = heard(engine, t0 - .5 * k, Math.min(.24, .6 * Math.min(...gaps) * k)).filter(n => n.t < t0 + (end + .4) * k).map(n => ({ ...n, b: (w(n.t) - t0) / k, eb: (w(n.end) - t0) / k })), O = obs.length, E = exp.length;
+  let best = null;
+  for (const off of new Set([engine.offset, 0, -50, 45])) {
+    const S = Array.from({ length: O + 1 }, () => new Float64Array(E + 1)), B = Array.from({ length: O + 1 }, () => new Uint8Array(E + 1));
+    for (let j = 1; j <= E; j++) { S[0][j] = -.3 * j; B[0][j] = 2; } for (let i = 1; i <= O; i++) { S[i][0] = S[i - 1][0] - .2; B[i][0] = 3; }
+    for (let i = 1; i <= O; i++) for (let j = 1; j <= E; j++) {
+      const o = obs[i - 1], d = Math.abs(o.b - exp[j - 1].b), ok = dist(o.m, exp[j - 1].midi, off) <= .5, a = S[i - 1][j - 1] + (d > W ? -9 : ok ? 1 - .5 * d / W : o.m !== null && d < .5 * W ? -.35 : -9), b = S[i][j - 1] - .3, c = S[i - 1][j] - .2;
+      S[i][j] = Math.max(a, b, c); B[i][j] = S[i][j] === a ? 1 : S[i][j] === b ? 2 : 3;
+    }
+    if (!best || S[O][E] > best.score + (Math.abs(off) >= 45 && off !== engine.offset ? 1.5 : .01)) /* puolikas askel vain, kun koko basso on selvästi siinä vireessä; muuten väärä nauha menisi oikeasta */ best = { score: S[O][E], S, B, off };
+  }
+  const map = Array(E).fill(null), extra = []; let i = O, j = E;
+  while (i > 0 || j > 0) { const b = best.B[i][j]; if (b === 1) { map[j - 1] = i - 1; i--; j--; } else if (b === 2) j--; else { extra.push(i - 1); i--; } }
+  for (const o of [...extra].sort((a, b) => a - b)) { const n = obs[o], q = obs[o - 1]; if (q && q.m !== null && (n.m === null ? n.db < q.db : !fresh(n) && Math.abs(n.m - q.m) < .6) && n.t - q.end < .06) { q.end = n.end; q.eb = n.eb; q.done = n.done; n.tail = true; } } // sama näppäys soi edelleen
+  for (const o of extra.filter(o => obs[o].tail).sort((a, b) => a - b)) { let i = o - 1; while (i >= 0 && obs[i].tail) i--; if (i >= 0) { obs[i].eb = Math.max(obs[i].eb, obs[o].eb); obs[i].end = Math.max(obs[i].end, obs[o].end); obs[i].done = obs[o].done; } }
+  const nowB = (now - t0) / k, R = { exp, faults: [], marks: [], state: Array(E).fill(''), hits: 0, bpm: 60 / k, spread: 0 }, name = m => nm(Math.round(m - best.off / 100)), dev = [];
+  map.forEach((o, i) => { if (o !== null && dist(obs[o].m, exp[i].midi, best.off) <= .5) dev.push(obs[o].b - exp[i].b); });
+  const mid = dev.length >= 3 ? med(dev) : 0, shift = Math.sign(mid) * Math.min(Math.abs(mid), (again ? .3 * cap : cap) / k); // pieni tasainen viive on laitteen, ei soittajan
+  if (!again && Math.abs(shift) * k > .06) { const q = evalGrid(engine, exp, t0 + shift * k, k, now, 1, cap); q.shift += shift * k; q.applied += shift * k; return q; } // tasainen viive pois ja kohdistus uudestaan
+  R.shift = mid * k; R.applied = shift * k; R.synced = cap < .2; /* metronomin viive mitattu: loppu viive on soittajan */ const near = b => [...exp].sort((x, y) => Math.abs(x.b - b) - Math.abs(y.b - b)).slice(0, 2), idx = b => exp.reduce((a, e, i) => e.b <= b + .1 ? i : a, 0), used = [], loud = med(obs.filter(o => o.m !== null).map(o => o.db));
+  map.forEach((o, i) => {
+    const e = exp[i]; if (o === null) { if (nowB > e.b + W + .15 / k) { R.state[i] = 'miss'; R.faults.push({ i, type: 'miss' }); R.marks.push({ i, kind: 'miss', s: e.s, f: e.f, b: e.b, d: e.d }); } return; }
+    const n = obs[o], b = n.b - shift, len = Math.max(.1, n.eb - n.b);
+    if (dist(n.m, e.midi, best.off) > .5) { R.state[i] = 'wrong'; R.faults.push({ i, type: 'wrong', got: name(n.m) }); R.marks.push({ i, kind: 'wrong', ...spot(n.m - best.off / 100, [e]), b, d: len, got: name(n.m) }); return; }
+    R.hits++; R.state[i] = 'hit'; used.push([i, n]); const d = b - e.b, off = Math.abs(d) > Math.max(.22, .09 / k); R.spread += d * d; let kind = 'ok';
+    if (off) { kind = d > 0 ? 'late' : 'early'; R.faults.push({ i, type: kind }); }
+    R.marks.push({ i, kind, s: e.s, f: e.f, b, d: Math.min(len, 4), db: n.db, end: n.done ? b + len : null, cents: (((n.m - e.midi + 6) % 12 + 12) % 12 - 6) * 100 - best.off });
+    const next = exp[i + 1]?.b ?? Infinity, stop = e.b + e.d, gap = next - stop, over = Math.min(b + len, next) - stop, held = `held ${len.toFixed(1)} of ${e.d.toFixed(1)} beats`;
+    if (e.d >= .8 && n.done && len < .5 * e.d && len * k < 1.2) { R.faults.push({ i, type: 'short', held }); R.marks.push({ i, kind: 'short', held, s: e.s, f: e.f, b: b + len, d: Math.max(.2, stop - b - len) }); }
+    if (gap >= .4 && gap < 99 && over > .6 * gap && over * k > .15) { R.faults.push({ i, type: 'long', held }); R.marks.push({ i, kind: 'long', held, s: e.s, f: e.f, b: stop, d: over }); } // soi tauon päälle
+    if (n.buzz) { R.faults.push({ i, type: 'buzz' }); R.marks.push({ i, kind: 'buzz', s: e.s, f: e.f, b, d: len }); }
+    if (n.db < loud - 8) { R.faults.push({ i, type: 'soft' }); R.marks.push({ i, kind: 'soft', s: e.s, f: e.f, b, d: len }); }
+    for (const p of n.poly.slice(0, 1)) { const q = spot(p - best.off / 100, []); R.faults.push({ i, type: 'ring', got: q.f === 0 ? q.s : name(p) }); R.marks.push({ i, kind: 'ring', got: q.f === 0 ? q.s : name(p), ...q, b: b + .2, d: Math.min(len, 1) }); }
+  });
+  for (const o of extra) { const n = obs[o]; if (n.tail) continue; const b = n.b - shift; if (n.m === null) { if (n.done) R.marks.push({ i: idx(b), kind: 'noise', b, d: 0 }), R.faults.push({ i: idx(b), type: 'noise' }); } else { R.faults.push({ i: idx(b), type: 'extra', got: name(n.m) }); R.marks.push({ i: idx(b), kind: 'extra', ...spot(n.m - best.off / 100, near(b)), b, d: Math.max(.1, n.eb - n.b), got: name(n.m) }); } }
+  for (const n of engine.noises) { if (!(n.db > loud - 12)) continue; /* hiljaisempi häly ei kuulu soitossa */ const b = (w(n.t) - t0) / k - shift; if (b > -.4 && b < end + .2 && !obs.some(o => Math.abs(o.t - n.t) < .1)) { R.marks.push({ i: idx(b), kind: 'noise', b, d: 0 }); R.faults.push({ i: idx(b), type: 'noise' }); } }
+  R.spread = Math.sqrt(R.spread / Math.max(1, R.hits)); R.complete = R.hits >= .6 * E; R.offset = best.off; return R;
+}
+
+// Vaihe 1: linja odottaa jokaisen sävelen kohdalla, kunnes oikea sävel kuuluu
+class Wait {
+  constructor(engine, exp, from) { Object.assign(this, { e: engine, exp, from, i: 0, pos: -1, marks: [], seen: new Set(), wrong: 0, at: [], last: null, lastT: -9, badT: -9, run: [], weak: [], skipped: 0 }); }
+  fits(m, e) { return [this.e.offset, 0, -50].some(o => dist(m, e.midi, o) <= .5); }
+  hit(j, t) { const e = this.exp[j]; this.marks.push({ kind: 'ok', s: e.s, f: e.f, b: e.b, d: e.d * .9 }); this.at[j] = t; this.lastT = t; this.last = null; if (!j || dist(e.midi, this.exp[j - 1].midi, 0) > .5) this.weak = []; }
+  fill(j) { // saman sävelen toistot, joista osa erottui heikosti: ajat soittojärjestykseen
+    let a = this.i; while (a > 0 && dist(this.exp[a - 1].midi, this.exp[this.i - 1].midi, 0) < .5) a--; const W = this.weak; for (let k = this.i; k < j; k++) this.hit(k, W[k - this.i]); this.at.slice(a, j).sort((x, y) => x - y).forEach((t, k) => this.at[a + k] = t); this.i = j; this.weak = []; }
+  skip(j) { const e = this.exp[j]; this.marks.push({ kind: 'miss', s: e.s, f: e.f, b: e.b, d: e.d }); this.skipped++; }
+  update() {
+    const lvl = med(this.e.notes.filter(n => n.t >= this.from && !n.legato).map(n => n.db)), N = this.exp.length;
+    for (const n of this.e.notes) {
+      if (n.t < this.from || this.seen.has(n) || this.i >= N) continue; const m = n.m ?? (n.p.length >= 4 ? med(n.p.map(q => q[1])) : null);
+      if (m > 58) { this.seen.add(n); continue; } if (m === null) { if (n.done) { this.seen.add(n); if (n.db > lvl - 10) this.marks.push({ kind: 'noise', b: this.pos + .15, d: 0 }); } continue; }
+      this.seen.add(n); const e = this.exp[this.i], prev = this.exp[this.i - 1], ok = this.fits(m, e);
+      if (n.db < lvl - 10 && !(ok && n.db > lvl - 18 && n.rise >= 12)) continue; // hiljainenkin näppäys kelpaa, jos se on juuri odotettu sävel
+      if (prev && this.fits(m, prev) && (!ok || n.t - this.lastT < .15 || !fresh(n)) && !(fresh(n) && n.t - this.lastT > .4 && this.run.length)) { if (ok && n.t - (this.weak[this.weak.length - 1] ?? this.lastT) > .1) this.weak.push(n.t); if (this.weak.length >= N - this.i && this.exp.slice(this.i).every(q => dist(q.midi, prev.midi, 0) < .5)) { this.fill(N); return 'done'; } continue; } // edellinen sävel soi tai jakautui kahtia; toiston mahdollinen osuma muistiin
+      if (!ok && this.weak.length) { let j = this.i; while (j < N && dist(this.exp[j].midi, prev.midi, 0) < .5) j++; if (j < N && j > this.i && this.weak.length >= j - this.i && this.fits(m, this.exp[j])) { this.fill(j); this.run = []; this.hit(j, n.t); this.i = j + 1; if (this.i < N) continue; return 'done'; } } // nopeat toistot erottuvat heikosti: seuraava sävel vahvistaa, että ne soitettiin
+      if (ok) { this.run = []; this.hit(this.i, n.t); this.i++; if (this.i < N) continue; return 'done'; }
+      const l = this.run[this.run.length - 1]; if (l && n.t - l.t < .2 && Math.abs(l.m - m) < .6) continue; const q = { m, t: n.t, mark: null }; this.run.push(q);
+      if (this.follow()) { if (this.i < N) continue; return 'done'; }
+      if (n.t - this.badT < .25) continue; this.badT = n.t; this.wrong++; const x = m - this.e.offset / 100; this.last = nm(Math.round(x)); q.mark = { kind: 'wrong', ...spot(x, [e]), b: e.b, d: .3, got: this.last }; this.marks.push(q.mark);
+    }
+    return this.i >= N ? 'done' : null;
+  }
+  follow() { // yksi kuulematta jäänyt sävel ei saa pysäyttää linjaa: jos soitto jatkuu riffin mukaan, linja hyppää perään
+    const R = this.run, N = this.exp.length, len = j => { let k = 0; while (k < R.length && j - k >= 0 && this.fits(R[R.length - 1 - k].m, this.exp[j - k])) k++; return k; };
+    const take = (j, k) => { for (let a = 0; a < k; a++) { const q = R[R.length - 1 - a]; if (q.mark) { this.marks.splice(this.marks.indexOf(q.mark), 1); this.wrong--; } } for (let a = k - 1; a >= 0; a--) this.hit(j - a, R[R.length - 1 - a].t); this.i = j + 1; this.run = []; return true; };
+    for (let j = this.i + 2; j < Math.min(N, this.i + 5); j++) { const k = Math.min(len(j), j - this.i); if (k >= 2 && j - k + 1 - this.i <= 2) { for (let a = this.i; a <= j - k; a++) this.skip(a); return take(j, k); } }
+    if (this.i > 3 && len(3) >= 4) { // riffi alkoi alusta
+      if (this.i >= .6 * N) { for (let a = this.i; a < N; a++) this.skip(a); this.i = N; return true; }
+      this.marks.length = 0; R.forEach(q => q.mark = null); this.at = []; this.wrong = 0; this.skipped = 0; return take(3, 4);
+    }
+    return false;
+  }
+  pace() { // tempo, jolla sävelet löytyivät: mediaani ei välitä yksittäisistä etsintätauoista
+    const v = []; for (let j = 1; j < this.at.length; j++) if (this.at[j] !== undefined && this.at[j - 1] !== undefined) v.push(60 * (this.exp[j].b - this.exp[j - 1].b) / (this.at[j] - this.at[j - 1])); return v.length ? med(v) : NaN;
+  }
+}
+
+const WHAT = { soft: 'note too quiet', wrong: 'wrong note', miss: 'note missing', extra: 'extra note', late: 'too late', early: 'too early', short: 'note cut off too soon', long: 'note rang too long', noise: 'scrape or thump', buzz: 'fret buzz', ring: 'another string ringing' };
+const TIP = { long: 'Stop the string when the block ends: lift the finger slightly or rest your palm on it.', wrong: 'Check the fret before you play it.', miss: 'Pluck every note clearly.', extra: 'Mute the strings you are not playing.', late: 'Move your hand early, while the previous note rings.', early: 'Let the beat finish before you change.', short: 'Keep the finger pressed for the whole note.', noise: 'Lighten your grip before you shift.', soft: 'Pluck harder and press the string all the way down.', buzz: 'Press closer to the fret, just behind it.', ring: 'Rest your free fingers on the other strings.' };
+const WEIGHT = { wrong: 10, miss: 10, extra: 6, late: 4, early: 4, short: 3, long: 3, noise: .7, buzz: .7, soft: .7, ring: 1.5 };
+const place = (exp, i, len) => `Note ${(i % len) + 1} (${nm(exp[i].midi)})`;
+
+function points(R) { let p = 100; for (const f of R.faults) p -= WEIGHT[f.type] * 14 / Math.max(7, R.exp.length); p -= Math.max(0, R.spread - .08) * 60; return Math.max(0, Math.round(p * 10) / 10); }
+// alarajat pisteinä; S++ annetaan erikseen vain virheettömästä vedosta täydellä tempolla
+const SCALE = [['S+', 97], ['S', 94], ['S-', 92], ['A+', 89], ['A', 86], ['A-', 83], ['B+', 80], ['B', 76], ['B-', 73], ['C+', 69], ['C', 64], ['C-', 60], ['D+', 55], ['D', 50], ['D-', 45], ['F+', 35], ['F', 22], ['F-', 8], ['F--', 0]];
+const letter = q => SCALE.find(x => q >= x[1])[0];
+function grade(R, ratio) { // pisteet = tarkkuus × tempon osuus alkuperäisestä: puhdas veto puolella tempolla on 50 pistettä
+  const p = points(R), q = Math.round(p * Math.min(1, ratio) * 10) / 10;
+  const g = q >= 99 && R.faults.every(f => f.type === 'noise' || f.type === 'buzz' || f.type === 'soft') ? 'S++' : letter(q);
+  return { grade: g, points: q };
+}
+// Loppuarviointi: asiat, joita yksittäiset virhemerkit eivät kerro. Uusi arvio = uusi rivi tähän; pct 0–100 tai null, jos ei voi arvioida.
+const REVIEW = [{ id: 'volume', name: 'Volume consistency', from: 95, cost: .4, low: 'Uneven volume', check(R) {
+  const v = R.marks.filter(m => m.db !== undefined); if (v.length < 4) return null; const mid = med(v.map(m => m.db)), notes = v.map(m => ({ i: m.i, off: m.db - mid })).sort((a, b) => a.i - b.i);
+  const pct = one(100 * notes.reduce((s, n) => s + Math.max(0, Math.min(1, 1 - (Math.abs(n.off) - 3) / 9)), 0) / notes.length); // 3 dB on tasaista, 12 dB täysin eri tasoa
+  const w = notes.reduce((a, n) => Math.abs(n.off) > Math.abs(a.off) ? n : a), out = Math.abs(w.off) > 3;
+  return { pct, notes: notes.map(n => ({ i: n.i, h: 50 + n.off * 4, off: Math.abs(n.off) > 3 })), tip: out ? `${place(R.exp, w.i, R.exp.length)} stood out most, it was ${one(Math.abs(w.off))} dB ${w.off > 0 ? 'louder' : 'quieter'} than the others. ${w.off > 0 ? 'Pluck it as lightly as the rest.' : 'Give it the same push as the rest.'}` : 'Every note was about equally loud.' };
+} }, { id: 'start', name: 'Note start timing', from: 90, cost: .4, low: 'Loose note starts', check(R) {
+  const add = R.synced ? R.applied * 1000 : 0; return timing(R, 500, 40, R.marks.filter(m => m.db !== undefined).map(m => ({ i: m.i, ms: (m.b - R.exp[m.i].b) * 60000 / R.bpm + add })), 'started');
+} }, { id: 'end', name: 'Note end timing', from: 85, cost: .3, low: 'Loose note endings', check(R) {
+  return timing(R, 1000, 80, R.marks.filter(m => m.db !== undefined && m.end !== null && m.end !== undefined).map(m => { // oikea lopetus on lohkon lopun ja heti seuraavan sävelen alun välissä; viimeinen saa jäädä soimaan
+    const e = R.exp[m.i], stop = e.b + e.d, next = R.exp[m.i + 1]?.b ?? Infinity, hi = next === Infinity || next - stop < .3 ? next : stop; return { i: m.i, ms: (m.end < stop ? m.end - stop : m.end > hi ? m.end - hi : 0) * 60000 / R.bpm }; }), 'ended');
+} }, { id: 'drift', name: 'Tempo steadiness', from: 90, cost: .3, low: 'Drifting tempo', check(R) { // kiihtyykö vai hidastuuko soitto vedon aikana: poikkeamien kulmakerroin (mediaani kaikista pareista)
+  const v = R.marks.filter(m => m.db !== undefined).map(m => [R.exp[m.i].b, m.b - R.exp[m.i].b, m.i]).sort((a, b) => a[0] - b[0]), S = []; for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if (v[j][0] - v[i][0] >= 2) S.push((v[j][1] - v[i][1]) / (v[j][0] - v[i][0]));
+  if (v.length < 6 || S.length < 6) return null; const k = med(S), p = Math.abs(100 * (1 / (1 + k) - 1)), base = med(v.map(q => q[1] - k * q[0])), mid = (v[0][0] + v[v.length - 1][0]) / 2;
+  return { pct: one(Math.max(0, 100 - 5 * p)), notes: v.map(q => { const y = (base + k * q[0] - (base + k * mid)) * 60000 / R.bpm; return { i: q[2], h: 50 + y * .3, off: p > 2 }; }), tip: p < .3 ? 'You kept the same tempo from start to end.' : `You ${k < 0 ? 'sped up' : 'slowed down'} by ${two(p)}% during the take, from ${R.bpm.toFixed(0)} to about ${one(R.bpm / (1 + k))} bpm.${p > 1 ? ' Lean on the click.' : ''}` };
+} }, { id: 'pitch', name: 'Pitch steadiness', from: 90, cost: .3, low: 'Bent notes', check(R) { // painaako sormi kieltä vinoon: verrataan saman kielen muihin säveliin, joten kielen oma viritys ei vaikuta
+  const v = R.marks.filter(m => m.cents !== undefined), out = []; for (const s of new Set(v.map(m => m.s))) { const q = v.filter(m => m.s === s); if (q.length < 3) continue; const c = med(q.map(m => m.cents)); for (const m of q) if (Math.abs(m.cents - c) < 40) out.push({ i: m.i, c: m.cents - c }); /* yli 40 senttiä on eri nauha tai mittausvirhe */ }
+  if (out.length < 4) return null; out.sort((a, b) => a.i - b.i); const avg = out.reduce((s, n) => s + Math.min(50, Math.abs(n.c)), 0) / out.length, w = out.reduce((a, n) => Math.abs(n.c) > Math.abs(a.c) ? n : a);
+  return { pct: one(Math.max(0, 100 - 2.5 * avg)), notes: out.map(n => ({ i: n.i, h: 50 + n.c * 2, off: Math.abs(n.c) > 8 })), tip: `Off by ${one(avg)} cents on average.${Math.abs(w.c) > 8 ? ` ${place(R.exp, w.i, R.exp.length)} was ${one(Math.abs(w.c))} cents ${w.c > 0 ? 'high. Press straight down, without bending the string.' : 'low.'}` : ' No bent notes.'}` };
+} }];
+// Kielten keskinäinen viritys: neuvo, ei vaikuta arvosanaan
+function strings(R) {
+  const S = {}; for (const m of R.marks) if (m.cents !== undefined && Math.abs(m.cents) < 60) (S[m.s] ||= []).push(m.cents); const L = Object.entries(S).filter(q => q[1].length >= 3).map(q => [q[0], med(q[1])]).sort((a, b) => a[1] - b[1]);
+  const d = L.length > 1 ? L[L.length - 1][1] - L[0][1] : 0; return d > 8 ? `Tuning tip, not graded: your ${L[0][0]} string is ${one(d)} cents lower than your ${L[L.length - 1][0]} string.` : '';
+}
+const two = x => Math.round(x * 100) / 100;
+const one = x => Math.round(x * 10) / 10;
+function timing(R, zero, fine, v, verb) { // zero ms = 0 %, fine ms = vielä huomaamaton heitto
+  if (v.length < 4) return null; v.sort((a, b) => a.i - b.i); const avg = v.reduce((s, n) => s + Math.abs(n.ms), 0) / v.length, lean = v.reduce((s, n) => s + n.ms, 0) / v.length, pct = one(100 * v.reduce((s, n) => s + Math.max(0, 1 - Math.abs(n.ms) / zero), 0) / v.length);
+  const w = v.reduce((a, n) => Math.abs(n.ms) > Math.abs(a.ms) ? n : a), side = x => x > 0 ? 'late' : 'early';
+  return { pct, avg: one(avg), notes: v.map(n => ({ i: n.i, h: 50 + n.ms / fine * 12, off: Math.abs(n.ms) > fine })), tip: `Off by ${one(avg)} ms on average${Math.abs(lean) > .5 * avg && avg > 5 ? `, mostly ${side(lean)}` : ''}.${Math.abs(w.ms) > fine ? ` ${place(R.exp, w.i, R.exp.length)} ${verb} ${one(Math.abs(w.ms))} ms ${side(w.ms)}.` : ''}` };
+}
+const word = (p, id) => p >= 95 ? 'Very good' : p >= 88 ? 'Good' : p >= 78 ? 'OK' : { volume: 'Uneven', drift: 'Drifting', pitch: 'Bent' }[id] || 'Loose';
+function review(R) { return REVIEW.map(q => { const r = q.check(R); return r && { id: q.id, name: q.name, low: q.low, ...r, word: word(r.pct, q.id), minus: Math.min(15, one(Math.max(0, q.from - r.pct) * q.cost)) }; }).filter(Boolean); }
+function final(take) { // parhaan vedon arvosana, johon loppuarviointi vaikuttaa
+  const minus = Math.min(30, take.review.reduce((s, r) => s + r.minus, 0)), points = Math.max(0, one(take.points - minus - (minus ? .05 : 0))), g = letter(points); return { ...take, before: take.grade, points, grade: minus ? g : take.grade };
+}
+const ORDER = [...SCALE.map(x => x[0]).reverse(), 'S++'];
+
+const SLOW = 25, LOW = .45; // hitain tempo ja hitain aloitus alkuperäisestä: sitä hitaampi kuulostaa jo eri biisiltä
+// Treenin kulku. Kierrosta ei koskaan keskeytetä: tulos annetaan vasta lopussa.
+class Trainer {
+  constructor(riff) { this.riff = riff; this.stage = 1; this.tempo = Math.round(riff.bpm * .5); this.log = []; this.shift = 0; /* laitteen tasainen viive, s */ this.streak = {}; this.best = null; this.over = false; this.undo = null; this.ignored = new Set(); }
+  exp() { return this.riff.notes; }
+  key(f) { return (f.i % this.riff.notes.length) + f.type; }
+  clean(R) { R.faults = R.faults.filter(f => !this.ignored.has(this.key(f))); return R; }
+  describe(f, exp) { return `${place(exp, f.i, this.riff.notes.length)}: ${f.type === 'ring' && f.got ? `${f.got} string or note rang along` : WHAT[f.type]}${f.held ? ', ' + f.held : ''}${f.got && f.type !== 'ring' ? ', I heard ' + f.got : ''}`; }
+  main(R) { return [...R.faults].sort((a, b) => WEIGHT[b.type] - WEIGHT[a.type] || (this.streak[this.key(b)] || 0) - (this.streak[this.key(a)] || 0) || a.i - b.i)[0] || null; }
+  note(o) { this.log.push({ stage: this.stage, ...o }); }
+  found(w) { // huono etsintäkierros ei toistu, vaan toinen vaihe alkaa hitaammin
+    const N = this.riff.notes.length, pace = w.pace(), B = this.riff.bpm, bad = Math.min(1, w.wrong / N); if (pace > 0) this.tempo = Math.round(Math.min(.75 * B, Math.max(LOW * B, (.9 - .35 * bad) * pace)));
+    this.note({ result: 'pass', wrong: w.wrong, pace: Math.round(pace) }); this.stage = 2;
+    return { type: 'pass', text: `You found the notes${w.wrong ? `, with ${w.wrong} wrong on the way` : ' without a mistake'}! Now the line moves by itself, at ${this.tempo} bpm${bad > .3 ? ', a bit slower to start with' : ''}. The tempo goes up after every take, and the run ends when your score drops.` };
+  }
+  fresh() { // uusi yritys alkaa aina etsintäkierroksella eikä muista vanhaa tempoa
+    this.stage = 1; this.tempo = Math.round(this.riff.bpm * .5); this.best = null; this.over = false; this.reopened = false; this.streak = {}; this.undo = null;
+  }
+  redo(R) { // pelaaja kumosi virheen: sama veto arvioidaan uudelleen
+    if (!this.undo) return null; const u = this.undo; Object.assign(this, { tempo: u.tempo, best: u.best, over: false, reopened: true, streak: { ...u.streak } }); const old = this.log.splice(u.log).find(l => l.bpm); const ev = this.judge(R), l = this.log.findLast(q => q.bpm); if (old && l) { l.t0 = old.t0; l.metronome = old.metronome; } return ev;
+  }
+  judge(R) { // jokainen veto saa arvosanan; kun arvosana laskee parhaasta, yritys loppuu ja paras veto jää voimaan
+    this.undo = { tempo: this.tempo, best: this.best, streak: { ...this.streak }, log: this.log.length };
+    this.clean(R); const seen = new Set(R.faults.map(f => this.key(f))); for (const k of Object.keys(this.streak)) if (!seen.has(k)) delete this.streak[k]; seen.forEach(k => this.streak[k] = (this.streak[k] || 0) + 1);
+    const f = this.main(R), T = this.tempo, B = this.riff.bpm, n = f ? this.streak[this.key(f)] : 0, tip = f ? `${this.describe(f, R.exp)}${n > 2 ? `, ${n} rounds in a row` : ''}. ${TIP[f.type]}` : '', base = { bpm: T, faults: R.faults.slice(0, 30).map(q => this.describe(q, R.exp)) };
+    if (!R.hits && !R.marks.some(m => m.kind === 'wrong' || m.kind === 'extra')) { this.note({ ...base, result: 'none' }); return { type: 'none', points: 0, text: 'I did not hear the riff. Start playing when the line reaches the first note.', R, f: null }; }
+    const p = points(R), g = grade(R, T / B), was = this.best, r = q => ORDER.indexOf(q.grade), take = { grade: g.grade, points: g.points, clean: p, bpm: T, hits: R.hits, of: R.exp.length, review: review(R), strings: strings(R) };
+    // tempo nousee joka vedon jälkeen, ja heti kun pisteet (tarkkuus × tempo) jäävät parhaasta, yritys loppuu. 3 pisteen vara kattaa mittauksen epävarmuuden
+    const lost = R.faults.filter(q => q.type === 'miss' || q.type === 'wrong').length > .4 * R.exp.length, /* kumotut virheet eivät ole mukana */ drop = lost || (was && take.points < was.points - 3), top = g.grade === 'S++';
+    if (!was || r(take) > r(was) || (r(take) === r(was) && (take.points > was.points || (take.points === was.points && T > was.bpm)))) this.best = take;
+    const b = this.best, ev = { points: p, grade: b.grade, take: take.grade, best: b, R, f };
+    ev.final = final(b);
+    if (drop || top) { const z = ev.final, cut = z.grade !== b.grade ? ` ${b.review.filter(q => q.minus).map(q => q.low).join(' and ')} lowered it from ${b.grade}.` : ''; this.over = true; this.final = z; this.note({ ...base, result: 'end', points: p, total: take.points, take: take.grade, before: b.grade, grade: z.grade, review: b.review.map(q => ({ id: q.id, pct: q.pct, avgMs: q.avg ?? null, tip: q.tip })) }); return { ...ev, grade: z.grade, type: 'end', text: top ? `Perfect take at full tempo! This run is done. Your grade is ${z.grade}.${cut} Play it again, or choose another riff?` : `This run is done. Your grade is ${z.grade}.${cut} ${b === take ? `You got ${b.hits} of ${b.of} notes at ${b.bpm} bpm.` : `Best take: ${b.hits} of ${b.of} notes at ${b.bpm} bpm. The last one slipped: ${tip}`} Play it again, or choose another riff?` }; }
+    const good = p >= 80, last = T >= B; this.note({ ...base, result: last ? 'same' : 'up', points: p, total: take.points, take: take.grade, grade: b.grade });
+    if (last) return { ...ev, type: good ? 'up' : 'same', text: `${tip || 'Clean round!'} You are at the original tempo. Now make it cleaner.` };
+    // 30 -> 50 on mitätön nousu, 100 -> 110 iso. Siksi noustaan osuus jäljellä olevasta matkasta: kaukaa hypätään, lähellä hiotaan. Ratkaisevaa on, menivätkö sävelet oikein; hitaan soiton pituus- ja päällekkäisyysvirheet eivät jarruta.
+    const slip = R.faults.filter(q => q.type === 'miss' || q.type === 'wrong').length, share = slip > 2 ? .2 : slip ? .35 : p >= 95 ? .6 : .5;
+    this.tempo = Math.min(B, Math.max(T + 3, Math.round(T + share * (B - T)))); if (B - this.tempo < .07 * B) this.tempo = B;
+    return { ...ev, type: good ? 'up' : 'same', text: `${tip || 'Clean round!'} Next ${this.tempo} bpm${this.tempo === B ? ', the original tempo' : `, the original is ${B}`}.` };
+  }
+}
+root.BassTrainer = { letter, strings, TIP, RIFFS, Trainer, Wait, evalGrid, grade, points, review, final, repeat, nm, spot, ORDER, WHAT };
+})(typeof window === 'undefined' ? globalThis : window);
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), { Engine, NAMES, SCALES, noteName, toMidi, toHz } = Bass;
+const SR_MAX = 20 * 60;
+let eng = null, rec = null, on = false, ctx = null, stream = null, node = null, coachT = 0, busy = false, backoff = 0, said = [], sid = null, player = null, pctx = null, shownEv = -1, sayUntil = 0, dismissed = new Set();
+let db = null, sample = null, downloads = null;
+const store = { get: k => { try { return localStorage.getItem('basso-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('basso-' + k, v); } catch {} } };
+const msg = t => $('msg').textContent = t, mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+$('root').innerHTML = NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+const SCALE = { vapaa: 'Any note', duuri: 'Major', molli: 'Minor', mollipentatoninen: 'Minor pentatonic', duuripentatoninen: 'Major pentatonic', blues: 'Blues', doorinen: 'Dorian', miksolyydinen: 'Mixolydian' };
+$('scale').innerHTML = Object.keys(SCALES).map(s => `<option value="${s}">${SCALE[s]}</option>`).join('');
+$('root').value = 4;
+for (const id of ['goal', 'root', 'scale', 'strings', 'pace', 'a4', 'drop', 'metro']) { const v = store.get(id); if (v !== null) $(id).value = v; $(id).addEventListener('change', () => { store.set(id, $(id).value); if (eng) { eng.scale = $('scale').value; eng.root = +$('root').value; } if (id === 'strings') board(); }); }
+
+const pitch = () => $('a4').value * 2 ** (-$('drop').value / 12), tuned = () => `A4 = ${$('a4').value} Hz${+$('drop').value ? ', ' + $('drop').selectedOptions[0].text.toLowerCase() + ', notes named by fret as in E A D G' : ''}`;
+
+// Otelauta
+let dots = [], liveMidi = null;
+function board() {
+  const s = $('board'), W = s.clientWidth || 600, H = s.clientHeight || 190, n = +$('strings').value, open = [43, 38, 33, 28, 23].slice(0, n), F = 12, L = 34, top = 8, bh = H - 30;
+  const x = f => L + (W - L - 6) * (1 - 2 ** (-f / 12)) / (1 - 2 ** (-F / 12)), y = i => top + bh * (i + .5) / n;
+  let h = `<rect x="${L}" y="${top}" width="${W - L}" height="${bh}" fill="#2b1a12"/><rect x="${L}" y="${top + bh}" width="${W - L}" height="5" fill="#0004"/><rect x="${L - 5}" y="${top}" width="6" height="${bh}" fill="#cbbba4"/>`;
+  for (let f = 1; f <= F; f++) h += `<rect x="${x(f) - 1.5}" y="${top}" width="3" height="${bh}" fill="#8d8379"/><text x="${(x(f) + x(f - 1)) / 2}" y="${H - 4}" fill="#fff" font-size="13" text-anchor="middle">${f}</text>`;
+  for (const f of [3, 5, 7, 9]) h += `<circle cx="${(x(f) + x(f - 1)) / 2}" cy="${top + bh / 2}" r="6" fill="#e9d9c6" opacity=".55"/>`;
+  for (const q of [.27, .73]) h += `<circle cx="${(x(12) + x(11)) / 2}" cy="${top + bh * q}" r="6" fill="#e9d9c6" opacity=".55"/>`;
+  open.forEach((m, i) => { h += `<rect x="${L - 5}" y="${y(i) - 1 - i * .4}" width="${W}" height="${2 + i * .8}" fill="#b8aea2"/><text x="4" y="${y(i) + 5}" fill="#fff" font-size="15" font-weight="700">${noteName(m).replace(/-?\d/, '')}</text>`; });
+  open.forEach((m, i) => { for (let f = 0; f <= F; f++) h += `<g data-m="${m + f}" data-p="${'GDAEB'[i]}${f}" visibility="hidden"><circle cx="${f ? (x(f) + x(f - 1)) / 2 : L - 2}" cy="${y(i)}" r="13" fill="#e9d9c6" stroke="#1b120b" stroke-width="2"/><text x="${f ? (x(f) + x(f - 1)) / 2 : L - 2}" y="${y(i) + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#1b120b">${noteName(m + f).replace(/-?\d/, '')}</text></g>`; });
+  s.innerHTML = h; dots = [...s.querySelectorAll('g')]; const m = liveMidi; liveMidi = undefined; light(m);
+}
+let aim = null;
+function light(m, a = aim) { if (m === liveMidi && a === aim) return; liveMidi = m; aim = a; for (const d of dots) { const t = d.dataset.p === a, h = +d.dataset.m === m; d.setAttribute('visibility', t || h ? 'visible' : 'hidden'); d.firstChild.setAttribute('fill', h ? '#ff9d4d' : '#f3e9dc'); d.firstChild.setAttribute('stroke', t ? '#ff8a2b' : '#1b120b'); d.firstChild.setAttribute('stroke-width', t ? 4 : 2); } }
+const ro = new ResizeObserver(board); ro.observe($('board'));
+
+// Riffitreeni
+const TR = window.BassTrainer; let mode = 'train', T = null, riff = TR.RIFFS.find(x => x.id === store.get('riff')) || TR.RIFFS[0], hold = false, timer = 0, sounds = [], lag = 0, lags = [], lastF = null, best = {};
+// vanhat tulokset (pisteissä vain tempokatto) uudelle asteikolle, jossa pisteet = tarkkuus × tempo
+function scale2(id, v) { const x = TR.RIFFS.find(q => q.id === id); if (!v || v.scale === 2 || !x || !(v.bpm > 0)) return v; const k = v.bpm / x.bpm, cap = k >= .95 ? 100 : k >= .8 ? 91 : k >= .6 ? 82 : 72, p = Math.round(Math.min(100, (v.points || 0) + 100 - cap) * Math.min(1, k) * 10) / 10; return { ...v, points: p, grade: v.grade === 'S++' ? v.grade : TR.letter(p), scale: 2 }; }
+try { best = JSON.parse(store.get('best') || '{}'); for (const id in best) best[id] = scale2(id, best[id]); } catch {}
+function setMode(m) { if (on) return; mode = m; V = null; document.body.classList.toggle('train', m === 'train'); store.set('mode', m); $('mTrain').setAttribute('aria-pressed', m === 'train'); $('mFree').setAttribute('aria-pressed', m === 'free'); for (const n of document.querySelectorAll('.tr')) n.toggleAttribute('hidden', m !== 'train'); $('after').hidden = $('other').hidden = $('faults').hidden = true; for (const n of document.querySelectorAll('.fr')) n.hidden = m === 'train'; hold = false; $('note').textContent = '–'; light(null, null); if (m === 'train') { $('say').textContent = `${riff.name}: hear the riff first, then start listening when you are ready.`; lane(); } else $('say').textContent = 'Start listening and play. Notes and mistakes show up here right away.'; msg(m === 'train' ? 'End any call while you train, so speech does not confuse the detection.' : 'Choose a scale and notes outside it get marked.'); }
+function pick(x) { if (on && !T?.over) return; riff = x; store.set('riff', x.id); if (on) { T = null; trainStart(); scrollTo({ top: 0, behavior: 'smooth' }); $('say').textContent = `${x.name} is next. Get ready.`; return; } still(); riffs(); setMode('train'); }
+function riffs() {
+  $('riffs').replaceChildren(...TR.RIFFS.map(x => { const b = document.createElement('button'), n = document.createElement('b'), i = document.createElement('i'), s = document.createElement('span'); n.textContent = x.name; i.textContent = best[x.id]?.grade || ''; i.title = best[x.id] ? 'Best grade' : ''; s.textContent = `${x.by}, ${x.bpm} bpm. Trains: ${x.train}.`; b.append(n, i, s); b.setAttribute('aria-pressed', x === riff); b.disabled = on && !T?.over; b.onclick = () => pick(x); return b; }));
+}
+// Aikajana: ylhäällä tavoite, alhaalla oma soitto. Linja kulkee vasemmalta oikealle.
+let V = null; // { kind: 'grid' | 'wait' | 'demo' | 'done', exp, p0 (iskun 0 hetki, ms), k (iskun kesto, s), marks, state, pos }
+const BADGE = { noise: 1, buzz: 1, soft: 1, ring: 1, short: 1, long: 1 };
+function sign(g, kind, x, y) { // oma symboli jokaiselle virhelajille
+  g.save(); g.translate(x, y); g.setLineDash([]); g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fillStyle = { soft: '#cfe6ff', buzz: '#ffb199', noise: '#dcdcdc' }[kind] || '#ffe08a'; g.fill(); g.strokeStyle = '#1b120b'; g.lineWidth = 1.5; g.stroke(); g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+  if (kind === 'buzz') [-6, -3, 0, 3, 6].forEach((a, i) => g.lineTo(a, i % 2 ? -4 : 3));
+  else if (kind === 'soft') { g.moveTo(-4, -2); g.lineTo(0, 3); g.lineTo(4, -2); }
+  else if (kind === 'noise') { g.moveTo(-3.5, -3.5); g.lineTo(3.5, 3.5); g.moveTo(3.5, -3.5); g.lineTo(-3.5, 3.5); }
+  else { const q = kind === 'late' ? 1 : -1; g.moveTo(-5 * q, 0); g.lineTo(5 * q, 0); g.moveTo(q, -3.5); g.lineTo(5 * q, 0); g.lineTo(q, 3.5); }
+  g.stroke(); g.restore();
+}
+const INK = '#1b120b', COL = { ok: '#4cc38a', late: '#ffc63d', early: '#ffc63d', wrong: '#ff5a48', extra: '#ff5a48', ring: '#b194ff', long: '#ff9d5c' }, PAPER = '#191411', TEXT = '#f3e9dc';
+function lane() {
+  if (mode !== 'train') return; const c = $('lane'), box = $('roll').clientWidth; if (!box) return;
+  const v = V || { kind: 'idle', exp: riff.notes, marks: [], state: [] }, exp = v.exp, end = exp[exp.length - 1].b + exp[exp.length - 1].d, moving = v.kind === 'grid' || v.kind === 'demo', lead = v.kind === 'grid' ? 4.3 : .6;
+  const L = 34, pos = moving ? (performance.now() - v.p0) / 1000 / v.k : v.kind === 'wait' ? v.pos : null, all = lead + end + .3;
+  const width = moving || v.kind === 'wait' ? box : Math.max(box, L + all * 40), span = moving || v.kind === 'wait' ? Math.min(all, Math.max(6, (box - L) / 48)) : all;
+  const H = 348, dpr = devicePixelRatio || 1; if (c.width !== Math.round(width * dpr) || c.height !== H * dpr) { c.width = Math.round(width * dpr); c.height = H * dpr; c.style.width = width + 'px'; }
+  const g = c.getContext('2d'), u = (width - L) / span, from = pos === null ? -lead : Math.min(Math.max(-lead, pos - span * .4), all - lead - span), X = b => L + (b - from) * u, y0 = 34, y1 = 192, row = 30, Y = (top, q) => top + 14 + 'GDAE'.indexOf(q) * row;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = PAPER; g.fillRect(0, 0, width, H); g.textBaseline = 'middle';
+  const font = (px, w = 700) => g.font = `${w} ${px}px Archivo, system-ui, sans-serif`, bar = (x, y, w, h, fill, line, dash) => { g.beginPath(); g.roundRect(x, y - h / 2, Math.max(4, w), h, Math.min(6, Math.max(2, w / 3))); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = 2; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); } };
+  for (let b = Math.ceil(from); b <= from + span; b++) { g.fillStyle = b % (riff.bar || 4) === 0 ? '#5b4c40' : '#2e2620'; g.fillRect(X(b), 24, b % (riff.bar || 4) === 0 ? 2 : 1, H - 32); if (v.kind === 'grid' && b < 0) { font(22, 800); g.fillStyle = '#d9a06c'; g.textAlign = 'center'; g.fillText(b + 5, X(b) + Math.min(u / 2, 14), 96); } }
+  if (v.kind === 'grid') { g.fillStyle = '#4cc38a22'; g.fillRect(X(0) - 3, 24, 6, H - 32); g.fillStyle = COL.ok; g.fillRect(X(0) - 2, 24, 4, H - 32); }
+  for (const top of [y0, y1]) for (const q of 'GDAE') { g.fillStyle = '#4a3e35'; g.fillRect(L, Y(top, q), width, 1.5); }
+  const cur = v.kind === 'wait' ? v.i : moving ? exp.findIndex(e => pos >= e.b - .05 && pos < e.b + e.d) : -1;
+  exp.forEach((e, i) => { // tavoite ylös, sama haamuna alas
+    const x = X(e.b), w = e.d * u - 3, st = v.state[i], fill = i === cur ? '#ff8a2b' : st === 'hit' ? '#4cc38a' : st === 'wrong' || st === 'miss' ? '#ff8d7e' : '#cdbba6'; bar(x, Y(y0, e.s), w, 25, fill, INK);
+    font(w < 16 ? 13 : 17, 800); g.fillStyle = INK; g.textAlign = 'left'; g.fillText(e.f, x + Math.max(2, Math.min(7, (w - g.measureText(e.f).width) / 2)), Y(y0, e.s) + 1); bar(x, Y(y1, e.s), w, 23, '#2a221d');
+  });
+  const hot = v.marks[v.sel]; if (hot) { g.fillStyle = '#ff8a2b38'; g.fillRect(X(hot.b) - 5, 24, Math.max(22, hot.d * u) + 6, H - 28); }
+  const sorted = [...v.marks].sort((a, b) => (a.kind in BADGE) - (b.kind in BADGE)), noiseY = y1 + 14 + 4 * row - 2;
+  for (const m of sorted) {
+    const x = X(m.b), w = m.d * u;
+    if (m.kind === 'noise') { sign(g, 'noise', x + 4, noiseY); continue; }
+    const y = Y(y1, m.s); if (m.kind === 'miss') { bar(x + 1, y, w - 5, 21, null, TEXT, [5, 4]); continue; }
+    if (m.kind === 'short') { bar(x, y, w - 3, 12, null, '#ff5a48', [3, 4]); continue; }
+    if (m.kind === 'long') { bar(x - 2, y, w, 9, COL.long, INK); continue; }
+    if (m.kind === 'buzz') { sign(g, 'buzz', x + Math.max(9, w - 6), y - 15); continue; } if (m.kind === 'soft') { sign(g, 'soft', x + Math.max(9, w - 6), y + 15); continue; }
+    if (m.kind === 'ring') { bar(x, y, Math.max(w - 2, 10), 11, COL.ring); continue; }
+    bar(x, y, Math.max(w - 2, 15), 21, COL[m.kind]); font(14, 800); g.textAlign = 'left'; g.fillStyle = INK; if (m.f !== null) g.fillText(m.f, x + 4, y + 1);
+    if (m.kind === 'late' || m.kind === 'early') sign(g, m.kind, x + Math.max(w - 2, 15) + 1, y);
+  }
+  v.X = X; v.Y = Y; v.y1 = y1; v.noiseY = noiseY;
+  g.fillStyle = PAPER; g.fillRect(0, 0, L - 4, H); font(15); g.textAlign = 'left'; g.fillStyle = TEXT; for (const top of [y0, y1]) for (const q of 'GDAE') g.fillText(q, 10, Y(top, q) + 1); font(15, 800); g.fillText('✕', 9, y1 + 14 + 4 * row - 2);
+  font(14, 700); g.fillStyle = PAPER; g.fillRect(0, 0, width, 23); g.fillRect(L, y1 - 30, 88, 20); g.fillStyle = TEXT; g.fillText('Play this', L, 13); g.fillText('You played', L, y1 - 19);
+  if (v.kind === 'grid' && X(0) > L + 110) { g.textAlign = 'center'; g.fillStyle = '#7fd9ae'; g.fillText('Start here', X(0), 13); }
+  if (pos !== null && pos >= from) { const x = X(pos); g.fillStyle = '#ff8a2b'; g.fillRect(x - 2, 20, 4, H - 26); g.beginPath(); g.moveTo(x - 9, 18); g.lineTo(x + 9, 18); g.lineTo(x, 31); g.fill(); }
+}
+const ro2 = new ResizeObserver(() => lane()); ro2.observe($('roll')); document.fonts?.ready.then(() => lane());
+function steps() { [...$('steps').children].forEach((li, i) => { li.className = !T ? '' : i + 1 < T.stage ? 'ok' : i + 1 === T.stage ? 'on' : ''; }); }
+const quiet = () => { sounds.forEach(o => { try { o.stop(); } catch {} }); sounds = []; };
+function blip(at, hz, len, vol, type = 'sine', lp = 0) { const o = pctx.createOscillator(), g = pctx.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .005); g.gain.setTargetAtTime(vol * .35, at + .01, .25); g.gain.setTargetAtTime(0, at + len - .02, .015); let n = o; if (lp) { const f = pctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(lp * 3, at); f.frequency.setTargetAtTime(lp, at, .12); o.connect(f); n = f; } n.connect(g); g.connect(pctx.destination); o.start(at); o.stop(at + len + .1); sounds.push(o); }
+function tock(at, beat, vol) { // puinen klik (parillinen isku) ja klok (pariton); moottori suodattaa juuri nämä taajuudet pois basson analyysistä
+  const o = pctx.createOscillator(), g = pctx.createGain(), k = beat % 2, v = vol * (beat ? .45 : .6); o.frequency.value = Bass.CLICK[k];
+  g.gain.value = 0; g.gain.setValueCurveAtTime(Float32Array.from({ length: 200 }, (_, i) => v * Bass.clickShape(k, i / 199 * .08)), at, .08); o.connect(g); g.connect(pctx.destination); o.start(at); o.stop(at + .12); sounds.push(o);
+}
+const beatOf = (i, bar) => ((i < 0 ? i + 4 : i) % (i < 0 ? 4 : bar));
+function heardAt(t) { // milloin äänikellon hetki t kuuluu kaiuttimesta, performance-kellossa (ms)
+  const plain = performance.now() + (t - pctx.currentTime) * 1000 + latency(); let s = null; try { s = pctx.getOutputTimestamp?.(); } catch {}
+  if (!s || !(s.contextTime > 0) || !(s.performanceTime > 0)) return plain; const p = s.performanceTime + (t - s.contextTime) * 1000; return Math.abs(p - plain) < 400 ? p : plain;
+}
+function syncCheck() { // kuuluivatko naksut mikrofoniin tasavälein ja millä viiveellä
+  const v = V, now = (performance.now() - v.p0) / 1000 / v.k; v.e0 ??= v.p0 / 1000 - lag; const B = v.clicks.filter(b => b < now - .85), T0 = B.map(b => v.e0 + b * v.k); if (T0.length < 3 || T0.length === v.checked) return; v.checked = T0.length;
+  const c = ear.check(T0, v.k, B.map(b => beatOf(b, riff.bar || 4) % 2)); if (!c) return; if (c.ok) { v.sync = c; v.t0 = v.e0 + c.delay; eng.warp = c.warp; }
+  $('sync').className = 'tr ' + (c.ok ? c.spread < .012 ? 'good' : 'warn' : 'mute');
+  $('sync').textContent = c.ok ? c.spread < .012 ? `Metronome in time: ${c.heard} of ${c.of} clicks landed within ${(c.spread * 1000).toFixed(2)} ms. Sound delay of ${(c.delay * 1000).toFixed(1)} ms is corrected.${c.skipped ? ` The browser's sound jumped ${(c.skipped * 1000).toFixed(1)} ms along the way, and that is corrected too.` : ''}` : `Metronome is uneven, about ${Math.round(c.spread * 1000)} ms off. Close other programs or use wired audio.` : 'I cannot hear the metronome through the microphone, for example because of headphones. It still runs on the sound card clock, so the beat does not drift.';
+}
+const wake = async () => { if (!pctx || pctx.state === 'closed') pctx = new AudioContext(); await Promise.race([pctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 600))]); }; // äänilaite ei saa jumittaa treeniä
+// Hohto: oranssi vahvistuu osumista, keltainen pikkuvirheestä, punainen virheestä
+let flow = 0, glowT = 0; const HUE = { ok: '#ff8a2b', minor: '#ffd23f', bad: '#ff3d2e' }, setGlow = (c, g) => { document.body.style.setProperty('--glow', c); document.body.style.setProperty('--g', g); };
+const calm = () => setGlow(HUE.ok, on ? .25 + .5 * flow : .25);
+function pulse(kind) { flow = kind === 'ok' ? Math.min(1, flow + .15) : kind === 'minor' ? flow * .8 : flow * .4; clearTimeout(glowT); setGlow(HUE[kind], kind === 'ok' ? .7 + .3 * flow : kind === 'minor' ? .7 : .8); glowT = setTimeout(calm, kind === 'ok' ? 350 : 900); }
+const grave = k => k === 'ok' ? 0 : ['wrong', 'miss', 'extra'].includes(k) ? 2 : 1;
+function glowMarks(v) { v.lit ||= new Set(); let w = -1; for (const m of v.marks) { const id = v.kind === 'wait' ? v.marks.indexOf(m) : m.i + m.kind; if (!v.lit.has(id)) { v.lit.add(id); w = Math.max(w, grave(m.kind)); } } if (w >= 0) pulse(['ok', 'minor', 'bad'][w]); }
+let litN = 0; function glowFree() { const N = eng.notes, n = N.filter(q => q.done).length; if (n < litN) litN = 0; if (n > litN) { const f = N.filter(q => q.done).slice(litN); litN = n; pulse(f.some(q => q.flags.some(t => /not in the scale/.test(t))) ? 'bad' : f.some(q => q.flags.length) ? 'minor' : 'ok'); } }
+const latency = () => (pctx?.outputLatency || pctx?.baseLatency || 0) * 1000; // kuulokkeen tai kaiuttimen viive, ms
+let round = null; // viimeisin veto: alku- ja loppuaika nauhalla
+const still = () => { clearTimeout(timer); quiet(); stopPlay(); $('go').hidden = $('hear').hidden = $('faults').hidden = true; };
+for (const [kinds, text] of [['ok', 'hit'], ['wrong', 'wrong or extra'], ['miss', 'missing'], ['short', 'cut off too soon'], ['long', 'rang too long'], ['ring', 'other string rings'], ['early', 'too early'], ['late', 'too late'], ['buzz', 'fret buzz'], ['soft', 'too quiet'], ['noise', 'scrape or thump']]) {
+  const e = document.createElement('span'), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 44; g.scale(2, 2); c.setAttribute('aria-hidden', 'true');
+  if (['early', 'late', 'buzz', 'soft', 'noise'].includes(kinds)) sign(g, kinds, 11, 11); else { g.fillStyle = PAPER; g.fillRect(1, 4, 20, 14); if (COL[kinds]) { g.fillStyle = COL[kinds]; g.fillRect(3, kinds === 'ring' || kinds === 'long' ? 8 : 6, 16, kinds === 'ring' || kinds === 'long' ? 6 : 10); } else { g.strokeStyle = kinds === 'miss' ? TEXT : '#ff5a48'; g.lineWidth = 2; g.setLineDash([3, 2]); g.strokeRect(4, 7, 14, 8); } }
+  e.append(c, text); $('key').append(e);
+}
+const choose = i => { V.sel = i; lane(); [...$('faults').children].forEach(li => li.firstChild.setAttribute('aria-pressed', +li.dataset.i === i)); if (V.X) $('roll').scrollLeft = V.X(V.marks[i].b) - $('roll').clientWidth / 2; };
+function faults() { // kaikki vedon virheet soittojärjestyksessä
+  const v = V, L = v.marks.map((m, i) => [m, i]).filter(q => q[0].kind !== 'ok').sort((a, b) => a[0].b - b[0].b); $('faults').hidden = !L.length || !T;
+  $('faults').replaceChildren(...L.map(([m, i]) => { const li = document.createElement('li'), a = document.createElement('button'), b = document.createElement('b'), x = document.createElement('button'), f = { i: m.i, type: m.kind, got: m.got, held: m.held }; li.dataset.i = i; b.textContent = T.describe(f, v.exp); a.append(b, TR.TIP[m.kind] || ''); a.onclick = () => choose(i); x.textContent = 'Not a mistake'; x.onclick = () => { T.ignored.add(T.key(f)); v.marks = v.marks.filter(q => q === m ? false : !(q.i === m.i && q.kind === m.kind)); v.sel = -1; if (v.R) { v.R.faults = v.sig; const ev = T.redo(v.R); if (ev) { v.sig = v.R.faults; $('rounds').firstChild?.remove(); result(ev); } } faults(); lane(); }; li.append(a, x); return li; }));
+}
+$('lane').onclick = e => { if (V?.kind !== 'done' || !V.X || $('faults').hidden) return; const b = $('lane').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, D = 40; V.marks.forEach((m, i) => { if (m.kind === 'ok') return; const a = V.X(m.b), z = V.X(m.b + m.d), d = Math.hypot(x < a ? a - x : x > z ? x - z : 0, y - (m.kind === 'noise' ? V.noiseY : V.Y(V.y1, m.s))); if (d < D) { D = d; best = i; } }); if (best >= 0) choose(best); };
+async function demo() {
+  if (V?.kind === 'grid') return; still(); await wake();
+  const bpm = T && T.stage > 1 ? T.tempo : Math.round(riff.bpm * .7), k = 60 / bpm, wait = .2 + .6 * k, t0 = pctx.currentTime + wait; for (const q of riff.notes) blip(t0 + q.b * k, toHz(q.midi) * pitch() / 440, Math.max(.08, q.d * k * .95), .5, 'sawtooth', 420);
+  V = { kind: 'demo', exp: riff.notes, k, p0: heardAt(t0), marks: [], state: [] }; const mine = V;
+  $('say').textContent = `Example, ${bpm} bpm. Follow the moving line.`; timer = setTimeout(() => { if (V !== mine) return; V = null; if (on) next(); else { $('say').textContent = 'Press Start listening when you are ready.'; lane(); } }, (wait + riff.beats * k) * 1000 + 600);
+}
+function trainStart() { still(); $('note').textContent = '–'; $('cents').textContent = ''; const old = T; T = new TR.Trainer(riff); if (old && old.riff === riff) { T.ignored = old.ignored; T.shift = old.shift; if (old.reopened && !old.over) { T.stage = 2; T.tempo = old.tempo; T.best = old.best; } } hold = false; lastF = null; V = null; $('rounds').replaceChildren(); gradeNow(); riffs(); steps(); lane(); timer = setTimeout(next, 1900); }
+function trainStop(over) { if (over) { clearTimeout(timer); quiet(); } else still(); if (V && V.kind !== 'done') V = null; for (const i of ['again', 'skip', 'reset', 'slower', 'faster']) $(i).disabled = true; $('beat').style.opacity = .2; $('board').toggleAttribute('hidden', !!over); riffs(); lane(); }
+async function next() { // uusi kierros; vaiheissa 2 ja 3 neljän iskun aloitus
+  if (!on || !T) return; still(); hold = false; if (T.over) { T.fresh(); riffs(); $('rounds').replaceChildren(); $('review').textContent = ''; } $('note').textContent = '–'; $('cents').textContent = ''; gradeNow(); steps(); for (const i of ['again', 'skip', 'reset', 'slower', 'faster']) $(i).disabled = false; $('skip').disabled = T.stage === 2; $('reset').disabled = T.stage === 1; $('slower').disabled = $('faster').disabled = T.stage === 1; $('board').toggleAttribute('hidden', T.stage > 1); $('again').textContent = 'Restart round';
+  if (T.stage === 1) { const w = new TR.Wait(eng, riff.notes, Math.max(0, eng.time - .5)); V = { kind: 'wait', exp: riff.notes, w, marks: w.marks, state: [], i: 0, pos: -.6 }; $('say').textContent = 'Play the orange note. The line waits until you find it.'; return; }
+  await wake(); if (!on) return; const k = 60 / T.tempo, exp = T.exp(), end = exp[exp.length - 1].b + exp[exp.length - 1].d, wait = .25 + 4 * k, t0 = pctx.currentTime + wait;
+  const vol = +$('metro').value, clicks = []; for (let i = -4; i < (vol ? end : 0); i++) { tock(t0 + i * k, beatOf(i, riff.bar || 4), vol || .5); clicks.push(i); } eng.clicks = true; eng.warp = null;
+  V = { kind: 'grid', exp, k, a0: t0, clicks, p0: heardAt(t0), marks: [], state: [], end }; $('say').textContent = `Take ${T.log.slice(T.log.findLastIndex(l => l.result === 'end') + 1).filter(l => l.bpm).length + 1}, ${T.tempo} bpm. Start when the moving line reaches the green line.`;
+}
+function trainTick() {
+  if (!T || !V) return;
+  if (V.kind === 'wait') {
+    const w = V.w, a = w.i, bad = w.wrong; w.pos = V.exp[Math.min(w.i, V.exp.length - 1)].b; const done = w.update(); if (w.i < a || w.marks.length < (V.lit?.size || 0)) V.lit = new Set(w.marks.keys()); V.i = w.i; V.state = V.exp.map((_, i) => i < w.i ? 'hit' : ''); glowMarks(V);
+    if (w.wrong > bad && !done) $('say').textContent = `I heard ${w.last}. Find the orange one: ${V.exp[w.i].s} string, ${V.exp[w.i].f ? 'fret ' + V.exp[w.i].f : 'open'}.`; else if (w.i > a && !done) $('say').textContent = `Right! Next: ${V.exp[w.i].s} string, ${V.exp[w.i].f ? 'fret ' + V.exp[w.i].f : 'open'}.`;
+    if (done) { const ev = T.found(w); V = { kind: 'done', exp: V.exp, marks: w.marks, state: V.state }; result(ev); }
+  } else if (V.kind === 'grid') {
+    const now = (performance.now() - V.p0) / 1000; if (now > -3.5 * V.k) syncCheck(); if (now < 0) return; const t0 = V.t0 ?? V.p0 / 1000 - lag + T.shift, cap = V.t0 ? .12 : .35; let R = T.clean(TR.evalGrid(eng, V.exp, t0, V.k, eng.time, 0, cap)); V.marks = R.marks.filter(m => !T.ignored.has(T.key({ i: m.i, type: m.kind }))); V.state = R.state; glowMarks(V);
+    if (now > (V.end + .3) * V.k + .5) { R = TR.evalGrid(eng, V.exp, t0, V.k, 1e9, 0, cap); const sy = V.sync; if (!V.t0 && R.hits >= 4) T.shift = Math.max(-.1, Math.min(.4, T.shift + R.shift)); round = [Math.max(0, t0 - .3), eng.time]; V = { kind: 'done', exp: V.exp, marks: R.marks.filter(m => !T.ignored.has(T.key({ i: m.i, type: m.kind }))), state: R.state, R, sig: R.faults }; const ev = T.judge(R); Object.assign(T.log.findLast(l => l.bpm), { t0: +t0.toFixed(2), metronome: sy ? { heard: sy.heard, of: sy.of, delayMs: Math.round(sy.delay * 1000), spreadMs: +(sy.spread * 1000).toFixed(2), rawMs: +(sy.raw * 1000).toFixed(1), skippedMs: +(sy.skipped * 1000).toFixed(1) } : null }); result(ev); }
+  }
+}
+function gradeNow() { const b = T?.stage === 2 && T.best; $('gr').textContent = b ? b.grade : ''; $('gr').className = b && T.over ? 'lock' : ''; $('gr').title = b ? T.over ? 'Your grade' : 'Your grade right now' : ''; $('after').hidden = $('other').hidden = !(b && T.over);
+  if (b && T.over) { const z = T.final, h = document.createElement('h2'), e = document.createElement('p'); $('gr').textContent = z.grade; h.textContent = 'After the run'; e.textContent = `Accuracy ${b.clean.toFixed(1)} × tempo ${Math.min(100, 100 * b.bpm / riff.bpm).toFixed(1)}% (${b.bpm} of ${riff.bpm} bpm) = ${b.points.toFixed(1)} points, ${z.before}. After this review ${z.points.toFixed(1)} points, ${z.grade}.`;
+    $('after').replaceChildren(h, ...z.review.map(r => { const d = document.createElement('div'), n = document.createElement('b'), c = document.createElement('span'), l = document.createElement('div'), t = document.createElement('p'); d.className = 'rv'; c.className = 'pc'; l.className = 'lv'; n.textContent = r.name; c.textContent = `${r.pct.toFixed(1)}% ${r.word}`; t.textContent = r.tip; l.setAttribute('role', 'img'); l.setAttribute('aria-label', `${r.name}, each note in your best take`); l.append(...(r.notes || []).map(q => { const x = document.createElement('i'); x.style.height = Math.max(8, Math.min(100, q.h)) + '%'; if (q.off) x.className = 'off'; return x; })); d.append(n, c, l, t); return d; }), e); if (z.strings) { const q = document.createElement('p'); q.className = 'mut'; q.textContent = z.strings; $('after').append(q); } }
+  if (b && hold) $('cents').textContent = T.over ? `notes hit, grade ${T.final.grade} locked` : `notes hit, grade right now ${b.grade}`; }
+function result(ev) { eng.clicks = false;
+  hold = true; light(null, null); lane(); pulse(!ev.R || ev.type === 'up' || ev.type === 'pass' || (ev.type === 'end' && ev.take === 'S++') || ev.points >= 83 ? 'ok' : ev.points >= 60 ? 'minor' : 'bad'); $('roll').scrollLeft = 0; $('say').textContent = ev.text; steps(); lastF = ev.f || null; row(ev);
+  clearTimeout(timer); $('note').textContent = ev.R ? ev.R.hits + '/' + ev.R.exp.length : riff.notes.length + '/' + riff.notes.length; $('cents').textContent = 'notes hit'; gradeNow(); $('go').hidden = false; $('go').textContent = ev.type === 'none' ? 'Try again' : ev.type === 'end' ? 'Play it again' : 'Next round';
+  keep(); if (ev.final) saveBest(ev.final); if (!on) fame(); if (ev.type === 'end') { $('again').textContent = 'Play it again'; riffs(); advise(ev); }
+  if (ev.type === 'pass') { let n = 5; const count = () => { $('go').textContent = `Start now (${n})`; if (n-- <= 0) next(); else timer = setTimeout(count, 1000); }; count(); }
+  $('hear').hidden = !round || !ev.R; hearText(); if (ev.R) faults(); if (ev.type === 'end' && on) stop();
+}
+// Paras veto talteen: ääni heti kuunneltavaksi täydellä laadulla (x) ja pakattavaksi moottorin 12 kHz:n nauhalta (y)
+function keep() { const b = T?.best; if (!b || b.clip || !round || !rec) return; const f = eng.fs, o = eng.rec0 || 0; b.clip = { sr: rec.sr, x: rec.slice(round[0], round[1]), fs: f, y: eng.rec ? Float32Array.from(eng.rec.slice(Math.max(0, Math.round(round[0] * f) - o), Math.max(0, Math.round(round[1] * f) - o))) : null, run: sid }; }
+const hearText = () => $('hear').textContent = player?.clip === 'hear' ? 'Stop' : T?.over && T.best?.clip ? 'Hear your best take' : 'Hear your take';
+async function playClip(x, sr, tag) { // oma voimakkuus, koska vedon taso ei riipu nyt avoimesta nauhasta
+  stopPlay(); await wake(); const cut = (a, b) => x.subarray(Math.max(0, Math.floor(a * sr)), Math.max(1, Math.floor(b * sr))), y = Bass.boost(cut, sr, 0, x.length / sr, manual ?? Bass.autoGain(cut, [], x.length / sr)); if (!y.length) return; const buf = pctx.createBuffer(1, y.length, sr); buf.copyToChannel(y, 0);
+  player = pctx.createBufferSource(); player.clip = tag; player.buffer = buf; player.connect(pctx.destination); player.onended = stopPlay; player.start(); playing = null; hearText(); hallText();
+}
+// Hall of Fame: jokaisen riffin paras veto jokaisella arvosanakirjaimella. Luettelo: progress/fame, äänet: progress/<riffi>/takes/<kirjain>
+let hall = {}, hallOk = false;
+const hallText = () => { for (const b of $('hall').querySelectorAll('button')) b.textContent = player?.clip === b.dataset.id ? 'Stop' : 'Listen'; };
+function hallDraw() {
+  const L = Object.entries(hall).map(([id, v]) => ({ ...v, id })); for (const x of TR.RIFFS) { const o = best[x.id]; if (o && !L.some(q => q.riff === x.id && q.points >= o.points)) L.push({ ...o, riff: x.id, id: '' }); } // vanhat ennätykset ilman ääntä
+  const name = id => TR.RIFFS.find(q => q.id === id), rows = L.filter(q => name(q.riff) && rank(q.grade) >= 0).sort((a, b) => rank(b.grade) - rank(a.grade) || b.points - a.points); $('hallE').hidden = !!rows.length;
+  $('hall').replaceChildren(...rows.map(q => { const li = document.createElement('li'), g = document.createElement('b'), s = document.createElement('span'), n = document.createElement('strong'), d = document.createElement('span'), x = name(q.riff); g.className = 'hg'; g.textContent = q.grade; n.textContent = x.name; d.className = 'mut'; d.textContent = `${(+q.points).toFixed(1)} points, ${q.bpm} of ${x.bpm} bpm${q.at ? ', ' + new Date(q.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}${q.sound ? '' : '. No recording'}`; s.append(n, d); li.append(g, s);
+    if (q.sound) { const b = document.createElement('button'); b.dataset.id = q.id; b.setAttribute('aria-label', `Listen to ${x.name}, grade ${q.grade}`); b.onclick = async () => { if (player?.clip === q.id) return stopPlay(); if (on) return msg('Stop the recording first.'); b.disabled = true; try { let c = clips[q.id]; if (!c) { const z = await db.doc(`progress/${q.riff}/takes/${q.id.split('-')[1]}`).get(); if (!z.exists) throw 0; c = { x: Bass.unpack(z.data()), sr: z.data().fs }; clips[q.id] = c; } await playClip(c.x, c.sr, q.id); } catch { msg('The take could not be opened.'); } b.disabled = false; }; li.append(b); } return li; })); hallText();
+}
+const clips = {}; let fameQ = Promise.resolve();
+const fame = () => fameQ = fameQ.then(fameSave).catch(() => {});
+async function fameSave() { // yrityksen paras veto luetteloon, jos se on riffin ja kirjaimen paras; saman yrityksen uusi arvosana korvaa edellisen
+  const t = T, b = t?.best, c = b?.clip; if (!c?.y?.length || mode !== 'train') return; if (db && !hallOk) await loadBest(); /* luetteloa ei kirjoiteta lukematta, etteivät vanhat vedot katoa */ const z = TR.final(b), id = `${t.riff.id}-${z.grade[0]}`, o = hall[id]; if (o && o.run !== c.run && o.points >= z.points && o.sound) return; if (o && o.run === c.run && o.points === z.points && o.sound) return;
+  const v = { riff: t.riff.id, grade: z.grade, points: z.points, bpm: z.bpm, at: new Date().toISOString(), run: c.run, sound: false }; clips[id] = { x: c.y, sr: c.fs };
+  if (db) try { await db.doc(`progress/${t.riff.id}/takes/${z.grade[0]}`).set({ ...v, fs: c.fs, ...Bass.pack(c.y) }); v.sound = true; } catch (x) { if (isFull(x)) full = true; }
+  if (!v.sound && o?.sound) return; for (const k in hall) if (k !== id && hall[k].run === c.run && hall[k].riff === t.riff.id) { delete hall[k]; delete clips[k]; if (db) db.doc(`progress/${t.riff.id}/takes/${k.split('-')[1]}`).delete().catch(() => {}); }
+  hall[id] = v; if (db && hallOk) await db.doc('progress/fame').set({ list: hall }).catch(() => {}); hallDraw();
+}
+function row(ev) { const l = T.log.findLast(q => q.result && q.result !== 'slower'), li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b'); b.textContent = ev.take || { pass: 'Passed', up: 'Passed', same: 'Again', retry: 'Again', none: 'Silent' }[ev.type]; s.append(b, `${l.bpm ? `${l.bpm} bpm` : 'Finding the notes'}. ${l.faults ? l.faults.slice(0, 3).join('. ') || 'Clean.' : ''}`); li.append(s); $('rounds').prepend(li); }
+const rank = g => TR.ORDER.indexOf(g);
+function saveBest(ev) { const o = best[riff.id]; if (o && (rank(o.grade) > rank(ev.grade) || (o.grade === ev.grade && o.points >= ev.points))) return; const v = { grade: ev.grade, points: ev.points, bpm: ev.bpm, scale: 2, at: new Date().toISOString() }; best[riff.id] = v; store.set('best', JSON.stringify(best)); riffs(); if (db) db.doc('progress/' + riff.id).set(v).catch(() => {}); }
+async function loadBest() { if (!db) return; try { const q = await db.collection('progress').get(); for (const d of q.docs) { if (d.id === 'fame') { hall = { ...d.data().list, ...hall }; continue; } const v = scale2(d.id, d.data()), o = best[d.id]; if (rank(v.grade) >= 0 && (!o || rank(v.grade) > rank(o.grade))) best[d.id] = v; } hallOk = true; riffs(); hallDraw(); } catch {} }
+async function advise(ev) {
+  if (!sample || busy) return; busy = true; const t = T; $('review').textContent = 'Claude is thinking of a tip…';
+  try { const r = await sample(RULES + `The player practised the riff ${riff.name} in rising tempo until the quality dropped, and the best take got the grade ${ev.grade} (scale from F-- to S++: F, D, C, B, A, S, each with a minus or a plus, S also S++ and F also F--). In at most 50 words, say what improved over the rounds and which one thing would raise the grade. Plain text only. Rounds: ` + JSON.stringify(t.log.slice(-25)), { cache: false }); if (t === T) { $('review').textContent = r.text.trim(); said.push(`${riff.name}, ${ev.grade}: ${r.text.trim()}`); } } catch (x) { if (x.code === 'not_granted') sample = null; $('review').textContent = ''; }
+  busy = false;
+}
+$('mTrain').onclick = () => setMode('train'); $('mFree').onclick = () => setMode('free'); $('demo').onclick = demo; $('again').onclick = () => next(); 
+const jump = n => { if (!T) return; if (n === 1) { T.fresh(); $('rounds').replaceChildren(); } T.stage = n; T.streak = {}; next(); }, speed = q => { if (!T) return; if (T.over) T.fresh(); T.tempo = Math.max(25, Math.min(riff.bpm, Math.round(T.tempo * q))); next(); };
+$('skip').onclick = () => jump(2); $('reset').onclick = () => jump(1); $('slower').onclick = () => speed(.85); $('faster').onclick = () => speed(1.15); $('go').onclick = () => { if (on) next(); else if (!$('rec').disabled) start(); }; $('other').onclick = () => $('riffs').scrollIntoView({ behavior: 'smooth', block: 'center' });
+$('hear').onclick = () => { if (player) return stopPlay(); const c = T?.over && T.best?.clip; if (c) playClip(c.x, c.sr, 'hear'); else if (round) playClip(rec.slice(round[0], round[1]), rec.sr, 'hear'); };
+addEventListener('keydown', e => { if (e.code === 'Space' && mode === 'train' && on && !$('go').hidden && !e.target.closest('button,input,select,a')) { e.preventDefault(); next(); } });
+
+// Nauhoitus: yhden sekunnin palat 16-bittisenä
+class Rec {
+  constructor(sr) { this.sr = sr; this.parts = []; this.cur = new Int16Array(sr); this.k = 0; this.len = 0; }
+  add(x) { for (let i = 0; i < x.length; i++) { this.cur[this.k++] = Math.max(-1, Math.min(1, x[i])) * 32767; if (this.k === this.sr) { this.parts.push(this.cur); this.cur = new Int16Array(this.sr); this.k = 0; } } this.len += x.length; }
+  all() { return [...this.parts, this.cur.subarray(0, this.k)]; }
+  slice(a, b) { a = Math.max(0, Math.floor(a * this.sr)); b = Math.min(this.len, Math.floor(b * this.sr)); const o = new Float32Array(Math.max(1, b - a)); for (let i = a; i < b; i++) { const p = this.parts[Math.floor(i / this.sr)] || this.cur; o[i - a] = p[i % this.sr] / 32767; } return o; }
+  async mp3(db) {
+    if (!window.lamejs) await new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'; t.onload = ok; t.onerror = no; document.head.append(t); });
+    const d = this.sr > 48000 ? Math.ceil(this.sr / 48000) : 1, sr = Math.round(this.sr / d), enc = new lamejs.Mp3Encoder(1, sr, sr > 24000 ? 160 : 64), out = [], N = 1152 * 40; let k = 0;
+    for (let a = 0; a < this.len; a += N * d) {
+      const x = Bass.boost((p, q) => this.slice(p, q), this.sr, (a + .5) / this.sr, (Math.min(this.len, a + N * d) + .5) / this.sr, db), y = new Int16Array(Math.ceil(x.length / d)); for (let i = 0; i < y.length; i++) y[i] = x[i * d] * 32767;
+      const b = enc.encodeBuffer(y); if (b.length) out.push(b); if (++k % 20 === 0) await new Promise(r => setTimeout(r));
+    }
+    out.push(enc.flush()); return new Blob(out, { type: 'audio/mpeg' });
+  }
+}
+function reset(sr) {
+  eng = new Engine(sr, { scale: $('scale').value, root: +$('root').value, a4: pitch() }); rec = new Rec(sr); ear = new Bass.ClickEar(sr); said = []; lags = []; full = false; shownEv = -1; backoff = 0; dismissed = new Set(); sid = null;
+  $('coach').replaceChildren(); $('review').textContent = ''; $('ev').replaceChildren(); $('log').textContent = ''; $('saved').textContent = '';
+}
+let ear = null;
+function feed(x) { eng.push(x); ear?.push(x); rec.add(x); lags.push(performance.now() / 1000 - eng.time); if (lags.length > 60) lags.shift(); lag = Math.min(...lags); } // lag: seinäkellon ja äänen ajan ero
+
+async function start() {
+  if (!navigator.mediaDevices?.getUserMedia) return msg('This view does not allow the microphone. Open the page in a computer browser or use Open audio file.');
+  stopPlay(); $('rec').disabled = true; msg('Waiting for microphone permission…');
+  try {
+    const id = $('dev').value;
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...(id ? { deviceId: { exact: id } } : {}) } });
+  } catch (e) {
+    $('rec').disabled = false;
+    return msg(e.name === 'NotFoundError' ? 'No microphone found.' : 'The microphone could not be used. If you just gave permission, press Start again. The microphone does not work on this page inside the Claude app: open the page in a browser, or record on your phone and use Open audio file.');
+  }
+  try {
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'), cur = stream.getAudioTracks()[0].getSettings().deviceId;
+    $('dev').replaceChildren(...devs.map((d, i) => new Option(d.label || 'Microphone ' + (i + 1), d.deviceId))); if (cur) $('dev').value = cur; $('devL').hidden = devs.length < 2;
+  } catch {}
+  ctx = new AudioContext(); await ctx.resume(); reset(ctx.sampleRate);
+  const src = ctx.createMediaStreamSource(stream), mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);
+  try {
+    const code = `registerProcessor('cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.k=0}process(i){const c=i[0][0];if(c)for(const v of c){this.b[this.k++]=v;if(this.k===2048){this.port.postMessage(this.b.slice());this.k=0}}return true}})`;
+    const u = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u);
+    node = new AudioWorkletNode(ctx, 'cap'); node.port.onmessage = e => { if (on) feed(e.data); };
+  } catch { node = ctx.createScriptProcessor(2048, 1, 1); node.onaudioprocess = e => { if (on) feed(new Float32Array(e.inputBuffer.getChannelData(0))); }; }
+  if (sample && (mode === 'train' || +$('pace').value) && !store.get('ok')) { // lupakysymys ennen soittoa, ei kesken sen
+    $('say').textContent = 'Allow Claude feedback and we can start.';
+    try { await sample('Answer with one word: ready', { modelTier: 'quick' }); store.set('ok', '1'); } catch (e) { if (e.code === 'not_granted') sample = null; }
+  }
+  src.connect(node); node.connect(mute); stream.getAudioTracks()[0].onended = stop;
+  on = true; sid = new Date().toISOString().replace(/[:.]/g, '-'); eng.rec = []; coachT = performance.now();
+  $('rec').disabled = false; $('rec').textContent = 'Stop'; $('say').textContent = 'Stay quiet for two seconds so I can learn the background hum. Then play!'; msg('Recording.'); buttons(); if (mode === 'train') trainStart();
+}
+async function stop() {
+  if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); flow = 0; if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); eng.finish(); volume();
+  $('rec').textContent = 'Start new'; msg(over ? 'The run ended, so the recording stopped by itself.' : 'Recording stopped. Listen to each spot from the Findings list.'); if (!hold) $('note').textContent = '–'; if (!over) $('cents').textContent = ''; light(null, null); $('lvl').style.width = 0;
+  draw(true); buttons(); await fame(); savedNote(); if (mode === 'free' && eng.notes.length > 3) review(); sessions();
+}
+$('wipe').onclick = wipe; $('rec').onclick = () => on ? stop() : start();
+function buttons() { const has = rec && rec.len > 0 && !on; $('play').disabled = !has; $('save').disabled = !has || !downloads; $('ask').disabled = !has || !sample || busy; $('open').disabled = $('a4').disabled = $('drop').disabled = on; for (const b of $('ev').querySelectorAll('button')) b.disabled = on; }
+
+// Näyttö
+function tick() {
+  if (on) {
+    const hz = eng.live;
+    if (hold || (mode === 'train' && (!V || hz > 240))) light(null, null); else if (hz) { const m = eng.toMidi(hz), r = Math.round(m - eng.offset / 100), c = Math.round((m - r) * 100); $('note').textContent = noteName(r); $('cents').textContent = Math.abs(c) <= 6 ? 'in tune' : `${c > 0 ? '+' : '−'}${Math.abs(c)} cents`; light(r); } else { light(null); $('cents').textContent = ''; }
+    $('lvl').style.width = Math.max(0, Math.min(100, (eng.level + 70) * 1.6)) + '%'; $('clock').textContent = mmss(eng.time);
+    if (eng.time > SR_MAX) stop();
+  }
+  if (mode === 'train' && V && V.kind !== 'done') {
+    if (V.kind === 'wait') { const q = V.exp[Math.min(V.i, V.exp.length - 1)]; V.pos += (q.b + .02 - V.pos) * .15; light(liveMidi, q.s + q.f); }
+    else if (V.kind === 'grid') { V.p0 += (heardAt(V.a0) - V.p0) * .05; const b = (performance.now() - V.p0) / 1000 / V.k; $('beat').style.opacity = (b + 8) % 1 < .2 ? 1 : .2; }
+    lane();
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+function draw(force) {
+  if (!eng) return; const ev = eng.events().filter(e => !dismissed.has(e.t + e.text));
+  if (force || ev.length !== shownEv) {
+    if (on && mode === 'free' && ev.length > shownEv && shownEv >= 0) { const e = ev[ev.length - 1]; $('say').textContent = (e.note ? e.note + ': ' : '') + e.text; sayUntil = performance.now() + 2500; }
+    shownEv = ev.length;
+    $('ev').replaceChildren(...ev.slice(-150).reverse().map(e => {
+      const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b'), w = document.createElement('span'), p = document.createElement('button'), x = document.createElement('button');
+      b.textContent = mmss(e.t); s.append(b, (e.note ? e.note + ': ' : '') + e.text); p.textContent = 'Listen'; p.disabled = on; p.onclick = () => play(e.t - .5, e.t + 1.2); x.textContent = 'Not a mistake'; x.style.marginLeft = '6px'; x.onclick = () => { dismissed.add(e.t + e.text); draw(true); }; w.style.flex = 'none'; w.append(p, x); li.append(s, w); return li;
+    }));
+    if (!ev.length) { const li = document.createElement('li'); li.className = 'mut'; li.textContent = 'No findings.'; $('ev').append(li); }
+  }
+  const o = Math.abs(eng.offset) > 20 ? eng.offset : 0; $('tune').hidden = !o; $('tune').textContent = o ? `The whole bass is about ${Math.abs(o)} cents ${o < 0 ? 'flat' : 'sharp'} of your tuning (A4 = ${$('a4').value} Hz). Tune it, or change the tuning setting.` : '';
+  const L = $('log'), end = L.scrollHeight - L.scrollTop - L.clientHeight < 40; L.textContent = eng.text(Math.max(0, eng.time - 600)); if (end) L.scrollTop = L.scrollHeight;
+}
+setInterval(() => { if (on) { draw(); coach(); if (mode === 'free') glowFree(); } }, 300);
+setInterval(() => { if (on) trainTick(); }, 100);
+setInterval(() => { if (on) trim(); }, 5000);
+
+// Claude
+const TB = 'https://www.talkingbass.net/top-5-bass-riffs-for-beginners/';
+const RIFFS = [ // tempot ja oppitunnit tarkistettu lähteistä 28.12.2026
+  { id: 'seven', name: 'Seven Nation Army', by: 'The White Stripes', bpm: 124, train: 'tight rhythm, full length on long notes, shifts along one string', url: 'https://www.talkingbass.net/how-to-play-seven-nation-army-on-bass/' },
+  { id: 'dust', name: 'Another One Bites the Dust', by: 'Queen', bpm: 110, train: 'rests, muting, short clean notes', url: TB },
+  { id: 'billie', name: 'Billie Jean', by: 'Michael Jackson', bpm: 117, train: 'steady pulse, even volume, stamina', url: TB },
+  { id: 'feel', name: 'Feel Good Inc.', by: 'Gorillaz', bpm: 139, train: 'syncopation, long held notes', url: 'https://playelectricbass.com/bass-tabs-for-feel-good-inc/' },
+  { id: 'comeas', name: 'Come As You Are', by: 'Nirvana', bpm: 120, train: 'clean note changes, control across two strings', url: TB },
+  { id: 'standby', name: 'Stand By Me', by: 'Ben E. King', bpm: 118, train: 'finger stretch, rests, a melodic line', url: TB },
+  { id: 'sunshine', name: 'Sunshine of Your Love', by: 'Cream', bpm: 116, train: 'heavy groove, timing, the blues scale', url: TB },
+  { id: 'without', name: 'With or Without You', by: 'U2', bpm: 110, train: 'even eighth notes, quiet position shifts', url: 'https://www.gear4music.com/blog/easy-bass-riffs' }
+];
+const RULES = 'You are an encouraging but precise bass teacher. Answer in English. You get an automatic analysis of the playing, not the audio itself. Lines: time, then note @start length volume tuning, and [finding] or (noise). Detection can be wrong: the microphone, speech in the room and background hum create false marks. If many sounds are unclear, say that you could not hear well, and do not blame the player. Never present a single finding as certain. If the whole bass is out of tune, suggest tuning once and do not criticise the tuning of single notes. Do not invent anything that is not in the data. You do not know which finger or string the player used. ';
+const info = () => `Bass tuning, chosen on purpose: ${tuned()}\nThe player says they are playing: ${$('goal').value || 'not told'}\nScale: ${$('scale').value === 'vapaa' ? 'not limited' : NAMES[$('root').value] + ' ' + SCALE[$('scale').value]}\n`;
+const waved = () => dismissed.size ? `The player dismissed ${dismissed.size} findings as wrong.\n` : '';
+async function coach() {
+  const pace = +$('pace').value * 1000, now = performance.now(); if (mode !== 'free' || !sample || !pace || busy || now < backoff || now - coachT < pace) return;
+  const from = Math.max(0, eng.time - pace / 1000 - 2); if (eng.notes.filter(n => n.t > from).length < 3) return;
+  busy = true; const e = eng;
+  try {
+    const r = await sample(RULES + 'The player is playing right now and glances at the screen. Give one short remark, at most 14 words, on the most important thing right now. Do not repeat your earlier words. Plain text without formatting.\n' + info() + 'Your earlier remarks: ' + (said.slice(-3).join(' / ') || '-') + '\nStatistics for the last half minute:\n' + e.summary(e.time - 30) + '\nLast seconds:\n' + e.text(from), { cache: false });
+    if (e === eng && r.text) { const t = r.text.trim(); said.push(t); const p = document.createElement('p'), b = document.createElement('b'); b.textContent = mmss(e.time) + ' '; p.append(b, t); $('coach').prepend(p); if (on) { $('say').textContent = t; } }
+  } catch (x) { if (x.code === 'not_granted') { sample = null; msg('Claude feedback is off. Recording and mistake detection still work.'); } else backoff = performance.now() + (x.code === 'rate_limited' ? 60000 : 15000); }
+  busy = false; coachT = performance.now(); if (!on) buttons();
+}
+async function review() {
+  while (busy) await new Promise(r => setTimeout(r, 200)); if (!sample || on) return;
+  busy = true; buttons(); const e = eng; $('review').textContent = 'Claude is going through your playing…'; $('say').textContent = 'Claude is going through your playing…';
+  try {
+    const r = await sample(RULES + 'The playing ended. Give clear, everyday feedback to a beginner. Exercises are always riffs of well-known songs from the list below, never scales or repeating one note. If you are certain which known riff was played, name it and give a tip for it. Answer with JSON only: {"hyvaa":"what was good, 1 sentence","parannukset":[{"asia":"what was heard, with the time mm:ss","tee":"one concrete piece of advice"}],"riffit":[{"id":"from the list","miksi":"which weakness this trains","tee":"starting tempo and what to listen for"}]}. At most 2 improvements and 2 riffs.\nRiffs: ' + JSON.stringify(RIFFS.map(({ url, ...q }) => q)) + '\n' + info() + waved() + e.summary() + '\n' + e.text().slice(-24000), { cache: false });
+    const v = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1));
+    if (e === eng) { said.push('FINAL FEEDBACK: ' + showReview(v)); $('say').textContent = 'Your feedback and practice riffs are ready below.'; }
+  } catch (x) { if (e === eng) { $('review').textContent = 'No feedback this time. Try again in a moment.'; $('say').textContent = 'Your recording is saved.'; } }
+  busy = false; buttons();
+}
+function showReview(v) {
+  const box = $('review'), out = [], add = (tag, t) => { const n = document.createElement(tag); n.textContent = t; box.append(n); out.push(t); return n; }; box.replaceChildren();
+  add('p', String(v.hyvaa || ''));
+  if (v.parannukset?.length) { add('h3', 'Improve this'); for (const q of v.parannukset.slice(0, 2)) add('p', `${q.asia} ${q.tee}`); }
+  const R = (v.riffit || []).map(q => [RIFFS.find(z => z.id === q.id), q]).filter(q => q[0]).slice(0, 2);
+  if (R.length) add('h3', 'Practise with these riffs');
+  for (const [z, q] of R) { const p = add('p', `${z.name}, ${z.by} (${z.bpm} bpm). ${q.miksi} ${q.tee} `), a = document.createElement('a'); a.href = z.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open lesson'; p.append(a); const t = TR.RIFFS.find(x => x.id === z.id); if (t) { const b = document.createElement('button'); b.textContent = 'Train it here'; b.style.cssText = 'display:block;margin-top:6px'; b.onclick = () => { if (on) return; pick(t); setMode('train'); scrollTo({ top: 0 }); }; p.append(b); } }
+  return out.join('\n');
+}
+$('ask').onclick = review;
+
+// Tallennus: ääni 5 s paloina (12 kHz, 16 bittiä), analyysi 30 s paloina
+// verkkoon tallentuu vain Hall of Fame. Vanhat nauhoitukset voi poistaa kerralla; poisto alkaa vasta toisesta painalluksesta.
+let full = false, armed = 0; const isFull = x => x?.code === 'quota_exceeded', WIPE = 'Delete all old recordings';
+async function wipe() {
+  if (!db) return; if (on) return msg('Stop the recording first.'); const b = $('wipe'); if (Date.now() - armed > 6000) { armed = Date.now(); b.textContent = 'Press again to delete them for good'; setTimeout(() => { if (!b.disabled) b.textContent = WIPE; }, 6000); return; }
+  armed = 0; b.disabled = true;
+  try {
+    const q = await db.collection('sessions').orderBy('createdAt', 'desc').limit(500).get(); let n = 0;
+    for (const d of q.docs) { b.textContent = `Deleting ${++n} of ${q.docs.length}…`; const v = d.data(), L = []; for (let i = 0; i < (v.audioParts || 0) + 2; i++) L.push(`audio/${i}`); for (let i = 0; i < Math.ceil((v.seconds || 0) / 30) + 2; i++) L.push(`text/${i}`); while (L.length) await Promise.all(L.splice(0, 4).map(p => db.doc(`sessions/${d.id}/${p}`).delete())); await db.doc('sessions/' + d.id).delete(); } // luettelorivi viimeisenä: keskeytynyt poisto jatkuu samasta kohdasta
+    full = false; msg('Old recordings are deleted. There is room for your best takes.'); fame();
+  } catch { msg('Deleting stopped halfway. Press the button again to continue.'); }
+  b.disabled = false; b.textContent = WIPE; sessions();
+}
+function trim() { const e = eng, cut = (e?.rec?.length || 0) - 60 * Math.round(e?.fs || 0); if (cut > 0) { e.rec.splice(0, cut); e.rec0 = (e.rec0 || 0) + cut; } } // moottorin nauhasta pidetään minuutti: siitä otetaan paras veto
+function savedNote() { $('saved').textContent = full ? 'Online storage is full, so your best take was not saved. Delete old recordings below to make room.' : mode === 'train' ? 'Only your best takes are saved, in the Hall of Fame. The whole recording stays on this page until you start a new one, so download it if you want to keep it.' : 'This recording is not saved online. Download it if you want to keep it.'; }
+async function sessions() {
+  if (!db) return; let q; try { q = await db.collection('sessions').orderBy('createdAt', 'desc').limit(50).get(); } catch { return; }
+  $('old').hidden = !q.size;
+  $('sess').replaceChildren(...q.docs.map(d => {
+    const v = d.data(), li = document.createElement('li'), s = document.createElement('span'), w = document.createElement('span'), o = document.createElement('button'), x = document.createElement('button');
+    const dt = new Date(String(v.createdAt).replace(/T(\d+)-(\d+)-(\d+)-(\d+)Z/, 'T$1:$2:$3.$4Z')); s.textContent = `${dt.toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })}, ${mmss(+v.seconds || 0)}${v.goal ? ', ' + v.goal : ''}`;
+    o.textContent = 'Open'; o.hidden = !v.audioParts; o.onclick = () => load(d.id, v); x.textContent = 'Delete'; x.style.marginLeft = '6px';
+    x.onclick = async () => { if (x.textContent === 'Delete') { x.textContent = 'Confirm delete'; setTimeout(() => x.textContent = 'Delete', 4000); return; } x.disabled = true; try { for (const c of ['audio', 'text']) { const k = c === 'audio' ? v.audioParts : Math.ceil(v.seconds / 30) + 1; for (let i = 0; i < k; i++) await db.doc(`sessions/${d.id}/${c}/${i}`).delete(); } await db.doc('sessions/' + d.id).delete(); li.remove(); } catch { x.disabled = false; x.textContent = 'Delete'; } };
+    w.style.flex = 'none'; w.append(o, x); li.append(s, w); return li;
+  }));
+}
+async function load(id, v) {
+  if (on || busy) return; msg('Opening the recording…');
+  try {
+    const parts = []; for (let i = 0; i < v.audioParts; i++) { const s = await db.doc(`sessions/${id}/audio/${i}`).get(); if (s.exists) parts.push(Bass.unpack(s.data())); }
+    const x = new Float32Array(parts.reduce((a, p) => a + p.length, 0)); let k = 0; for (const p of parts) { x.set(p, k); k += p.length; }
+    setMode('free'); $('goal').value = v.goal || ''; $('scale').value = v.scale in SCALES ? v.scale : 'vapaa'; $('root').value = v.root ?? 4; if (v.a4) { $('a4').value = v.a4; $('drop').value = v.drop || 0; } await analyse(x, Math.round(v.fs));
+    (v.dismissed || []).forEach(t => dismissed.add(t)); draw(true);
+    for (const t of v.feedback || []) { const p = document.createElement('p'); p.textContent = t; $('coach').prepend(p); } msg('Recording opened.'); scrollTo({ top: 0 });
+  } catch { msg('The recording could not be opened.'); }
+}
+async function analyse(x, sr) {
+  setMode('free'); stopPlay(); reset(sr); for (let i = 0; i < x.length; i += 16384) { feed(x.subarray(i, i + 16384)); if (i % (16384 * 20) === 0) { $('clock').textContent = mmss(i / sr); await new Promise(r => setTimeout(r)); } }
+  eng.finish(); volume(); $('clock').textContent = mmss(eng.time); draw(true); buttons(); $('say').textContent = `${eng.notes.length} notes, ${eng.events().length} findings.`;
+}
+$('open').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = ''; if (!f) return; msg('Analysing the file…');
+  try { const c = new AudioContext(), a = await c.decodeAudioData(await f.arrayBuffer()); c.close(); if (a.duration > SR_MAX) return msg('The file is over 20 minutes long. Shorten it first.');
+    const x = new Float32Array(a.length); for (let k = 0; k < a.numberOfChannels; k++) { const d = a.getChannelData(k); for (let i = 0; i < x.length; i++) x[i] += d[i] / a.numberOfChannels; }
+    await analyse(x, a.sampleRate); sid = new Date().toISOString().replace(/[:.]/g, '-'); msg('File analysed.'); savedNote(); review();
+  } catch { msg('The file could not be read. Try a WAV, MP3 or M4A file.'); }
+};
+// Voimakkuus: automaattinen, kunnes säädintä siirretään. Sama arvo koskee kuuntelua ja ladattavaa tiedostoa.
+let manual = (store.get('vol') ?? '') === '' ? null : Math.max(0, Math.min(40, +store.get('vol') || 0)), playing = null, volT = 0;
+function volume() { if (manual !== null) return showVol(manual); return showVol(rec?.len ? Bass.autoGain((p, q) => rec.slice(p, q), eng.notes, rec.len / rec.sr) : 0); }
+function showVol(v) { $('vol').value = v; $('volv').textContent = manual === null && !rec?.len ? 'Auto' : `+${v.toFixed(1)} dB`; $('vauto').setAttribute('aria-pressed', manual === null); return v; }
+function volChanged() { volume(); clearTimeout(volT); if (player && playing) volT = setTimeout(() => { if (player && playing) play(Math.min(playing.b, playing.a + pctx.currentTime - playing.at), playing.b); }, 180); }
+$('vol').oninput = () => { manual = +$('vol').value; store.set('vol', manual); volChanged(); }; $('vauto').onclick = () => { manual = null; store.set('vol', ''); volChanged(); }; showVol(manual ?? 0);
+function stopPlay() { if (player) { player.onended = null; try { player.stop(); } catch {} player = null; } $('play').textContent = 'Play'; hearText(); hallText(); }
+async function play(a, b) {
+  stopPlay(); await wake(); b = Math.min(b, rec.len / rec.sr); a = Math.max(0, a); const x = Bass.boost((p, q) => rec.slice(p, q), rec.sr, a, b, volume()); if (!x.length) return; const buf = pctx.createBuffer(1, x.length, rec.sr); buf.copyToChannel(x, 0);
+  player = pctx.createBufferSource(); player.buffer = buf; player.connect(pctx.destination); player.onended = stopPlay; player.start(); playing = { a, b, at: pctx.currentTime }; $('play').textContent = 'Stop';
+}
+$('play').onclick = () => player ? stopPlay() : play(0, Infinity);
+$('save').onclick = async () => { const d = new Date(), p = n => String(n).padStart(2, '0'); $('save').disabled = true; $('save').textContent = 'Making the MP3…'; try { const data = await rec.mp3(volume()); await downloads.save({ filename: `bass-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mp3`, data }); } catch { msg('The file was not downloaded.'); } $('save').textContent = 'Download audio file'; buttons(); };
+
+riffs(); setMode(store.get('mode') === 'free' ? 'free' : 'train');
+const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+hallDraw(); use('db').then(d => { db = d; sessions(); loadBest(); }); use('sample').then(s => { sample = s; buttons(); }); use('downloads').then(d => { downloads = d; buttons(); });
+}
+</script></body></html>

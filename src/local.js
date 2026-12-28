@@ -1,0 +1,9 @@
+// Selainversio ilman Claudea: Hall of Fame ja ennätykset tallentuvat tämän selaimen IndexedDB:hen, tiedostot ladataan suoraan.
+if (!window.claude?.use) {
+  const open = new Promise((ok, no) => { const r = indexedDB.open('b-riff', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const run = async (mode, f) => { const d = await open; return new Promise((ok, no) => { const t = d.transaction('docs', mode), r = f(t.objectStore('docs')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => { const e = t.error || r.error; no(Object.assign(new Error(e?.message || 'storage'), { code: e?.name === 'QuotaExceededError' ? 'quota_exceeded' : 'failed' })); }; }); };
+  const doc = path => ({ get: async () => { const v = await run('readonly', s => s.get(path)); return { exists: v !== undefined, id: path.split('/').pop(), data: () => v }; }, set: v => run('readwrite', s => s.put(JSON.parse(JSON.stringify(v)), path)), delete: () => run('readwrite', s => s.delete(path)) });
+  const collection = path => ({ orderBy() { return this; }, limit() { return this; }, get: async () => { const depth = path.split('/').length + 1, keys = (await run('readonly', s => s.getAllKeys(IDBKeyRange.bound(path + '/', path + '/\uffff')))).filter(k => k.split('/').length === depth), docs = await Promise.all(keys.map(k => doc(k).get())); return { size: docs.length, docs }; } });
+  const downloads = { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } };
+  window.claude = { use: async n => n === 'db' ? open.then(() => ({ doc, collection })) : n === 'downloads' ? downloads : null };
+}
