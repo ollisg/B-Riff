@@ -201,6 +201,18 @@ function syncCheck() { // kuuluivatko naksut mikrofoniin tasavälein ja millä v
   $('sync').className = 'tr ' + (c.ok ? c.spread < .012 ? 'good' : 'warn' : 'mute');
   $('sync').textContent = c.ok ? c.spread < .012 ? `Metronome in time: ${c.heard} of ${c.of} clicks landed within ${(c.spread * 1000).toFixed(2)} ms. Sound delay of ${(c.delay * 1000).toFixed(1)} ms is corrected.${c.skipped ? ` The browser's sound jumped ${(c.skipped * 1000).toFixed(1)} ms along the way, and that is corrected too.` : ''}` : `Metronome is uneven, about ${Math.round(c.spread * 1000)} ms off. Close other programs or use wired audio.` : 'I cannot hear the metronome through the microphone, for example because of headphones. It still runs on the sound card clock, so the beat does not drift.';
 }
+// Puhelin: iPhone voi jättää Web Audion mykäksi mikrofonin käytön jälkeen tai äänettömällä. Siksi toisto valmistellaan heti napautuksessa: uusi äänilaite, toistotila ja äänisoitin, joka kuuluu myös äänettömällä.
+const phone = matchMedia('(pointer: coarse)').matches, spare = new Audio(), session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
+function wavUrl(x, sr) { const b = new DataView(new ArrayBuffer(44 + 2 * x.length)), s = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); s(0, 'RIFF'); b.setUint32(4, 36 + 2 * x.length, true); s(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, sr, true); b.setUint32(28, 2 * sr, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); s(36, 'data'); b.setUint32(40, 2 * x.length, true); for (let i = 0; i < x.length; i++) b.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, x[i])) * 32767, true); return URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' })); }
+function cue(url, loop) { if (spare.url) URL.revokeObjectURL(spare.url); spare.url = url; spare.loop = loop; spare.src = url; return spare.play(); }
+function arm() { // kutsutaan suoraan napautuksesta, ennen yhtäkään odotusta
+  if (on) return; session('playback'); if (pctx && (pctx.stale || pctx.state === 'interrupted')) { pctx.close().catch(() => {}); pctx = null; } if (!pctx || pctx.state === 'closed') pctx = new AudioContext(); pctx.resume().catch(() => {});
+  if (phone) cue(wavUrl(new Float32Array(4000), 8000), true).catch(() => {});
+}
+function sound(y, sr, tag) { // soittaa ja tarkistaa, että ääni lähti oikeasti liikkeelle; muuten sama ääni tavallisella soittimella
+  const buf = pctx.createBuffer(1, y.length, sr); buf.copyToChannel(y, 0); const p = player = pctx.createBufferSource(); p.clip = tag; p.buffer = buf; p.connect(pctx.destination); p.onended = stopPlay; p.start(); const c = pctx, at = c.currentTime;
+  setTimeout(() => { if (player !== p || c.currentTime > at) return; p.onended = null; try { p.stop(); } catch {} const q = player = { clip: tag, stop: () => spare.pause() }; spare.onended = () => { if (player === q) stopPlay(); }; cue(wavUrl(y, sr), false).catch(() => { if (player === q) { stopPlay(); msg('The browser blocked the sound. Tap the button again.'); } }); }, 500);
+}
 const wake = async () => { if (!pctx || pctx.state === 'closed') pctx = new AudioContext(); await Promise.race([pctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 600))]); }; // äänilaite ei saa jumittaa treeniä
 // Hohto: oranssi vahvistuu osumista, keltainen pikkuvirheestä, punainen virheestä
 let flow = 0, glowT = 0; const HUE = { ok: '#ff8a2b', minor: '#ffd23f', bad: '#ff3d2e' }, setGlow = (c, g) => { document.body.style.setProperty('--glow', c); document.body.style.setProperty('--g', g); };
@@ -224,10 +236,10 @@ function faults() { // kaikki vedon virheet soittojärjestyksessä
 }
 $('lane').onclick = e => { if (V?.kind !== 'done' || !V.X || $('faults').hidden) return; const b = $('lane').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, D = 40; V.marks.forEach((m, i) => { if (m.kind === 'ok') return; const a = V.X(m.b), z = V.X(m.b + m.d), d = Math.hypot(x < a ? a - x : x > z ? x - z : 0, y - (m.kind === 'noise' ? V.noiseY : V.Y(V.y1, m.s))); if (d < D) { D = d; best = i; } }); if (best >= 0) choose(best); };
 async function demo() {
-  if (V?.kind === 'grid') return; still(); await wake();
+  if (V?.kind === 'grid') return; still(); arm(); await wake();
   const bpm = T && T.stage > 1 ? T.tempo : Math.round(riff.bpm * .7), k = 60 / bpm, wait = .2 + .6 * k, t0 = pctx.currentTime + wait; for (const q of riff.notes) blip(t0 + q.b * k, toHz(q.midi) * pitch() / 440, Math.max(.08, q.d * k * .95), .5, 'sawtooth', 420);
   V = { kind: 'demo', exp: riff.notes, k, p0: heardAt(t0), marks: [], state: [] }; const mine = V;
-  $('say').textContent = `Example, ${bpm} bpm. Follow the moving line.`; timer = setTimeout(() => { if (V !== mine) return; V = null; if (on) next(); else { $('say').textContent = 'Press Start listening when you are ready.'; lane(); } }, (wait + riff.beats * k) * 1000 + 600);
+  $('say').textContent = `Example, ${bpm} bpm. Follow the moving line.`; timer = setTimeout(() => { if (V !== mine) return; V = null; spare.pause(); if (on) next(); else { $('say').textContent = 'Press Start listening when you are ready.'; lane(); } }, (wait + riff.beats * k) * 1000 + 600);
 }
 function trainStart() { still(); $('note').textContent = '–'; $('cents').textContent = ''; const old = T; T = new TR.Trainer(riff); if (old && old.riff === riff) { T.ignored = old.ignored; T.shift = old.shift; if (old.reopened && !old.over) { T.stage = 2; T.tempo = old.tempo; T.best = old.best; T.twice = old.twice; } } hold = false; lastF = null; V = null; $('rounds').replaceChildren(); gradeNow(); riffs(); steps(); lane(); timer = setTimeout(next, 1900); }
 function trainStop(over) { if (over) { clearTimeout(timer); quiet(); } else still(); if (V && V.kind !== 'done') V = null; for (const i of ['again', 'skip', 'reset', 'slower', 'faster']) $(i).disabled = true; $('beat').style.opacity = .2; $('board').toggleAttribute('hidden', !!over); riffs(); lane(); }
@@ -264,9 +276,9 @@ function result(ev) { eng.clicks = false;
 function keep() { const b = T?.best; if (!b || b.clip || !round || !rec) return; const f = eng.fs, o = eng.rec0 || 0; b.clip = { sr: rec.sr, x: rec.slice(round[0], round[1]), fs: f, y: eng.rec ? Float32Array.from(eng.rec.slice(Math.max(0, Math.round(round[0] * f) - o), Math.max(0, Math.round(round[1] * f) - o))) : null, run: sid }; }
 const hearText = () => $('hear').textContent = prep === 'hear' ? 'Cleaning the sound…' : player?.clip === 'hear' ? 'Stop' : T?.over && T.best?.clip ? 'Hear your best take' : 'Hear your take';
 async function playClip(x, sr, tag) { // oma voimakkuus, koska vedon taso ei riipu nyt avoimesta nauhasta
-  stopPlay(); const j = job; prep = tag; hearText(); hallText(); await wake(); try { ({ x, sr } = await tidy(x, sr)); } finally { if (j === job) prep = ''; } if (j !== job) return;
-  const cut = (a, b) => x.subarray(Math.max(0, Math.floor(a * sr)), Math.max(1, Math.floor(b * sr))), y = Bass.boost(cut, sr, 0, x.length / sr, manual ?? Bass.autoGain(cut, [], x.length / sr)); if (!y.length) return; const buf = pctx.createBuffer(1, y.length, sr); buf.copyToChannel(y, 0);
-  player = pctx.createBufferSource(); player.clip = tag; player.buffer = buf; player.connect(pctx.destination); player.onended = stopPlay; player.start(); playing = null; hearText(); hallText();
+  stopPlay(); const j = job; prep = tag; arm(); hearText(); hallText(); await wake(); try { ({ x, sr } = await tidy(x, sr)); } catch { msg('The sound could not be cleaned, so this is the original.'); } finally { if (j === job) prep = ''; } if (j !== job) return;
+  const cut = (a, b) => x.subarray(Math.max(0, Math.floor(a * sr)), Math.max(1, Math.floor(b * sr))), y = Bass.boost(cut, sr, 0, x.length / sr, manual ?? Bass.autoGain(cut, [], x.length / sr)); if (!y.length) return stopPlay();
+  sound(y, sr, tag); playing = null; hearText(); hallText();
 }
 // Hall of Fame: jokaisen riffin paras veto jokaisella arvosanakirjaimella. Luettelo: progress/fame, äänet: progress/<riffi>/takes/<kirjain>
 let hall = {}, hallOk = false;
@@ -275,7 +287,7 @@ function hallDraw() {
   const L = Object.entries(hall).map(([id, v]) => ({ ...v, id })); for (const x of TR.RIFFS) { const o = best[x.id]; if (o && !L.some(q => q.riff === x.id && q.points >= o.points)) L.push({ ...o, riff: x.id, id: '' }); } // vanhat ennätykset ilman ääntä
   const name = id => TR.RIFFS.find(q => q.id === id), rows = L.filter(q => name(q.riff) && rank(q.grade) >= 0).sort((a, b) => rank(b.grade) - rank(a.grade) || b.points - a.points); $('hallE').hidden = !!rows.length;
   $('hall').replaceChildren(...rows.map(q => { const li = document.createElement('li'), g = document.createElement('b'), s = document.createElement('span'), n = document.createElement('strong'), d = document.createElement('span'), x = name(q.riff); g.className = 'hg'; g.textContent = q.grade; n.textContent = x.name; d.className = 'mut'; d.textContent = `${(+q.points).toFixed(1)} points, ${q.bpm} of ${x.bpm} bpm${q.at ? ', ' + new Date(q.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}${q.sound ? '' : '. No recording'}`; s.append(n, d); li.append(g, s);
-    if (q.sound) { const b = document.createElement('button'); b.dataset.id = q.id; b.setAttribute('aria-label', `Listen to ${x.name}, grade ${q.grade}`); b.onclick = async () => { if (player?.clip === q.id || prep === q.id) return stopPlay(); if (on) return msg('Stop the recording first.'); b.disabled = true; try { let c = clips[q.id]; if (!c) { const z = await db.doc(`progress/${q.riff}/takes/${q.id.split('-')[1]}`).get(); if (!z.exists) throw 0; c = { x: Bass.unpack(z.data()), sr: z.data().fs }; clips[q.id] = c; } await playClip(c.x, c.sr, q.id); } catch { msg('The take could not be opened.'); } b.disabled = false; }; li.append(b); } return li; })); hallText();
+    if (q.sound) { const b = document.createElement('button'); b.dataset.id = q.id; b.setAttribute('aria-label', `Listen to ${x.name}, grade ${q.grade}`); b.onclick = async () => { if (player?.clip === q.id || prep === q.id) return stopPlay(); if (on) return msg('Stop the recording first.'); arm(); b.disabled = true; try { let c = clips[q.id]; if (!c) { const z = await db.doc(`progress/${q.riff}/takes/${q.id.split('-')[1]}`).get(); if (!z.exists) throw 0; c = { x: Bass.unpack(z.data()), sr: z.data().fs }; clips[q.id] = c; } await playClip(c.x, c.sr, q.id); } catch { msg('The take could not be opened.'); } b.disabled = false; }; li.append(b); } return li; })); hallText();
 }
 const clips = {}; let fameQ = Promise.resolve();
 const fame = () => fameQ = fameQ.then(fameSave).catch(() => {});
@@ -326,7 +338,7 @@ function feed(x) { eng.push(x); ear?.push(x); rec.add(x); lags.push(performance.
 
 async function start() {
   if (!navigator.mediaDevices?.getUserMedia) return msg('This view does not allow the microphone. Open the page in a computer browser or use Open audio file.');
-  stopPlay(); $('rec').disabled = true; msg('Waiting for microphone permission…');
+  stopPlay(); session('play-and-record'); $('rec').disabled = true; msg('Waiting for microphone permission…');
   try {
     const id = $('dev').value;
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...(id ? { deviceId: { exact: id } } : {}) } });
@@ -354,7 +366,7 @@ async function start() {
   $('rec').disabled = false; $('rec').textContent = 'Stop'; $('say').textContent = 'Stay quiet for two seconds so I can learn the background hum. Then play!'; msg('Recording.'); buttons(); if (mode === 'train') trainStart();
 }
 async function stop() {
-  if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); flow = 0; if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); eng.finish(); volume();
+  if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); flow = 0; if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); if (pctx) pctx.stale = true; eng.finish(); volume();
   $('rec').textContent = 'Start new'; msg(over ? 'The run ended, so the recording stopped by itself.' : 'Recording stopped. Listen to each spot from the Findings list.'); if (!hold) $('note').textContent = '–'; if (!over) $('cents').textContent = ''; light(null, null); $('lvl').style.width = 0;
   draw(true); buttons(); await fame(); savedNote(); if (mode === 'free' && eng.notes.length > 3) review(); sessions();
 }
@@ -505,12 +517,12 @@ function volume() { if (manual !== null) return showVol(manual); return showVol(
 function showVol(v) { $('vol').value = v; $('volv').textContent = manual === null && !rec?.len ? 'Auto' : `+${v.toFixed(1)} dB`; $('vauto').setAttribute('aria-pressed', manual === null); return v; }
 function volChanged() { volume(); clearTimeout(volT); if (player && playing) volT = setTimeout(() => { if (player && playing) play(Math.min(playing.b, playing.a + pctx.currentTime - playing.at), playing.b); }, 180); }
 $('vol').oninput = () => { manual = +$('vol').value; store.set('vol', manual); volChanged(); }; $('vauto').onclick = () => { manual = null; store.set('vol', ''); volChanged(); }; showVol(manual ?? 0);
-function stopPlay() { job++; prep = ''; if (player) { player.onended = null; try { player.stop(); } catch {} player = null; } $('play').textContent = 'Play'; hearText(); hallText(); }
+function stopPlay() { job++; prep = ''; if (player) { player.onended = null; try { player.stop(); } catch {} player = null; } spare.pause(); $('play').textContent = 'Play'; hearText(); hallText(); }
 async function play(a, b) {
-  stopPlay(); const j = job; b = Math.min(b, rec.len / rec.sr); a = Math.max(0, a); prep = 'rec'; if (b - a > 6) $('play').textContent = 'Cleaning the sound…'; await wake(); let R = rec, o = 0;
+  stopPlay(); const j = job; b = Math.min(b, rec.len / rec.sr); a = Math.max(0, a); prep = 'rec'; if (b - a > 6) $('play').textContent = 'Cleaning the sound…'; arm(); await wake(); let R = rec, o = 0;
   try { if (b - a <= 6 && neat?.of !== rec) { o = Math.max(0, a - 1.5); const c = await tidy(rec.slice(o, b + 1.5), rec.sr); R = new Rec(c.sr); R.add(c.x); } else R = await neatRec(p => { if (j === job && b - a > 6) $('play').textContent = `Cleaning the sound, ${p} %`; }); } finally { if (j === job) prep = ''; } if (j !== job) return;
-  const x = Bass.boost((p, q) => R.slice(p, q), R.sr, a - o, b - o, volume()); if (!x.length) return; const buf = pctx.createBuffer(1, x.length, R.sr); buf.copyToChannel(x, 0);
-  player = pctx.createBufferSource(); player.buffer = buf; player.connect(pctx.destination); player.onended = stopPlay; player.start(); playing = { a, b, at: pctx.currentTime }; $('play').textContent = 'Stop';
+  const x = Bass.boost((p, q) => R.slice(p, q), R.sr, a - o, b - o, volume()); if (!x.length) return stopPlay();
+  sound(x, R.sr); playing = { a, b, at: pctx.currentTime }; $('play').textContent = 'Stop';
 }
 $('play').onclick = () => player || prep ? stopPlay() : play(0, Infinity);
 $('save').onclick = async () => { const d = new Date(), p = n => String(n).padStart(2, '0'); $('save').disabled = true; $('save').textContent = 'Making the MP3…'; try { const v = volume(), data = await (await neatRec()).mp3(v); await downloads.save({ filename: `bass-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mp3`, data }); } catch { msg('The file was not downloaded.'); } $('save').textContent = 'Download audio file'; buttons(); };
