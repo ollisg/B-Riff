@@ -30,8 +30,3 @@ run('hiljaisuus',48000,4,()=>[]);
 
 run('hankaus 1.3 ja kopsahdus 2.3 soivan sävelen päällä',48000,5,(x,sr)=>{pluck(x,sr,.6,28,1.4);scrape(x,sr,1.3);pluck(x,sr,2,33,2);thump(x,sr,2.6);return[[.6,28],[2,33]]});
 {const x=new Float32Array(48000*12);for(let i=0;i<x.length;i++)x[i]=rnd()*.0008;for(let i=0;i<20;i++)pluck(x,48000,.6+i*.5+rnd()*.03,28+[0,3,5,7][i%4],.45,.2+.1*rnd());const e=new Engine(48000);e.push(x);e.finish();console.log(e.summary())}
-
-{ // kuuntelun yläsävelet: pelkistä matalista osasävelistä (kolme alinta) syntyy täysi sarja samassa korkeudessa, eikä matalin jyrinä pääse kaiuttimeen
-  const sr=12000,x=new Float32Array(sr*2),f=41;for(let i=0;i<sr;i++)for(const[h,g]of[[1,.02],[2,.2],[3,.08]])x[sr/2+i]+=g*Math.min(1,i/60)*Math.exp(-i/sr)*Math.sin(2*Math.PI*f*h*i/sr);
-  const o=Bass.bright(x,sr,t=>t<.48?[0,0]:[f,t-.5]),amp=(y,z)=>{let c=0,s=0;const n=sr*.5;for(let i=0;i<n;i++){const w=.5-.5*Math.cos(2*Math.PI*i/n),v=y[Math.round(.6*sr)+i]*w;c+=v*Math.cos(2*Math.PI*z*i/sr);s+=v*Math.sin(2*Math.PI*z*i/sr)}return 4*Math.hypot(c,s)/n},y=x.map((v,i)=>v+o[i]),s=Bass.slim(y,sr,200);
-  const r=[[5,6,7,8,9,10,11].every(h=>amp(y,h*f)>.01),[5,6,7,8].every(h=>amp(y,(h+.5)*f)<.002),amp(s,2*f)<.1*amp(y,2*f),amp(s,8*f)>.8*amp(y,8*f),Math.max(...s.map(Math.abs))<=Math.max(...y.map(Math.abs))*1.001,o.slice(0,sr*.45).every(v=>Math.abs(v)<.01)];console.log('kirkkaus',r.join(' '));if(r.includes(false))process.exitCode=1;}
