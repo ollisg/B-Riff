@@ -389,5 +389,26 @@ function clean(x, sr, notes) {
   }
   return { x: out, live, dry, fs };
 }
-root.Bass = { pack, unpack, autoGain, boost, clean, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
+// Kuuntelu oktaaveja ylempää (p = 2 tai 4), koska puhelimen ja läppärin kaiuttimet eivät toista bassoa. Kesto ja rytmi säilyvät: jokainen osasävel siirretään p-kertaiselle taajuudelle
+// ja sen vaihe kerrotaan p:llä, joten vaihe pysyy yhtenäisenä ikkunasta toiseen ilman laskentavirheen kertymistä. Palauttaa kaksinkertaisen näytetaajuuden. Tarkoitettu clean-funktion noin 12 kHz:n äänelle.
+const LIFT = 128;
+function lift(x, sr, p) {
+  const W = 1024, N = 2048, M = 2 * N, n = x.length, out = new Float32Array(2 * n), sum = new Float32Array(2 * n), re = new Float64Array(N), im = new Float64Array(N), R = new Float64Array(M), I = new Float64Array(M), m = new Float64Array(N / 2 + 1), w = i => .5 + .5 * Math.cos(2 * Math.PI * i / W);
+  for (let c = 0; c < n + W / 2; c += LIFT) {
+    re.fill(0); im.fill(0); for (let i = -W / 2; i < W / 2; i++) { const k = c + i; if (k >= 0 && k < n) re[(i + N) % N] = x[k] * w(i); } fft(re, im);
+    for (let k = 0; k <= N / 2; k++) m[k] = Math.hypot(re[k], im[k]); R.fill(0); I.fill(0);
+    const P = []; for (let k = 2; k < N / 2 - 2; k++) if (m[k] > m[k - 1] && m[k] >= m[k + 1] && m[k] > m[k - 2] && m[k] >= m[k + 2]) P.push(k);
+    let lo = 0;
+    for (let q = 0; q < P.length; q++) {
+      const k0 = P[q]; let hi = q < P.length - 1 ? k0 : N / 2; if (q < P.length - 1) for (let k = k0; k <= P[q + 1]; k++) if (m[k] < m[hi]) hi = k; // huipun alue päättyy kuoppaan ennen seuraavaa
+      const a = m[k0 - 1], b = m[k0], d = m[k0 + 1], to = Math.round((p - 1) * (k0 + .5 * (a - d) / (a - 2 * b + d))), ph = (p - 1) * Math.atan2(im[k0], re[k0]), C = Math.cos(ph), S = Math.sin(ph);
+      for (let k = lo; k < hi; k++) { const t = k + to; if (t < 1 || t >= N) continue; const u = re[k] * C - im[k] * S, v = re[k] * S + im[k] * C; R[t] += u; I[t] += v; R[M - t] += u; I[M - t] -= v; }
+      lo = hi;
+    }
+    for (let i = 0; i < M; i++) I[i] = -I[i]; fft(R, I);
+    for (let i = -W; i < W; i++) { const k = 2 * c + i; if (k >= 0 && k < 2 * n) { const g = w(i / 2); out[k] += R[(i + M) % M] / N * g; sum[k] += g * g; } }
+  }
+  for (let i = 0; i < out.length; i++) out[i] /= Math.max(sum[i], .5); return { x: out, sr: 2 * sr };
+}
+root.Bass = { pack, unpack, autoGain, boost, clean, lift, LIFT, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
 })(typeof window === 'undefined' ? globalThis : window);

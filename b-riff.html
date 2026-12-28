@@ -84,7 +84,7 @@ h3{font-size:17px;margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{fon
   <div class="acts"><button id="play" disabled>Play</button><button id="save" disabled>Download audio file</button><button id="open">Open audio file</button><input type="file" id="file" accept="audio/*,video/mp4" hidden></div>
   <div class="vol"><label for="vol">Playback volume</label><input type="range" id="vol" min="0" max="40" step="0.5" value="0"><output id="volv" for="vol">Auto</output><button id="vauto" aria-pressed="true">Auto</button></div>
   <div class="vol"><label for="noise">Playing noises</label><input type="range" id="noise" min="0" max="100" step="5" value="35"><output id="noisev" for="noise">35 %</output><button id="cln" aria-pressed="true">Clean sound</button></div>
-  <p class="mut">Clean sound removes the background hum and brings out your notes. Playing noises sets how much you still hear of knocks, scrapes and fret noise. The metronome is always removed from playback and downloads. Grading always uses the original sound.</p>
+  <p class="mut">Phone and laptop speakers can't play low bass notes, so your takes play back two octaves higher. The rhythm stays the same, and downloads keep the real pitch. Clean sound removes the background hum and brings out your notes. Playing noises sets how much you still hear of knocks, scrapes and fret noise. The metronome is always removed from playback and downloads. Grading always uses the original sound.</p>
   <p class="mut" id="saved"></p><pre id="log">Second-by-second analysis appears here.</pre></section>
 <section class="band" id="old" hidden><h2>Earlier recordings</h2><p class="mut">New recordings are no longer saved here. Only the Hall of Fame is.</p><button id="wipe" style="margin-bottom:12px">Delete all old recordings</button><ul id="sess"></ul></section>
 <script>
@@ -490,7 +490,28 @@ function clean(x, sr, notes) {
   }
   return { x: out, live, dry, fs };
 }
-root.Bass = { pack, unpack, autoGain, boost, clean, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
+// Kuuntelu oktaaveja ylempää (p = 2 tai 4), koska puhelimen ja läppärin kaiuttimet eivät toista bassoa. Kesto ja rytmi säilyvät: jokainen osasävel siirretään p-kertaiselle taajuudelle
+// ja sen vaihe kerrotaan p:llä, joten vaihe pysyy yhtenäisenä ikkunasta toiseen ilman laskentavirheen kertymistä. Palauttaa kaksinkertaisen näytetaajuuden. Tarkoitettu clean-funktion noin 12 kHz:n äänelle.
+const LIFT = 128;
+function lift(x, sr, p) {
+  const W = 1024, N = 2048, M = 2 * N, n = x.length, out = new Float32Array(2 * n), sum = new Float32Array(2 * n), re = new Float64Array(N), im = new Float64Array(N), R = new Float64Array(M), I = new Float64Array(M), m = new Float64Array(N / 2 + 1), w = i => .5 + .5 * Math.cos(2 * Math.PI * i / W);
+  for (let c = 0; c < n + W / 2; c += LIFT) {
+    re.fill(0); im.fill(0); for (let i = -W / 2; i < W / 2; i++) { const k = c + i; if (k >= 0 && k < n) re[(i + N) % N] = x[k] * w(i); } fft(re, im);
+    for (let k = 0; k <= N / 2; k++) m[k] = Math.hypot(re[k], im[k]); R.fill(0); I.fill(0);
+    const P = []; for (let k = 2; k < N / 2 - 2; k++) if (m[k] > m[k - 1] && m[k] >= m[k + 1] && m[k] > m[k - 2] && m[k] >= m[k + 2]) P.push(k);
+    let lo = 0;
+    for (let q = 0; q < P.length; q++) {
+      const k0 = P[q]; let hi = q < P.length - 1 ? k0 : N / 2; if (q < P.length - 1) for (let k = k0; k <= P[q + 1]; k++) if (m[k] < m[hi]) hi = k; // huipun alue päättyy kuoppaan ennen seuraavaa
+      const a = m[k0 - 1], b = m[k0], d = m[k0 + 1], to = Math.round((p - 1) * (k0 + .5 * (a - d) / (a - 2 * b + d))), ph = (p - 1) * Math.atan2(im[k0], re[k0]), C = Math.cos(ph), S = Math.sin(ph);
+      for (let k = lo; k < hi; k++) { const t = k + to; if (t < 1 || t >= N) continue; const u = re[k] * C - im[k] * S, v = re[k] * S + im[k] * C; R[t] += u; I[t] += v; R[M - t] += u; I[M - t] -= v; }
+      lo = hi;
+    }
+    for (let i = 0; i < M; i++) I[i] = -I[i]; fft(R, I);
+    for (let i = -W; i < W; i++) { const k = 2 * c + i; if (k >= 0 && k < 2 * n) { const g = w(i / 2); out[k] += R[(i + M) % M] / N * g; sum[k] += g * g; } }
+  }
+  for (let i = 0; i < out.length; i++) out[i] /= Math.max(sum[i], .5); return { x: out, sr: 2 * sr };
+}
+root.Bass = { pack, unpack, autoGain, boost, clean, lift, LIFT, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
@@ -953,7 +974,7 @@ const hearText = () => $('hear').textContent = prep === 'hear' ? 'Cleaning the s
 async function playClip(x, sr, tag) { // oma voimakkuus, koska vedon taso ei riipu nyt avoimesta nauhasta
   stopPlay(); const j = job; prep = tag; arm(); hearText(); hallText(); await wake(); try { ({ x, sr } = await tidy(x, sr)); } catch { msg('The sound could not be cleaned, so this is the original.'); } finally { if (j === job) prep = ''; } if (j !== job) return;
   const cut = (a, b) => x.subarray(Math.max(0, Math.floor(a * sr)), Math.max(1, Math.floor(b * sr))), y = Bass.boost(cut, sr, 0, x.length / sr, manual ?? Bass.autoGain(cut, [], x.length / sr)); if (!y.length) return stopPlay();
-  sound(y, sr, tag); playing = null; hearText(); hallText();
+  const u = await raise(y, sr); if (j !== job) return; sound(u.x, u.sr, tag); playing = null; hearText(); hallText();
 }
 // Hall of Fame: jokaisen riffin paras veto jokaisella arvosanakirjaimella. Luettelo: progress/fame, äänet: progress/<riffi>/takes/<kirjain>
 let hall = {}, hallOk = false;
@@ -1186,6 +1207,12 @@ async function tidy(x, sr, tell) {
 }
 const mixed = c => { if (!cleanOn) return { x: c.dry, sr: c.sr }; const q = noise / 100, x = new Float32Array(c.x.length); for (let i = 0; i < x.length; i++) x[i] = c.x[i] * (1 - q) + c.live[i] * q; return { x, sr: c.sr }; }; // sävelet + valittu määrä soiton omia ääniä
 async function neatRec(tell) { if (neat?.of !== rec || neat.len !== rec.len) neat = { of: rec, len: rec.len, x: rec.slice(0, rec.len / rec.sr) }; const n = neat, q = cleanOn ? noise : -1; if (n.R && n.q === q) return n.R; const c = await tidy(n.x, n.of.sr, tell), R = new Rec(c.sr); R.add(c.x); n.R = R; n.q = q; return R; }
+const OCTAVE = 4; // kuuntelu kaksi oktaavia ylempää: 1 = kuten soitettu, 2 = oktaavi, 4 = kaksi
+async function raise(x, sr) { // nosto paloissa, jotta sivu ei jumitu; palat osuvat samaan ruudukkoon, joten saumat eivät kuulu
+  if (OCTAVE === 1 || sr > 16000 || !x.length) return { x, sr }; const p = OCTAVE, j = job, S = 1500 * Bass.LIFT, E = 16 * Bass.LIFT, y = new Float32Array(2 * x.length); let top = 0;
+  for (let a = 0; a < x.length; a += S) { if (a) { await new Promise(r => setTimeout(r, 0)); if (j !== job) break; } const s = Math.max(0, a - E), b = Math.min(x.length, a + S); y.set(Bass.lift(x.subarray(s, Math.min(x.length, b + E)), sr, p).x.subarray(2 * (a - s), 2 * (b - s)), 2 * a); }
+  for (const v of y) top = Math.max(top, Math.abs(v)); if (top > .98) for (let i = 0; i < y.length; i++) y[i] *= .98 / top; return { x: y, sr: 2 * sr };
+}
 const cleanText = () => { $('cln').setAttribute('aria-pressed', cleanOn); $('noise').disabled = !cleanOn; $('noise').value = noise; $('noisev').textContent = noise + ' %'; }; $('noise').oninput = () => { noise = +$('noise').value; store.set('noise', noise); cleanText(); if (playing) volChanged(); }; $('cln').onclick = () => { cleanOn = !cleanOn; store.set('clean', cleanOn ? '1' : '0'); cleanText(); stopPlay(); }; cleanText();
 let manual = (store.get('vol') ?? '') === '' ? null : Math.max(0, Math.min(40, +store.get('vol') || 0)), playing = null, volT = 0;
 function volume() { if (manual !== null) return showVol(manual); return showVol(rec?.len ? Bass.autoGain((p, q) => rec.slice(p, q), eng.notes, rec.len / rec.sr) : 0); }
@@ -1196,8 +1223,8 @@ function stopPlay() { job++; prep = ''; if (player) { player.onended = null; try
 async function play(a, b) {
   stopPlay(); const j = job; b = Math.min(b, rec.len / rec.sr); a = Math.max(0, a); prep = 'rec'; if (b - a > 6) $('play').textContent = 'Cleaning the sound…'; arm(); await wake(); let R = rec, o = 0;
   try { if (b - a <= 6 && neat?.of !== rec) { o = Math.max(0, a - 1.5); const c = await tidy(rec.slice(o, b + 1.5), rec.sr); R = new Rec(c.sr); R.add(c.x); } else R = await neatRec(p => { if (j === job && b - a > 6) $('play').textContent = `Cleaning the sound, ${p} %`; }); } finally { if (j === job) prep = ''; } if (j !== job) return;
-  const x = Bass.boost((p, q) => R.slice(p, q), R.sr, a - o, b - o, volume()); if (!x.length) return stopPlay();
-  sound(x, R.sr); playing = { a, b, at: pctx.currentTime }; $('play').textContent = 'Stop';
+  const x = Bass.boost((p, q) => R.slice(p, q), R.sr, a - o, b - o, volume()); if (!x.length) return stopPlay(); const u = await raise(x, R.sr); if (j !== job) return;
+  sound(u.x, u.sr); playing = { a, b, at: pctx.currentTime }; $('play').textContent = 'Stop';
 }
 $('play').onclick = () => player || prep ? stopPlay() : play(0, Infinity);
 $('save').onclick = async () => { const d = new Date(), p = n => String(n).padStart(2, '0'); $('save').disabled = true; $('save').textContent = 'Making the MP3…'; try { const v = volume(), data = await (await neatRec()).mp3(v); await downloads.save({ filename: `bass-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mp3`, data }); } catch { msg('The file was not downloaded.'); } $('save').textContent = 'Download audio file'; buttons(); };
