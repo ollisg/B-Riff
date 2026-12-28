@@ -342,11 +342,11 @@ function unpack(d) {
   const t = atob(d.ima), st = { p: d.p, s: d.s }, x = new Float32Array(d.n); for (let i = 0; i < d.n; i++) { const c = t.charCodeAt(i >> 1); code(st, i & 1 ? c >> 4 : c & 15); x[i] = st.p / 32767; } return x;
 }
 // Kuuntelun puhdistus: soitettujen sävelten taajuudet (perus- ja yläsävelet) jäävät, humina, kolinat, hankaus ja metronomin klikit vaimenevat.
-// Muuttaa vain kuultavaa ääntä. Arvostelu ja tallenne käyttävät alkuperäistä. Palauttaa noin 12 kHz:n taajuudella x: pelkät sävelet, live: koko soitto kolinoineen ilman tasaista huminaa, dry: alkuperäinen, josta on poistettu vain metronomi. Kuuntelu sekoittaa nämä.
+// Muuttaa vain kuultavaa ääntä. Arvostelu ja tallenne käyttävät alkuperäistä. Palauttaa noin 12 kHz:n taajuudella x: pelkät sävelet, live: koko soitto kolinoineen ilman tasaista huminaa, dry: alkuperäinen, josta on poistettu vain metronomi, over: sävelten täydennetyt yläsävelet. Kuuntelu sekoittaa nämä.
 const QUIET = .045, CLEAN = 2048, CHOP = 256;
 function clean(x, sr, notes) {
   const e = new Engine(sr); e.clicks = true; e.rec = []; for (let i = 0; i < x.length; i += 4096) e.push(x.subarray(i, i + 4096)); e.finish(); // sama harvennus kuin analyysissä
-  const fs = e.fs, y = e.rec, n = y.length, N = CLEAN, H = N / 2 + 1, bw = fs / N, w = hann(N), F = Math.ceil((n + N) / CHOP), out = new Float32Array(n), live = new Float32Array(n), dry = Float32Array.from(y); if (n < N) return { x: dry, live: dry, dry, fs };
+  const fs = e.fs, y = e.rec, n = y.length, N = CLEAN, H = N / 2 + 1, bw = fs / N, w = hann(N), F = Math.ceil((n + N) / CHOP), out = new Float32Array(n), live = new Float32Array(n), dry = Float32Array.from(y); if (n < N) return { x: dry, live: dry, dry, over: new Float32Array(n), fs };
   // sävelet: alku, loppu ja korkeuden kulku
   const loud = median((notes || e.notes).filter(q => q.p.length > 2 && !q.legato).map(q => q.db)), L = (notes || e.notes).filter(q => q.p.length > 1 && q.db > loud - 20).map(q => { const m = q.m ?? median(q.p.map(v => v[1])); return { t: q.t, end: q.end ?? q.t + .5, m, p: q.p.filter(v => Math.abs(v[1] - m) < 1), j: 0, hard: !q.legato, wild: q.p.length < 5 && Math.max(...q.p.map(v => v[1])) - Math.min(...q.p.map(v => v[1])) > 1 }; }).filter(q => q.m < 60).sort((a, b) => a.t - b.t);
   const re = new Float64Array(N), im = new Float64Array(N);
@@ -360,7 +360,7 @@ function clean(x, sr, notes) {
   const bins = (f, f0) => { const c = [], d = []; for (let h = 1; h <= 8; h++) { const k = Math.round(h * f0 / bw), z = Math.round((h + .5) * f0 / bw); if (z + 1 >= H) break; c.push(Math.max(mags[f][k - 1], mags[f][k], mags[f][k + 1]) / (floor[k] + 1e-9)); d.push(Math.max(mags[f][k - 1], mags[f][k], mags[f][k + 1]) / (mags[f][z] + 1e-9)); } return [c.sort((a, b) => b - a)[2] ?? 0, median(d)]; }; // [erottuu taustasta, on sävel eikä kohinaa]
   for (let i = L.length - 1; i >= 0; i--) { const q = L[i], v = []; q.f0 = e.toHz(q.m); for (let f = Math.ceil((q.t + .03) * fs / CHOP); f < F && f * CHOP / fs < Math.max(q.t + .1, q.end - .03); f++) v.push(bins(f, q.f0)[1]); if (v.length && median(v) < 1.8 || q.wild) L.splice(i, 1); } // raapaisu, jolle analyysi arvasi korkeuden
   L.forEach((q, i) => { const next = L.slice(i + 1).find(v => v.hard && v.t > q.t + .1)?.t ?? n / fs; let f = Math.ceil(q.end * fs / CHOP), z = 0; while (f < F && f * CHOP / fs < next && z < 3) { const [s, v] = bins(f, q.f0); z = s > 3 && v > 2 ? 0 : z + 1; f++; } if (z < 3 || f > q.end * fs / CHOP + 3) q.end = Math.max(q.end, Math.min(next, (f - z) * CHOP / fs)); });
-  const tone = Float32Array.from({ length: H }, (_, k) => { const f = k * bw; return (f < 30 ? 0 : f < 38 ? (f - 30) / 8 : 1) * (1 + .5 / (1 + (f / 260) ** 4)) / Math.sqrt(1 + (f / 1500) ** 6); });
+  const tone = Float32Array.from({ length: H }, (_, k) => { const f = k * bw; return (f < 30 ? 0 : f < 38 ? (f - 30) / 8 : 1) * 1 / Math.sqrt(1 + (f / 2200) ** 6); });
   // Metronomi: mikrofoni kuulee klikin ja klokin kaiuttimista. Lyhyt, kapea ja selvästi naapurikaistoja voimakkaampi isku korvataan sillä, mitä samalla kaistalla kuuluu iskujen välissä.
   const K0 = Math.ceil(1100 / bw), K1 = Math.min(H - 2, Math.floor(3500 / bw)), tock = new Uint8Array(F), top = (f, a, b) => { let v = 0; for (let k = Math.ceil(a / bw); k * bw <= b; k++) v = Math.max(v, mags[f][k]); return v; };
   for (let f = 0; f < F; f++) for (const c of CLICK) { const v = top(f, c * .95, c * 1.05); let q = 0; for (let k = Math.ceil(c * .95 / bw); k * bw <= c * 1.05; k++) q = Math.max(q, floor[k]); if (v > 8 * q && v > 5 * Math.max(top(f, c * .72, c * .78), top(f, c * 1.24, c * 1.3)) && v > 4 * Math.min(top(Math.max(0, f - 14), c * .95, c * 1.05), top(Math.min(F - 1, f + 14), c * .95, c * 1.05))) for (let j = Math.max(0, f - 3); j <= Math.min(F - 1, f + 9); j++) tock[j] = 1; }
@@ -387,28 +387,22 @@ function clean(x, sr, notes) {
     spec(f); for (let k = 0; k < H; k++) { const v = g[k] * tone[k] * (c ? c[k] : 1), u = l[k] * tone[k] * (c ? c[k] : 1), a = re[k], b = im[k]; re[k] = v * a - u * b; im[k] = v * b + u * a; if (k && k < N / 2) { re[N - k] = v * a + u * b; im[N - k] = u * a - v * b; } } // kaksi todellista ääntä samassa muunnoksessa
     for (let i = 0; i < N; i++) im[i] = -im[i]; fft(re, im); const o = f * CHOP - N / 2; for (let i = 0; i < N; i++) { const k = o + i; if (k >= 0 && k < n) { const c = w[i] / N / (.375 * N / CHOP); out[k] += re[i] * c; live[k] -= im[i] * c; } }
   }
-  return { x: out, live, dry, fs };
+  let z = -1, s = 0; const over = bright(out, fs, t => { while (z < L.length - 1 && L[z + 1].t - .02 <= t) { z++; s = 0; } if (z < 0) return [0, 0]; const q = L[z]; while (s < q.p.length - 1 && q.p[s + 1][0] <= t) s++; return [e.toHz(q.p[s][1]), t - q.t]; });
+  return { x: out, live, dry, over, fs };
 }
-// Kuuntelu oktaaveja ylempää (p = 2 tai 4), koska puhelimen ja läppärin kaiuttimet eivät toista bassoa. Kesto ja rytmi säilyvät: jokainen osasävel siirretään p-kertaiselle taajuudelle
-// ja sen vaihe kerrotaan p:llä, joten vaihe pysyy yhtenäisenä ikkunasta toiseen ilman laskentavirheen kertymistä. Palauttaa kaksinkertaisen näytetaajuuden. Tarkoitettu clean-funktion noin 12 kHz:n äänelle.
-const LIFT = 128;
-function lift(x, sr, p) {
-  const W = 1024, N = 2048, M = 2 * N, n = x.length, out = new Float32Array(2 * n), sum = new Float32Array(2 * n), re = new Float64Array(N), im = new Float64Array(N), R = new Float64Array(M), I = new Float64Array(M), m = new Float64Array(N / 2 + 1), w = i => .5 + .5 * Math.cos(2 * Math.PI * i / W);
-  for (let c = 0; c < n + W / 2; c += LIFT) {
-    re.fill(0); im.fill(0); for (let i = -W / 2; i < W / 2; i++) { const k = c + i; if (k >= 0 && k < n) re[(i + N) % N] = x[k] * w(i); } fft(re, im);
-    for (let k = 0; k <= N / 2; k++) m[k] = Math.hypot(re[k], im[k]); R.fill(0); I.fill(0);
-    const P = []; for (let k = 2; k < N / 2 - 2; k++) if (m[k] > m[k - 1] && m[k] >= m[k + 1] && m[k] > m[k - 2] && m[k] >= m[k + 2]) P.push(k);
-    let lo = 0;
-    for (let q = 0; q < P.length; q++) {
-      const k0 = P[q]; let hi = q < P.length - 1 ? k0 : N / 2; if (q < P.length - 1) for (let k = k0; k <= P[q + 1]; k++) if (m[k] < m[hi]) hi = k; // huipun alue päättyy kuoppaan ennen seuraavaa
-      const a = m[k0 - 1], b = m[k0], d = m[k0 + 1], to = Math.round((p - 1) * (k0 + .5 * (a - d) / (a - 2 * b + d))), ph = (p - 1) * Math.atan2(im[k0], re[k0]), C = Math.cos(ph), S = Math.sin(ph);
-      for (let k = lo; k < hi; k++) { const t = k + to; if (t < 1 || t >= N) continue; const u = re[k] * C - im[k] * S, v = re[k] * S + im[k] * C; R[t] += u; I[t] += v; R[M - t] += u; I[M - t] -= v; }
-      lo = hi;
-    }
-    for (let i = 0; i < M; i++) I[i] = -I[i]; fft(R, I);
-    for (let i = -W; i < W; i++) { const k = 2 * c + i; if (k >= 0 && k < 2 * n) { const g = w(i / 2); out[k] += R[(i + M) % M] / N * g; sum[k] += g * g; } }
-  }
-  for (let i = 0; i < out.length; i++) out[i] /= Math.max(sum[i], .5); return { x: out, sr: 2 * sr };
+// Pienten kaiuttimien selkeys: huoneessa nauhoitetussa bassossa on lähes pelkkiä neljää alinta osasäveltä, joita puhelin ja läppäri eivät toista. Kopioidaan ne 2–12 perustaajuutta ylemmäs,
+// jolloin sekä parilliset että parittomat osasävelet täydentyvät ja korva kuulee saman sävelen samassa korkeudessa. track: soivan sävelen taajuus ja aika sen alusta.
+const COPY = Array.from({ length: 11 }, (_, i) => [i + 2, .6 / (i + 2) ** .7, .25 * (i + 2) ** .9]); // [siirto perustaajuuksina, taso, vaimeneminen sekunnissa]
+function bright(x, sr, track) {
+  let N = 1; while (N < x.length + 512) N *= 2; const re = new Float64Array(N), im = new Float64Array(N), out = new Float32Array(x.length); re.set(x); fft(re, im);
+  for (let k = 1; k < N / 2; k++) { re[k] *= 2; im[k] *= 2; } for (let k = N / 2 + 1; k < N; k++) re[k] = im[k] = 0; for (let k = 0; k < N; k++) im[k] = -im[k]; fft(re, im); // analyyttinen signaali, im on käänteinen
+  let ph = 0; for (let i = 0; i < x.length; i++) { const [f, t] = track(i / sr); ph = (ph + f / sr) % 1; if (!f) continue; let v = 0; for (const [h, g, d] of COPY) { const a = 2 * Math.PI * h * ph; v += g * Math.exp(-d * Math.max(0, t)) * (re[i] * Math.cos(a) + im[i] * Math.sin(a)); } out[i] = v / N; }
+  return out;
 }
-root.Bass = { pack, unpack, autoGain, boost, clean, lift, LIFT, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
+// Matalimmat äänet pois kaiuttimelta, joka vain rätisisi niistä: kaksi peräkkäistä toisen asteen ylipäästöä. Huippu palautetaan entiselleen, jotta muu soitto kuuluu kovempaa.
+function slim(x, sr, hz) {
+  const y = Float32Array.from(x), w = 2 * Math.PI * hz / sr, c = Math.cos(w); for (const Q of [.541, 1.307]) { const al = Math.sin(w) / 2 / Q, a0 = 1 + al, b = (1 + c) / 2 / a0, a1 = -2 * c / a0, a2 = (1 - al) / a0; let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < y.length; i++) { const v = y[i], o = b * (v - 2 * x1 + x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = o; y[i] = o; } }
+  let p = 0, q = 0; for (let i = 0; i < x.length; i++) { p = Math.max(p, Math.abs(x[i])); q = Math.max(q, Math.abs(y[i])); } const g = q ? Math.min(2.5, p / q) : 1; for (let i = 0; i < y.length; i++) y[i] *= g; return y;
+}
+root.Bass = { pack, unpack, autoGain, boost, clean, bright, slim, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
 })(typeof window === 'undefined' ? globalThis : window);
