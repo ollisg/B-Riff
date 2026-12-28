@@ -161,8 +161,8 @@ class Engine {
   }
   // Mikä sävel näppäyksestä syntyi, vaikka vanha soi alla: verrataan taajuuksia juuri ennen aluketta ja sen jälkeen. Vain vahvistuneet osasävelet lasketaan, joten soiva kieli ei sotke.
   // Palauttaa korkeuden m, varmuuden sure (0–1), eron seuraavaan eri säveleen lead ja uuden äänen osuuden share.
-  born(t, len = .17) {
-    const at = s => Math.round(s * this.fs), L = at(len), a = at(t + .03), b = at(t - .015) - L, N = 4096, bw = this.fs / N, K = Math.ceil(680 / bw); if (a + L > this.n || b < 0 || b < this.n - this.H) return null;
+  born(t, len = .17, from = t) { // from: vertailukohta ennen aiempaa alukketta, kun kaksi näppäystä tulee lähes yhtä aikaa
+    const at = s => Math.round(s * this.fs), L = at(len), a = at(t + .03), b = at(from - .015) - L, N = 4096, bw = this.fs / N, K = Math.ceil(680 / bw); if (a + L > this.n || b < 0 || b < this.n - this.H) return null;
     const e = (this.n - 1) % this.H + 1 + this.H, mag = from => { const re = new Float64Array(N), im = new Float64Array(N), o = e - (this.n - from); let s = 0; for (let i = 0; i < L; i++) { const w = .5 - .5 * Math.cos(2 * Math.PI * i / L); s += w; re[i] = this.buf[o + i] * w; } fft(re, im); return Float64Array.from({ length: K + 2 }, (_, k) => 2 * Math.hypot(re[k], im[k]) / s); };
     const A = mag(a), B = mag(b), D = A.map((v, k) => Math.max(0, v - Math.max(B[k - 1] || 0, B[k], B[k + 1] || 0))), P = []; let top = 0, all = 0; for (let k = Math.ceil(35 / bw); k < K; k++) { top = Math.max(top, D[k]); all = Math.max(all, A[k]); }
     for (let k = Math.ceil(35 / bw); k < K; k++) if (D[k] > D[k - 1] && D[k] >= D[k + 1] && D[k] > .04 * top) P.push({ f: (k + (D[k - 1] - D[k + 1]) / (2 * (D[k - 1] - 2 * D[k] + D[k + 1]))) * bw, a: Math.sqrt(D[k]) });
@@ -170,7 +170,15 @@ class Engine {
     for (let m = 25; m < 57; m += .1) { const f = this.toHz(m), got = new Set(); let s = 0;
       for (const p of P) { const h = Math.max(1, Math.round(p.f / f)); if (h > 10) continue; const c = Math.abs(p.f - h * f * Math.sqrt(1 + 6e-5 * h * h)) / Math.max(2.5, .009 * p.f), g = 1 - c * c / 2; if (g > 0) { s += p.a * g; if (g > .3) got.add(h); } }
       let no = 0; for (let h = 2; h <= Math.min(6, 500 / f); h++) if (!got.has(h)) no++; const v = s / sum - .09 * no - (got.has(1) || got.has(2) ? 0 : .2); R.push([m, v]); if (v > best[1]) best = [m, v]; }
-    const other = Math.max(...R.filter(q => Math.abs(((q[0] - best[0]) % 12 + 18) % 12 - 6) > .75).map(q => q[1])); return { m: best[0], sure: best[1], lead: best[1] - other, share: top / all };
+    const other = Math.max(...R.filter(q => Math.abs(((q[0] - best[0]) % 12 + 18) % 12 - 6) > .75).map(q => q[1])); return { m: best[0], sure: best[1], lead: best[1] - other, share: top / all, P, sum };
+  }
+  // Kuuluuko näppäyksessä r (born) myös sävel m? Päällekkäisistä äänistä poistetaan ensin varmimman sävelen osasävelet, ja m:n pitää selittää loput paremmin kuin viereiset nauhat.
+  also(r, m) {
+    const off = (p, m) => { const f = this.toHz(m), h = Math.max(1, Math.round(p.f / f)); return h > 10 ? [9, h] : [Math.abs(p.f - h * f * Math.sqrt(1 + 6e-5 * h * h)) / Math.max(2.5, .009 * p.f), h]; };
+    const rest = r.P.filter(p => off(p, r.m)[0] > 1.5), sum = rest.reduce((s, p) => s + p.a, 0); if (sum < .25 * r.sum) return false;
+    const fit = m => { const got = new Set(); let s = 0; for (const p of rest) { const [c, h] = off(p, m), g = 1 - c * c / 2; if (g > 0) { s += p.a * g; if (g > .3) got.add(h); } } return { v: s / sum, got }; };
+    const best = [-.3, -.15, 0, .15, .3].map(d => fit(m + d)).sort((a, b) => b.v - a.v)[0], low = [1, 2, 3, 4, 5].filter(h => best.got.has(h)).length;
+    return best.v > .55 && low >= 3 && (best.got.has(1) || best.got.has(2)) && [-2, -1, 1, 2].every(d => fit(m + d).v < best.v - .15);
   }
   births(now, stop = Infinity) { // alukkeet, joista on kulunut tarpeeksi; stop: seuraava aluke katkaisee kuuntelun
     this.wait = this.wait.filter(q => {

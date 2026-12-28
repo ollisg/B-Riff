@@ -89,6 +89,14 @@ if(only==='perakkain'){ // kieli soi vielä, kun sama sävel näpätään hiljaa
  const N=RIFFS.find(r=>r.id==='rocknroll').notes;const ringing=(x,at,a)=>at.forEach((t,j)=>{const f=toHz432(N[j].midi),s=Math.round(t*sr),e=(at[j+1]??t+3)-t;for(let i=0;i<(e+.05)*sr&&s+i<x.length;i++){const u=i/sr;let v=0;for(let h=1;h<=14;h++)v+=Math.sin(2*Math.PI*h*f*u+h+j)*h**-1.9*Math.exp(-u*(.8+.5*h));v=v*Math.min(1,u/.004)+rnd()*.06*Math.exp(-u/.006);const r=e-u;x[s+i]+=a*v*(r<0?.5*Math.exp(r/.01):r<.015?.5+.5*r/.015:1)}});
  const toHz432=m=>432*2**((m-69)/12);let ok=0;for(const a of [.3,.05,.02])for(const gap of [.32,.5,.7]){const g=rig();g.e.a4=432;g.feed(g.quiet(4));const w=new Wait(g.e,N,g.e.time-.5),x=g.quiet(3.5);ringing(x,[.5,.5+gap],a);const steps=[];g.feed(x,()=>{const b=w.i;w.update();if(w.i>b)steps.push((g.e.time).toFixed(1));return false});console.log('voima',a,'väli',gap,'linja',w.i,steps.join(' '),'väärät',w.wrong);ok+=w.i===2;assert(w.i<=2&&w.wrong===0)}assert(ok>=8);
  for(const a of [.3,.05,.02]){const g=rig();g.e.a4=432;g.feed(g.quiet(4));const w=new Wait(g.e,N,g.e.time-.5),x=g.quiet(3.5);ringing(x,[.5],a);g.feed(x,()=>{w.update();return false});console.log('yksi näppäys',a,w.i);assert.equal(w.i,1)}}
+if(only==='ennakko'){ // etsintä: järjestys saa vaihtua, lähes yhtä aikaa soitetut kelpaavat, väärät eivät vie eteenpäin
+ const N=RIFFS.find(r=>r.id==='smoke').notes,M=N.map(q=>q.midi),go=(P,o={})=>{const g=rig(),w=new Wait(g.e,N,g.e.time),x=g.quiet(P.at(-1)[0]+2);for(const[t,m,d]of P)pluck(x,sr,t,m,d,.3,o);let d=null;g.feed(x,()=>d=w.update());console.log(d,w.i,'väärät',w.wrong,'ohitetut',w.skipped);return{w,d}};
+ const swap=(gap,len)=>{const P=[];let t=.5;for(let i=0;i<M.length;i++){if(i%3===1){P.push([t,M[i+1],len],[t+gap,M[i],len]);i++}else P.push([t,M[i],len]);t+=.9}return P};
+ let r=go(swap(.35,.45));assert.equal(r.d,'done');assert.equal(r.w.wrong,0);assert.equal(r.w.skipped,0);
+ r=go(swap(.08,.6));assert(r.w.i>=10);
+ r=go(M.map((m,i)=>[.5+i*.28,m,.5]));assert(r.w.i>=11);
+ r=go(M.map((m,i)=>[.5+i*.6,m+1,.5]));assert.notEqual(r.d,'done');assert(r.w.i<=3);
+ r=go([29,30,33,35,37,39,30,32,40,29,33,35].map((m,i)=>[.5+i*.5,m,.45]));assert(r.w.i<=1)}
 if(only==='soiva'){ // edellinen sävel jää soimaan uuden alle: uusi tunnistuu silti, eikä väärä sävel mene oikeasta
  const N=RIFFS.find(r=>r.id==='seven').notes,k=60/124,LD=5,hz=m=>432*2**((m-69)/12);let ok=0,all=0;
  for(const over of [.25,.6])for(const dull of [0,.6])for(const bad of [0,3]){const T=LD+9*k+1.5,x=new Float32Array(T*sr);for(let i=0;i<x.length;i++)x[i]=rnd()*.0015;const P=N.map((p,i)=>({t:LD+p.b*k,m:p.midi+(i===3?bad:0)}));
