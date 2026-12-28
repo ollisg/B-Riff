@@ -51,7 +51,7 @@ function heard(engine, from, minGap) {
     if (m === null && (!n.done || n.db < lvl - 8)) continue; if (m > 58) continue; // metronomin napse, ei riffien alueella
     const l = out[out.length - 1], same = l && m !== null && l.m !== null && Math.abs(((m - l.m) % 12 + 18) % 12 - 6) < .5;
     if (same && n.t - l.t < minGap) { l.end = n.end ?? engine.time; l.done = n.done; l.buzz = n.buzz && n.end - n.t > .3; continue; }
-    out.push({ db: n.db, rise: n.rise, t: n.t, end: n.end ?? engine.time, m, done: n.done, buzz: n.buzz, legato: n.legato, poly: n.poly || [], age });
+    out.push({ db: n.db, rise: n.rise, t: n.t, end: n.end ?? engine.time, m, done: n.done, buzz: n.buzz, legato: n.legato, poly: n.poly || [], age, alt: n.alt });
   }
   return out;
 }
@@ -76,13 +76,14 @@ function evalGrid(engine, exp, t0, k, now = engine.time, again = 0, cap = .35) {
     const S = Array.from({ length: O + 1 }, () => new Float64Array(E + 1)), B = Array.from({ length: O + 1 }, () => new Uint8Array(E + 1));
     for (let j = 1; j <= E; j++) { S[0][j] = -.3 * j; B[0][j] = 2; } for (let i = 1; i <= O; i++) { S[i][0] = S[i - 1][0] - .2; B[i][0] = 3; }
     for (let i = 1; i <= O; i++) for (let j = 1; j <= E; j++) {
-      const o = obs[i - 1], d = Math.abs(o.b - exp[j - 1].b), ok = dist(o.m, exp[j - 1].midi, off) <= .5, a = S[i - 1][j - 1] + (d > W ? -9 : ok ? 1 - .5 * d / W : o.m !== null && d < .5 * W ? -.35 : -9), b = S[i][j - 1] - .3, c = S[i - 1][j] - .2;
+      const o = obs[i - 1], d = Math.abs(o.b - exp[j - 1].b), ok = dist(o.m, exp[j - 1].midi, off) <= .5 || o.alt !== undefined && dist(o.alt, exp[j - 1].midi, off) <= .5, a = S[i - 1][j - 1] + (d > W ? -9 : ok ? 1 - .5 * d / W : o.m !== null && d < .5 * W ? -.35 : -9), b = S[i][j - 1] - .3, c = S[i - 1][j] - .2;
       S[i][j] = Math.max(a, b, c); B[i][j] = S[i][j] === a ? 1 : S[i][j] === b ? 2 : 3;
     }
     if (!best || S[O][E] > best.score + (Math.abs(off) >= 45 && off !== engine.offset ? 1.5 : .01)) /* puolikas askel vain, kun koko basso on selvästi siinä vireessä; muuten väärä nauha menisi oikeasta */ best = { score: S[O][E], S, B, off };
   }
   const map = Array(E).fill(null), extra = []; let i = O, j = E;
   while (i > 0 || j > 0) { const b = best.B[i][j]; if (b === 1) { map[j - 1] = i - 1; i--; j--; } else if (b === 2) j--; else { extra.push(i - 1); i--; } }
+  map.forEach((o, i) => { const n = obs[o]; if (n?.alt !== undefined && dist(n.m, exp[i].midi, best.off) > .5 && dist(n.alt, exp[i].midi, best.off) <= .5) n.m = n.alt; }); // vanha sävel soi alla, ja uusi on juuri odotettu
   for (const o of [...extra].sort((a, b) => a - b)) { const n = obs[o], q = obs[o - 1]; if (q && q.m !== null && (n.m === null ? n.db < q.db : !fresh(n) && Math.abs(n.m - q.m) < .6) && n.t - q.end < .06) { q.end = n.end; q.eb = n.eb; q.done = n.done; n.tail = true; } } // sama näppäys soi edelleen
   for (const o of extra.filter(o => obs[o].tail).sort((a, b) => a - b)) { let i = o - 1; while (i >= 0 && obs[i].tail) i--; if (i >= 0) { obs[i].eb = Math.max(obs[i].eb, obs[o].eb); obs[i].end = Math.max(obs[i].end, obs[o].end); obs[i].done = obs[o].done; } }
   map.forEach((o, i) => { // alle 0,16 s:n sävel osui kohdalleen, mutta korkeus ei ehtinyt kuulua: ei soittajan virhe
@@ -130,9 +131,9 @@ class Wait {
   update() {
     const lvl = med(this.e.notes.filter(n => n.t >= this.from && !n.legato).map(n => n.db)), N = this.exp.length;
     for (const n of this.e.notes) {
-      if (n.t < this.from || this.seen.has(n) || this.i >= N) continue; const m = n.m ?? (n.p.length >= 4 ? med(n.p.map(q => q[1])) : null);
+      if (n.t < this.from || this.seen.has(n) || this.i >= N) continue; let m = n.m ?? (n.p.length >= 4 ? med(n.p.map(q => q[1])) : null);
       if (m > 58) { this.seen.add(n); continue; } if (m === null) { if (n.done) { this.seen.add(n); if (n.db > lvl - 10) this.marks.push({ kind: 'noise', b: this.pos + .15, d: 0 }); } continue; }
-      this.seen.add(n); const e = this.exp[this.i], prev = this.exp[this.i - 1], ok = this.fits(m, e);
+      this.seen.add(n); const e = this.exp[this.i], prev = this.exp[this.i - 1]; if (n.alt !== undefined && !this.fits(m, e) && this.fits(n.alt, e)) m = n.alt; const ok = this.fits(m, e);
       if (n.db < lvl - 10 && !(ok && n.db > lvl - 18 && n.rise >= 12)) continue; // hiljainenkin näppäys kelpaa, jos se on juuri odotettu sävel
       const rings = prev && (ok ? Math.abs(m - this.heard) < .5 : dist(m, this.heard, 0) < .45); // verrataan kuultuun korkeuteen: puolisävel tai oktaavi vieressä on uusi sävel
       if (rings && (!ok || n.t - this.lastT < .15 || !fresh(n)) && !(fresh(n) && n.t - this.lastT > .15 && this.run.length)) { if (ok && n.t - (this.weak[this.weak.length - 1] ?? this.lastT) > .1) { this.weak.push(n.t); if (n.up >= AGAIN) this.sure.push(n.t); } if (this.weak.length >= N - this.i && this.exp.slice(this.i).every(q => q.midi === prev.midi)) { this.fill(N); return 'done'; } continue; } // edellinen sävel soi tai jakautui kahtia; toiston mahdollinen osuma muistiin

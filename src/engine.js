@@ -52,7 +52,7 @@ class Engine {
     this.H = 8192; this.buf = new Float64Array(this.H * 2); this.n = 0;  // näytteitä harvennettuna
     this.hop = Math.round(this.fs * .01); this.next = this.hop;
     this.w512 = hann(512); this.w4096 = hann(4096);
-    this.frames = []; this.fi = 0; this.notes = []; this.noises = []; this.soft = []; /* heikot alukkeet soivan sävelen aikana: riffitreeni käyttää niitä, kun sama sävel kuuluu toistaa */ this.cur = null;
+    this.frames = []; this.fi = 0; this.notes = []; this.noises = []; this.soft = []; /* heikot alukkeet soivan sävelen aikana: riffitreeni käyttää niitä, kun sama sävel kuuluu toistaa */ this.cur = null; this.wait = [];
     this.raw = new Float64Array(this.H * 2); this.hum = []; this.humHist = []; this.w8192 = hann(8192); this.nb = null; this.offset = 0;
     this.floor = -70; this.lastOn = -1; this.lastNoise = -1; this.hfSus = [];
   }
@@ -142,7 +142,7 @@ class Engine {
     if (this.fi++ % 2 === 0 && (f.on || this.cur)) { const p = this.pitch(); if (p) { f.hz = p.hz; f.clar = p.clar; } }
     this.frames.push(f); if (this.frames.length > 120) this.frames.shift();
     this.level = f.db; this.live = f.clar > .85 && f.on ? f.hz : f.on || this.cur ? this.live : null;
-    this.decide(); this.sustain(f); this.settle(f.t);
+    this.decide(); if (this.wait.length) this.births(f.t); this.sustain(f); this.settle(f.t);
   }
   decide() { // aluke hyväksytään 60 ms viiveellä
     const F = this.frames, k = F.length - 7; if (k < 8) return;
@@ -151,13 +151,35 @@ class Engine {
     if (!peak || f.t - this.lastOn < .07) return;
     // nousu tehona ennen aluketta ja sen jälkeen: soivan sävelen taso vain laskee, joten nousu kertoo uudesta näppäyksestä, vaikka se olisi hiljainen tai tumma
     const pow = (i, j) => { let s = 0; for (let q = Math.max(0, i); q <= j; q++) s += 10 ** (F[q].db / 10); return dB(s / (j - Math.max(0, i) + 1)); }, up = pow(k + 2, k + 6) - pow(k - 11, k - 4);
-    if (f.flux <= 9 || f.flux <= 1.8 * mean) { if (this.cur && up > -.5) this.soft.push({ t: Math.max(0, f.t - .02), up, flux: f.flux }); return; }
+    if (f.flux <= 9 || f.flux <= 1.8 * mean) { if (this.cur && up > -.5) { const soft = { t: Math.max(0, f.t - .02), up, flux: f.flux }; this.soft.push(soft); this.wait.push({ t: soft.t, soft }); } return; }
     const before = Math.max(F[k - 5].db, F[k - 4].db), after = Math.max(...F.slice(k, k + 7).map(q => q.db)), t = Math.max(0, f.t - .02);
     if (!F.slice(k, k + 7).some(q => q.on)) return;
     const rise = after - before;
     const hfRise = Math.max(...F.slice(k - 1, k + 5).map(q => q.hf)) - F[k - 5].hf;
-    if (rise > .4 && (!(Math.abs(f.t - this.swap) < .08) || hfRise > 6)) { this.lastOn = f.t; this.trim(t); this.close(t); this.open(t, after, false); this.cur.rise = rise; this.cur.up = up; }
+    if (rise > .4 && (!(Math.abs(f.t - this.swap) < .08) || hfRise > 6)) { this.lastOn = f.t; this.births(f.t, t); this.trim(t); this.close(t); this.open(t, after, false); this.wait.push({ t, n: this.cur }); this.cur.rise = rise; this.cur.up = up; }
     else if (hfRise > 10 && !(Math.abs(f.t - this.swap) < .08) && f.t - this.lastNoise > .15) { this.lastNoise = f.t; this.noise(t, 'kopsahdus', after); }
+  }
+  // Mikä sävel näppäyksestä syntyi, vaikka vanha soi alla: verrataan taajuuksia juuri ennen aluketta ja sen jälkeen. Vain vahvistuneet osasävelet lasketaan, joten soiva kieli ei sotke.
+  // Palauttaa korkeuden m, varmuuden sure (0–1), eron seuraavaan eri säveleen lead ja uuden äänen osuuden share.
+  born(t, len = .17) {
+    const at = s => Math.round(s * this.fs), L = at(len), a = at(t + .03), b = at(t - .015) - L, N = 4096, bw = this.fs / N, K = Math.ceil(680 / bw); if (a + L > this.n || b < 0 || b < this.n - this.H) return null;
+    const e = (this.n - 1) % this.H + 1 + this.H, mag = from => { const re = new Float64Array(N), im = new Float64Array(N), o = e - (this.n - from); let s = 0; for (let i = 0; i < L; i++) { const w = .5 - .5 * Math.cos(2 * Math.PI * i / L); s += w; re[i] = this.buf[o + i] * w; } fft(re, im); return Float64Array.from({ length: K + 2 }, (_, k) => 2 * Math.hypot(re[k], im[k]) / s); };
+    const A = mag(a), B = mag(b), D = A.map((v, k) => Math.max(0, v - Math.max(B[k - 1] || 0, B[k], B[k + 1] || 0))), P = []; let top = 0, all = 0; for (let k = Math.ceil(35 / bw); k < K; k++) { top = Math.max(top, D[k]); all = Math.max(all, A[k]); }
+    for (let k = Math.ceil(35 / bw); k < K; k++) if (D[k] > D[k - 1] && D[k] >= D[k + 1] && D[k] > .04 * top) P.push({ f: (k + (D[k - 1] - D[k + 1]) / (2 * (D[k - 1] - 2 * D[k] + D[k + 1]))) * bw, a: Math.sqrt(D[k]) });
+    const sum = P.reduce((s, p) => s + p.a, 0); if (!sum) return null; let best = [0, -1], R = [];
+    for (let m = 25; m < 57; m += .1) { const f = this.toHz(m), got = new Set(); let s = 0;
+      for (const p of P) { const h = Math.max(1, Math.round(p.f / f)); if (h > 10) continue; const c = Math.abs(p.f - h * f * Math.sqrt(1 + 6e-5 * h * h)) / Math.max(2.5, .009 * p.f), g = 1 - c * c / 2; if (g > 0) { s += p.a * g; if (g > .3) got.add(h); } }
+      let no = 0; for (let h = 2; h <= Math.min(6, 500 / f); h++) if (!got.has(h)) no++; const v = s / sum - .09 * no - (got.has(1) || got.has(2) ? 0 : .2); R.push([m, v]); if (v > best[1]) best = [m, v]; }
+    const other = Math.max(...R.filter(q => Math.abs(((q[0] - best[0]) % 12 + 18) % 12 - 6) > .75).map(q => q[1])); return { m: best[0], sure: best[1], lead: best[1] - other, share: top / all };
+  }
+  births(now, stop = Infinity) { // alukkeet, joista on kulunut tarpeeksi; stop: seuraava aluke katkaisee kuuntelun
+    this.wait = this.wait.filter(q => {
+      const len = Math.min(.17, stop - q.t - .04); if (now < q.t + .205 && stop === Infinity) return true; if (len < .09) return false; const r = this.born(q.t, len); if (!r) return false;
+      const clear = r.m > 25.4 && r.sure > .4 && r.lead > .15 && r.share > .2, n = q.n, differs = m => Math.abs(((m - r.m) % 12 + 18) % 12 - 6) > .7;
+      if (n) { if (clear) { n.born = r; const m = n.m ?? (n.p.length >= 3 ? median(n.p.map(v => v[1])) : null); if (m === null) { n.fix = n.m = r.m; if (n.done) this.judge(this.notes.indexOf(n)); } else if (r.sure > .5 && r.lead > .2 && differs(m)) n.alt = r.m; /* kaksi säveltä soi: riffitreeni hyväksyy kumman tahansa */ } return false; }
+      const c = this.cur, m = c && (c.m ?? (c.p.length >= 3 ? median(c.p.filter(v => v[0] < q.t).map(v => v[1])) : null)); q.soft.born = r; // heikko aluke soivan sävelen päällä: uusi sävel, jos korkeus on selvästi eri
+      if (clear && r.sure > .5 && r.lead > .2 && c && !Number.isNaN(m) && m !== null && c.t < q.t - .1 && differs(m)) { const p = c.p.filter(v => v[0] > q.t + .06), lv = c.lv.filter(v => v[0] > q.t); this.trim(q.t); this.close(q.t); this.open(q.t, Math.max(...lv.map(v => v[1])), false); Object.assign(this.cur, { p, lv, m: r.m, fix: r.m, born: r, up: q.soft.up, rise: 6 }); this.soft = this.soft.filter(s => s !== q.soft); }
+      return false; });
   }
   trim(t) { // aluke todetaan 60 ms myöhässä: uuden näppäyksen ääni ei saa jäädä edellisen sävelen piikiksi (sormi koskettaa kieltä juuri ennen näppäystä)
     const c = this.cur; if (!c || !c.lv) return; const old = c.lv.filter(q => q[0] <= t - .005); c.db = old.length ? Math.max(...old.map(q => q[1])) : c.db;
@@ -217,7 +239,7 @@ class Engine {
   }
   close(t) {
     const c = this.cur; if (!c) return; this.cur = null; c.end = Math.max(t, c.t + .02); c.done = true;
-    if (c.p.length) c.m = median(c.p.map(q => q[1]));
+    if (c.fix) { const own = c.p.length >= 5 ? median(c.p.map(q => q[1])) : c.fix; if (Math.abs(((own - c.fix) % 12 + 18) % 12 - 6) > .7) { c.m = own; c.alt = c.fix; } else c.m = c.fix; } else if (c.p.length) c.m = median(c.p.map(q => q[1]));
     if (c.m && c.hf.length > 8) {
       const h = median(c.hf), near = this.hfSus.filter(q => Math.abs(q[0] - c.m) <= 4.5).map(q => q[1]);
       c.buzz = near.length >= 4 && h > median(near) + 9 && h > -38; this.hfSus.push([c.m, h]); if (this.hfSus.length > 60) this.hfSus.shift();
@@ -243,7 +265,7 @@ class Engine {
     if (c.buzz) c.flags.push('fret buzz');
   }
   name(m) { return noteName(Math.round(m - this.offset / 100)); }
-  finish() { this.settle(Infinity); this.close(this.time); }
+  finish() { this.births(this.time, this.time + .01); this.settle(Infinity); this.close(this.time); }
   events() { // kaikki huomiot aikajärjestyksessä
     const o = [];
     for (const n of this.notes) if (n.done) for (const f of n.flags) o.push({ t: n.t, note: n.midi === null ? null : noteName(n.midi), text: f });
