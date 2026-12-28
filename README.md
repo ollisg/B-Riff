@@ -15,7 +15,7 @@ Turn off calls and other sounds while you play. If you use speakers, the app che
 ## How it works
 
 1. **Find the notes.** The line waits at each note until you play it.
-2. **Play along.** The tempo rises towards the original after every take. The run ends when your score drops, and your best take gives the grade.
+2. **Play along.** The tempo rises towards the original after every take. After a good take you play the riff twice in a row. The run ends when the score of a single take drops, and your best take gives the grade.
 
 The default tuning is A4 = 432 Hz. Change it from the **Tuning** menu, for example to 440 Hz.
 
