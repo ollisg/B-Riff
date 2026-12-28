@@ -83,8 +83,8 @@ h3{font-size:17px;margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{fon
 <section class="band"><h2>Recording</h2>
   <div class="acts"><button id="play" disabled>Play</button><button id="save" disabled>Download audio file</button><button id="open">Open audio file</button><input type="file" id="file" accept="audio/*,video/mp4" hidden></div>
   <div class="vol"><label for="vol">Playback volume</label><input type="range" id="vol" min="0" max="40" step="0.5" value="0"><output id="volv" for="vol">Auto</output><button id="vauto" aria-pressed="true">Auto</button></div>
-  <div class="vol"><label for="noise">Playing noises</label><input type="range" id="noise" min="0" max="100" step="5" value="35"><output id="noisev" for="noise">35 %</output><button id="cln" aria-pressed="true">Clean sound</button></div>
-  <p class="mut">Clean sound removes the background hum and brings out your notes. Playing noises sets how much you still hear of knocks, scrapes and fret noise. The metronome is always removed from playback and downloads. Grading always uses the original sound.</p>
+  <div class="vol"><label for="noise">Playing noises</label><input type="range" id="noise" min="0" max="100" step="5" value="35"><output id="noisev" for="noise">35 %</output><button id="cln" aria-pressed="false">Clean sound</button></div>
+  <p class="mut">You hear your playing as it was recorded. Clean sound removes the background hum and brings out your notes, but can sound a bit muffled. When it is on, Playing noises sets how much you still hear of knocks, scrapes and fret noise. The metronome is always removed from playback and downloads. Grading always uses the original sound.</p>
   <p class="mut" id="saved"></p><pre id="log">Second-by-second analysis appears here.</pre></section>
 <section class="band" id="old" hidden><h2>Earlier recordings</h2><p class="mut">New recordings are no longer saved here. Only the Hall of Fame is.</p><button id="wipe" style="margin-bottom:12px">Delete all old recordings</button><ul id="sess"></ul></section>
 <script src="engine.js"></script><script src="trainer.js"></script>
@@ -274,7 +274,7 @@ function result(ev) { eng.clicks = false;
 }
 // Paras veto talteen: ääni heti kuunneltavaksi täydellä laadulla (x) ja pakattavaksi moottorin 12 kHz:n nauhalta (y)
 function keep() { const b = T?.best; if (!b || b.clip || !round || !rec) return; const f = eng.fs, o = eng.rec0 || 0; b.clip = { sr: rec.sr, x: rec.slice(round[0], round[1]), fs: f, y: eng.rec ? Float32Array.from(eng.rec.slice(Math.max(0, Math.round(round[0] * f) - o), Math.max(0, Math.round(round[1] * f) - o))) : null, run: sid }; }
-const hearText = () => $('hear').textContent = prep === 'hear' ? 'Cleaning the sound…' : player?.clip === 'hear' ? 'Stop' : T?.over && T.best?.clip ? 'Hear your best take' : 'Hear your take';
+const hearText = () => $('hear').textContent = prep === 'hear' ? 'Preparing the sound…' : player?.clip === 'hear' ? 'Stop' : T?.over && T.best?.clip ? 'Hear your best take' : 'Hear your take';
 async function playClip(x, sr, tag) { // oma voimakkuus, koska vedon taso ei riipu nyt avoimesta nauhasta
   stopPlay(); const j = job; prep = tag; arm(); hearText(); hallText(); await wake(); try { ({ x, sr } = await tidy(x, sr)); } catch { msg('The sound could not be cleaned, so this is the original.'); } finally { if (j === job) prep = ''; } if (j !== job) return;
   const cut = (a, b) => x.subarray(Math.max(0, Math.floor(a * sr)), Math.max(1, Math.floor(b * sr))), y = Bass.boost(cut, sr, 0, x.length / sr, manual ?? Bass.autoGain(cut, [], x.length / sr)); if (!y.length) return stopPlay();
@@ -282,7 +282,7 @@ async function playClip(x, sr, tag) { // oma voimakkuus, koska vedon taso ei rii
 }
 // Hall of Fame: jokaisen riffin paras veto jokaisella arvosanakirjaimella. Luettelo: progress/fame, äänet: progress/<riffi>/takes/<kirjain>
 let hall = {}, hallOk = false;
-const hallText = () => { for (const b of $('hall').querySelectorAll('button')) b.textContent = prep === b.dataset.id ? 'Cleaning…' : player?.clip === b.dataset.id ? 'Stop' : 'Listen'; };
+const hallText = () => { for (const b of $('hall').querySelectorAll('button')) b.textContent = prep === b.dataset.id ? 'Preparing…' : player?.clip === b.dataset.id ? 'Stop' : 'Listen'; };
 function hallDraw() {
   const L = Object.entries(hall).map(([id, v]) => ({ ...v, id })); for (const x of TR.RIFFS) { const o = best[x.id]; if (o && !L.some(q => q.riff === x.id && q.points >= o.points)) L.push({ ...o, riff: x.id, id: '' }); } // vanhat ennätykset ilman ääntä
   const name = id => TR.RIFFS.find(q => q.id === id), rows = L.filter(q => name(q.riff) && rank(q.grade) >= 0).sort((a, b) => rank(b.grade) - rank(a.grade) || b.points - a.points); $('hallE').hidden = !!rows.length;
@@ -503,7 +503,7 @@ $('file').onchange = async () => {
 };
 // Voimakkuus: automaattinen, kunnes säädintä siirretään. Sama arvo koskee kuuntelua ja ladattavaa tiedostoa.
 // Puhdas ääni kuunteluun ja ladattavaan tiedostoon. Puhdistus lasketaan paloissa, jotta sivu ei jumitu, ja muistetaan nauhoitusta kohden.
-let cleanOn = store.get('clean') !== '0', neat = null, noise = Math.max(0, Math.min(100, +(store.get('noise') ?? 35) || 0)), prep = '', job = 0; const tidied = new WeakMap();
+let cleanOn = store.get('cleaning') === '1', neat = null, noise = Math.max(0, Math.min(100, +(store.get('noise') ?? 35) || 0)), prep = '', job = 0; const tidied = new WeakMap();
 async function tidy(x, sr, tell) {
   if (x.length < sr * .3) return { x, sr }; if (tidied.has(x)) return mixed(tidied.get(x)); const S = 20 * sr, M = sr, out = [], raw = [], dry = []; let fs = sr;
   for (let a = 0; a < x.length; a += S) { tell?.(Math.round(100 * a / x.length)); await new Promise(r => setTimeout(r, 20)); const s = Math.max(0, a - M), c = Bass.clean(x.subarray(s, Math.min(x.length, a + S + M)), sr); fs = c.fs; const u = Math.round((a - s) / sr * fs), v = Math.round((Math.min(x.length, a + S) - s) / sr * fs); out.push(c.x.subarray(u, v)); raw.push(c.live.subarray(u, v)); dry.push(c.dry.subarray(u, v)); }
@@ -511,7 +511,7 @@ async function tidy(x, sr, tell) {
 }
 const mixed = c => { if (!cleanOn) return { x: c.dry, sr: c.sr }; const q = noise / 100, x = new Float32Array(c.x.length); for (let i = 0; i < x.length; i++) x[i] = c.x[i] * (1 - q) + c.live[i] * q; return { x, sr: c.sr }; }; // sävelet + valittu määrä soiton omia ääniä
 async function neatRec(tell) { if (neat?.of !== rec || neat.len !== rec.len) neat = { of: rec, len: rec.len, x: rec.slice(0, rec.len / rec.sr) }; const n = neat, q = cleanOn ? noise : -1; if (n.R && n.q === q) return n.R; const c = await tidy(n.x, n.of.sr, tell), R = new Rec(c.sr); R.add(c.x); n.R = R; n.q = q; return R; }
-const cleanText = () => { $('cln').setAttribute('aria-pressed', cleanOn); $('noise').disabled = !cleanOn; $('noise').value = noise; $('noisev').textContent = noise + ' %'; }; $('noise').oninput = () => { noise = +$('noise').value; store.set('noise', noise); cleanText(); if (playing) volChanged(); }; $('cln').onclick = () => { cleanOn = !cleanOn; store.set('clean', cleanOn ? '1' : '0'); cleanText(); stopPlay(); }; cleanText();
+const cleanText = () => { $('cln').setAttribute('aria-pressed', cleanOn); $('noise').disabled = !cleanOn; $('noise').value = noise; $('noisev').textContent = noise + ' %'; }; $('noise').oninput = () => { noise = +$('noise').value; store.set('noise', noise); cleanText(); if (playing) volChanged(); }; $('cln').onclick = () => { cleanOn = !cleanOn; store.set('cleaning', cleanOn ? '1' : '0'); cleanText(); stopPlay(); }; cleanText();
 let manual = (store.get('vol') ?? '') === '' ? null : Math.max(0, Math.min(40, +store.get('vol') || 0)), playing = null, volT = 0;
 function volume() { if (manual !== null) return showVol(manual); return showVol(rec?.len ? Bass.autoGain((p, q) => rec.slice(p, q), eng.notes, rec.len / rec.sr) : 0); }
 function showVol(v) { $('vol').value = v; $('volv').textContent = manual === null && !rec?.len ? 'Auto' : `+${v.toFixed(1)} dB`; $('vauto').setAttribute('aria-pressed', manual === null); return v; }
@@ -519,8 +519,8 @@ function volChanged() { volume(); clearTimeout(volT); if (player && playing) vol
 $('vol').oninput = () => { manual = +$('vol').value; store.set('vol', manual); volChanged(); }; $('vauto').onclick = () => { manual = null; store.set('vol', ''); volChanged(); }; showVol(manual ?? 0);
 function stopPlay() { job++; prep = ''; if (player) { player.onended = null; try { player.stop(); } catch {} player = null; } spare.pause(); $('play').textContent = 'Play'; hearText(); hallText(); }
 async function play(a, b) {
-  stopPlay(); const j = job; b = Math.min(b, rec.len / rec.sr); a = Math.max(0, a); prep = 'rec'; if (b - a > 6) $('play').textContent = 'Cleaning the sound…'; arm(); await wake(); let R = rec, o = 0;
-  try { if (b - a <= 6 && neat?.of !== rec) { o = Math.max(0, a - 1.5); const c = await tidy(rec.slice(o, b + 1.5), rec.sr); R = new Rec(c.sr); R.add(c.x); } else R = await neatRec(p => { if (j === job && b - a > 6) $('play').textContent = `Cleaning the sound, ${p} %`; }); } finally { if (j === job) prep = ''; } if (j !== job) return;
+  stopPlay(); const j = job; b = Math.min(b, rec.len / rec.sr); a = Math.max(0, a); prep = 'rec'; if (b - a > 6) $('play').textContent = 'Preparing the sound…'; arm(); await wake(); let R = rec, o = 0;
+  try { if (b - a <= 6 && neat?.of !== rec) { o = Math.max(0, a - 1.5); const c = await tidy(rec.slice(o, b + 1.5), rec.sr); R = new Rec(c.sr); R.add(c.x); } else R = await neatRec(p => { if (j === job && b - a > 6) $('play').textContent = `Preparing the sound, ${p} %`; }); } finally { if (j === job) prep = ''; } if (j !== job) return;
   const x = Bass.boost((p, q) => R.slice(p, q), R.sr, a - o, b - o, volume()); if (!x.length) return stopPlay();
   sound(x, R.sr); playing = { a, b, at: pctx.currentTime }; $('play').textContent = 'Stop';
 }
