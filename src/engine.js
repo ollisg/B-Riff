@@ -52,7 +52,7 @@ class Engine {
     this.H = 8192; this.buf = new Float64Array(this.H * 2); this.n = 0;  // näytteitä harvennettuna
     this.hop = Math.round(this.fs * .01); this.next = this.hop;
     this.w512 = hann(512); this.w4096 = hann(4096);
-    this.frames = []; this.fi = 0; this.notes = []; this.noises = []; this.cur = null;
+    this.frames = []; this.fi = 0; this.notes = []; this.noises = []; this.soft = []; /* heikot alukkeet soivan sävelen aikana: riffitreeni käyttää niitä, kun sama sävel kuuluu toistaa */ this.cur = null;
     this.raw = new Float64Array(this.H * 2); this.hum = []; this.humHist = []; this.w8192 = hann(8192); this.nb = null; this.offset = 0;
     this.floor = -70; this.lastOn = -1; this.lastNoise = -1; this.hfSus = [];
   }
@@ -147,13 +147,16 @@ class Engine {
   decide() { // aluke hyväksytään 60 ms viiveellä
     const F = this.frames, k = F.length - 7; if (k < 8) return;
     const f = F[k]; let mean = 0; const a = Math.max(0, k - 40); for (let i = a; i < k + 4; i++) mean += F[i].flux; mean /= k + 4 - a;
-    let peak = f.flux > 9 && f.flux > 1.8 * mean; for (let i = k - 4; i <= k + 4; i++) if (F[i].flux > f.flux || (F[i].flux === f.flux && i < k)) peak = false;
+    let peak = f.flux > 3 && f.flux > 1.3 * mean; for (let i = k - 4; i <= k + 4; i++) if (F[i].flux > f.flux || (F[i].flux === f.flux && i < k)) peak = false;
     if (!peak || f.t - this.lastOn < .07) return;
+    // nousu tehona ennen aluketta ja sen jälkeen: soivan sävelen taso vain laskee, joten nousu kertoo uudesta näppäyksestä, vaikka se olisi hiljainen tai tumma
+    const pow = (i, j) => { let s = 0; for (let q = Math.max(0, i); q <= j; q++) s += 10 ** (F[q].db / 10); return dB(s / (j - Math.max(0, i) + 1)); }, up = pow(k + 2, k + 6) - pow(k - 11, k - 4);
+    if (f.flux <= 9 || f.flux <= 1.8 * mean) { if (this.cur && up > -.5) this.soft.push({ t: Math.max(0, f.t - .02), up, flux: f.flux }); return; }
     const before = Math.max(F[k - 5].db, F[k - 4].db), after = Math.max(...F.slice(k, k + 7).map(q => q.db)), t = Math.max(0, f.t - .02);
     if (!F.slice(k, k + 7).some(q => q.on)) return;
     const rise = after - before;
     const hfRise = Math.max(...F.slice(k - 1, k + 5).map(q => q.hf)) - F[k - 5].hf;
-    if (rise > .4 && (!(Math.abs(f.t - this.swap) < .08) || hfRise > 6)) { this.lastOn = f.t; this.trim(t); this.close(t); this.open(t, after, false); this.cur.rise = rise; }
+    if (rise > .4 && (!(Math.abs(f.t - this.swap) < .08) || hfRise > 6)) { this.lastOn = f.t; this.trim(t); this.close(t); this.open(t, after, false); this.cur.rise = rise; this.cur.up = up; }
     else if (hfRise > 10 && !(Math.abs(f.t - this.swap) < .08) && f.t - this.lastNoise > .15) { this.lastNoise = f.t; this.noise(t, 'kopsahdus', after); }
   }
   trim(t) { // aluke todetaan 60 ms myöhässä: uuden näppäyksen ääni ei saa jäädä edellisen sävelen piikiksi (sormi koskettaa kieltä juuri ennen näppäystä)
