@@ -338,5 +338,53 @@ function unpack(d) {
   if (d.pcm16) { const p = atob(d.pcm16), x = new Float32Array(p.length >> 1); for (let i = 0; i < x.length; i++) x[i] = ((p.charCodeAt(2 * i) | p.charCodeAt(2 * i + 1) << 8) << 16 >> 16) / 32767; return x; }
   const t = atob(d.ima), st = { p: d.p, s: d.s }, x = new Float32Array(d.n); for (let i = 0; i < d.n; i++) { const c = t.charCodeAt(i >> 1); code(st, i & 1 ? c >> 4 : c & 15); x[i] = st.p / 32767; } return x;
 }
-root.Bass = { pack, unpack, autoGain, boost, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
+// Kuuntelun puhdistus: soitettujen sävelten taajuudet (perus- ja yläsävelet) jäävät, humina, kolinat, hankaus ja metronomin klikit vaimenevat.
+// Muuttaa vain kuultavaa ääntä. Arvostelu ja tallenne käyttävät alkuperäistä. Palauttaa noin 12 kHz:n taajuudella x: pelkät sävelet, live: koko soitto kolinoineen ilman tasaista huminaa, dry: alkuperäinen, josta on poistettu vain metronomi. Kuuntelu sekoittaa nämä.
+const QUIET = .045, CLEAN = 2048, CHOP = 256;
+function clean(x, sr, notes) {
+  const e = new Engine(sr); e.clicks = true; e.rec = []; for (let i = 0; i < x.length; i += 4096) e.push(x.subarray(i, i + 4096)); e.finish(); // sama harvennus kuin analyysissä
+  const fs = e.fs, y = e.rec, n = y.length, N = CLEAN, H = N / 2 + 1, bw = fs / N, w = hann(N), F = Math.ceil((n + N) / CHOP), out = new Float32Array(n), live = new Float32Array(n), dry = Float32Array.from(y); if (n < N) return { x: dry, live: dry, dry, fs };
+  // sävelet: alku, loppu ja korkeuden kulku
+  const loud = median((notes || e.notes).filter(q => q.p.length > 2 && !q.legato).map(q => q.db)), L = (notes || e.notes).filter(q => q.p.length > 1 && q.db > loud - 20).map(q => { const m = q.m ?? median(q.p.map(v => v[1])); return { t: q.t, end: q.end ?? q.t + .5, m, p: q.p.filter(v => Math.abs(v[1] - m) < 1), j: 0, hard: !q.legato, wild: q.p.length < 5 && Math.max(...q.p.map(v => v[1])) - Math.min(...q.p.map(v => v[1])) > 1 }; }).filter(q => q.m < 60).sort((a, b) => a.t - b.t);
+  const re = new Float64Array(N), im = new Float64Array(N);
+  const spec = f => { const o = f * CHOP - N / 2; re.fill(0); im.fill(0); for (let i = 0; i < N; i++) { const k = o + i; if (k >= 0 && k < n) re[i] = y[k] * w[i]; } fft(re, im); };
+  const mags = []; for (let f = 0; f < F; f++) { spec(f); const m = new Float32Array(H); for (let k = 0; k < H; k++) m[k] = Math.hypot(re[k], im[k]); mags.push(m); }
+  // taustan taso taajuuksittain: hetkistä, jolloin mikään sävel ei soi, tai muuten hiljaisimmista
+  const idle = []; for (let f = 0; f < F; f++) { const t = f * CHOP / fs; if (t > .1 && t < n / fs - .1 && !L.some(q => t > q.t - .1 && t < q.end + .35)) idle.push(f); }
+  const pick = idle.length >= 12 ? idle : mags.map((_, f) => f), at = idle.length >= 12 ? .6 : .1, step = Math.max(1, Math.floor(pick.length / 240)), floor = new Float32Array(H);
+  for (let k = 0; k < H; k++) { const a = []; for (let i = 0; i < pick.length; i += step) a.push(mags[pick[i]][k]); a.sort((p, q) => p - q); floor[k] = a[Math.floor(a.length * at)]; }
+  // sävelen loppu: analyysi päättää sävelen, kun se hiljenee, mutta kuuntelussa se saa soida niin kauan kuin yläsävelet erottuvat taustasta
+  const bins = (f, f0) => { const c = [], d = []; for (let h = 1; h <= 8; h++) { const k = Math.round(h * f0 / bw), z = Math.round((h + .5) * f0 / bw); if (z + 1 >= H) break; c.push(Math.max(mags[f][k - 1], mags[f][k], mags[f][k + 1]) / (floor[k] + 1e-9)); d.push(Math.max(mags[f][k - 1], mags[f][k], mags[f][k + 1]) / (mags[f][z] + 1e-9)); } return [c.sort((a, b) => b - a)[2] ?? 0, median(d)]; }; // [erottuu taustasta, on sävel eikä kohinaa]
+  for (let i = L.length - 1; i >= 0; i--) { const q = L[i], v = []; q.f0 = e.toHz(q.m); for (let f = Math.ceil((q.t + .03) * fs / CHOP); f < F && f * CHOP / fs < Math.max(q.t + .1, q.end - .03); f++) v.push(bins(f, q.f0)[1]); if (v.length && median(v) < 1.8 || q.wild) L.splice(i, 1); } // raapaisu, jolle analyysi arvasi korkeuden
+  L.forEach((q, i) => { const next = L.slice(i + 1).find(v => v.hard && v.t > q.t + .1)?.t ?? n / fs; let f = Math.ceil(q.end * fs / CHOP), z = 0; while (f < F && f * CHOP / fs < next && z < 3) { const [s, v] = bins(f, q.f0); z = s > 3 && v > 2 ? 0 : z + 1; f++; } if (z < 3 || f > q.end * fs / CHOP + 3) q.end = Math.max(q.end, Math.min(next, (f - z) * CHOP / fs)); });
+  const tone = Float32Array.from({ length: H }, (_, k) => { const f = k * bw; return (f < 30 ? 0 : f < 38 ? (f - 30) / 8 : 1) * (1 + .5 / (1 + (f / 260) ** 4)) / Math.sqrt(1 + (f / 1500) ** 6); });
+  // Metronomi: mikrofoni kuulee klikin ja klokin kaiuttimista. Lyhyt, kapea ja selvästi naapurikaistoja voimakkaampi isku korvataan sillä, mitä samalla kaistalla kuuluu iskujen välissä.
+  const K0 = Math.ceil(1100 / bw), K1 = Math.min(H - 2, Math.floor(3500 / bw)), tock = new Uint8Array(F), top = (f, a, b) => { let v = 0; for (let k = Math.ceil(a / bw); k * bw <= b; k++) v = Math.max(v, mags[f][k]); return v; };
+  for (let f = 0; f < F; f++) for (const c of CLICK) { const v = top(f, c * .95, c * 1.05); let q = 0; for (let k = Math.ceil(c * .95 / bw); k * bw <= c * 1.05; k++) q = Math.max(q, floor[k]); if (v > 8 * q && v > 5 * Math.max(top(f, c * .72, c * .78), top(f, c * 1.24, c * 1.3)) && v > 4 * Math.min(top(Math.max(0, f - 14), c * .95, c * 1.05), top(Math.min(F - 1, f + 14), c * .95, c * 1.05))) for (let j = Math.max(0, f - 3); j <= Math.min(F - 1, f + 9); j++) tock[j] = 1; }
+  const hush = f => { const c = new Float32Array(H).fill(1), near = []; for (let j = 1; j < 40 && near.length < 8; j++) for (const i of [f - j, f + j]) if (i >= 0 && i < F && !tock[i]) near.push(i); for (let k = K0; k <= K1; k++) { const v = near.length > 2 ? median(near.map(i => mags[i][k])) : 0; c[k] = Math.min(1, Math.max(v, floor[k]) / (mags[f][k] + 1e-12)); } return c; };
+  let old = new Float32Array(H).fill(QUIET), old2 = new Float32Array(H).fill(.15); const R = 5, tmp = [];
+  for (let f = 0; f < F; f++) {
+    const t = f * CHOP / fs, m = mags[f], g = new Float32Array(H).fill(QUIET);
+    for (const q of L) { if (q.t > t + .09) break; if (t > q.end + .3) continue;
+      while (q.j < q.p.length - 1 && q.p[q.j + 1][0] <= t) q.j++; const f0 = e.toHz(q.p.length ? q.p[q.j][1] : q.m), near = Math.abs(t - q.t) < .1, fade = (t > q.end ? Math.max(0, 1 - (t - q.end) / .3) : t < q.t - .02 ? .5 : 1) * (near ? 1 : Math.min(1, (bins(f, f0)[1] / 2.5) ** 2));
+      for (let h = 1; h * f0 < 1450; h++) { const c = h * f0 * Math.sqrt(1 + 6e-5 * h * h), half = Math.max(1.6 * bw, .012 * c), a = Math.max(1, Math.floor((c - 2.2 * half) / bw)), b = Math.min(H - 1, Math.ceil((c + 2.2 * half) / bw)); for (let k = a; k <= b; k++) { const d = Math.abs(k * bw - c) / half, v = fade * (d < 1 ? 1 : Math.max(0, 1 - (d - 1) / 1.2)); if (v > g[k]) g[k] = v; } }
+      if (q.hard && Math.abs(t - q.t - .02) < .045) for (let k = 1; k * bw < 900; k++) g[k] = Math.max(g[k], .3); // näppäyksen alku jää kuuluviin
+    }
+    const ring = []; for (let k = Math.ceil(35 / bw); k * bw < 700; k++) if (m[k] > 6 * floor[k] && m[k] >= m[k - 1] && m[k] >= m[k + 1] && m[k] > 3 * Math.min(m[k - 4], m[k + 4])) { let z = 0; for (let j = Math.max(0, f - 4); j <= Math.min(F - 1, f + 4); j++) if (mags[j][k] > .6 * m[k] && mags[j][k] < 1.7 * m[k]) z++; if (z >= 7) ring.push(k); }
+    if (ring.length > 1) for (const k of ring) for (let j = -2; j <= 2; j++) g[k + j] = Math.max(g[k + j], j * j < 4 ? .7 : .35); // tasaisena soiva kieli kuuluu, vaikka analyysi ei laskenut sitä säveleksi
+    const fresh = L.some(q => t > q.t - .06 && t < q.t + .13);
+    for (let k = 1; k < H; k++) {
+      if (g[k] > QUIET) { const s = Math.max(0, 1 - (1.4 * floor[k] / (m[k] + 1e-12)) ** 2); g[k] *= Math.max(.12, Math.sqrt(s)); // tasainen humina pois myös sävelten alta
+        if (!fresh && g[k] > .2) { tmp.length = 0; for (let j = Math.max(0, f - R); j <= Math.min(F - 1, f + R); j++) tmp.push(mags[j][k]); tmp.sort((a, b) => a - b); const mid = tmp[tmp.length >> 1]; if (m[k] > 1.6 * mid) g[k] *= Math.max(.1, 1.6 * mid / m[k]); } } // kolahdus kesken sävelen: hetkellinen piikki alas
+      g[k] = Math.max(QUIET, g[k], old[k] * .55);
+    }
+    const l = new Float32Array(H).fill(.15); for (let k = 1; k < H - 1; k++) { const a = (m[k - 1] + m[k] + m[k + 1]) / 3, b = (floor[k - 1] + floor[k] + floor[k + 1]) / 3; l[k] = Math.max(.15, g[k], old2[k] * .6, Math.sqrt(Math.max(0, 1 - (1.6 * b / (a + 1e-12)) ** 2))); }
+    old = g; old2 = l; const c = tock[f] ? hush(f) : null;
+    if (c) { spec(f); for (let k = 0; k < H; k++) { const v = 1 - c[k]; re[k] *= v; im[k] *= v; if (k && k < N / 2) { re[N - k] = re[k]; im[N - k] = -im[k]; } } for (let i = 0; i < N; i++) im[i] = -im[i]; fft(re, im); const o = f * CHOP - N / 2; for (let i = 0; i < N; i++) if (o + i >= 0 && o + i < n) dry[o + i] -= re[i] * w[i] / N / (.375 * N / CHOP); }
+    spec(f); for (let k = 0; k < H; k++) { const v = g[k] * tone[k] * (c ? c[k] : 1), u = l[k] * tone[k] * (c ? c[k] : 1), a = re[k], b = im[k]; re[k] = v * a - u * b; im[k] = v * b + u * a; if (k && k < N / 2) { re[N - k] = v * a + u * b; im[N - k] = u * a - v * b; } } // kaksi todellista ääntä samassa muunnoksessa
+    for (let i = 0; i < N; i++) im[i] = -im[i]; fft(re, im); const o = f * CHOP - N / 2; for (let i = 0; i < N; i++) { const k = o + i; if (k >= 0 && k < n) { const c = w[i] / N / (.375 * N / CHOP); out[k] += re[i] * c; live[k] -= im[i] * c; } }
+  }
+  return { x: out, live, dry, fs };
+}
+root.Bass = { pack, unpack, autoGain, boost, clean, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
 })(typeof window === 'undefined' ? globalThis : window);
