@@ -55,7 +55,7 @@ h3{font-size:17px;margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{fon
   <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite">Start listening and play. Notes and mistakes show up here right away.</p><div class="acts tr" id="act"><button id="go" hidden>Next round</button><button id="other" hidden>Choose another riff</button><button id="hear" hidden>Hear your take</button></div></div>
   <div id="roll" class="tr"><canvas id="lane" role="img" aria-label="Riff tab on top and your own playing below on the same timeline"></canvas></div>
   <div class="key tr" id="key"></div>
-  <p id="sync" class="tr" aria-live="polite">The metronome is checked through your microphone when a round starts. Is your bass plugged in with a cable? Choose it in the settings below.</p>
+  <p id="sync" class="tr" aria-live="polite">The metronome is checked through your microphone when a round starts.</p>
   <div id="after" class="tr" hidden></div>
   <ol id="faults" class="tr" hidden></ol>
   <svg id="board" role="img" aria-label="Fretboard showing the note that is ringing"></svg>
@@ -74,7 +74,7 @@ h3{font-size:17px;margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{fon
   <label>Tuning (A4)<select id="a4"><option value="432">432 Hz</option><option value="440">440 Hz (standard)</option><option value="430">430 Hz</option><option value="435">435 Hz</option><option value="438">438 Hz</option><option value="442">442 Hz</option><option value="444">444 Hz</option></select></label>
   <label>Strings<select id="drop"><option value="0">E A D G</option><option value="1">Half step down (Eb)</option><option value="2">Whole step down (D)</option></select></label>
   <label class="fr">Claude feedback<select id="pace"><option value="8">About every 8 s</option><option value="20">About every 20 s</option><option value="0">Off while playing</option></select></label>
-  <label>Bass sound comes from<select id="plug"><option value="">The microphone</option><option value="1">A cable</option></select></label>
+  <label>Bass sound comes from<select id="plug"><option value="auto">Find it automatically</option><option value="">The microphone</option><option value="1">A cable</option></select></label>
   <label id="devL" hidden>Input<select id="dev"></select></label>
   <label id="monL" hidden>Hear your bass<select id="mon"><option value="0">Off, my audio interface plays it</option><option value=".4">Quiet</option><option value="1">Normal</option><option value="2.2">Loud</option></select></label>
 </div><p class="mut" id="plugT" hidden>Use headphones, wired if you can. If your bass sounds late or doubled, set Hear your bass to Off and turn on direct monitoring in your audio interface.</p><p class="mut" id="msg">Choose a scale and notes outside it get marked.</p></section>
@@ -976,8 +976,8 @@ function heardAt(t) { // milloin äänikellon hetki t kuuluu kaiuttimesta, perfo
   if (!s || !(s.contextTime > 0) || !(s.performanceTime > 0)) return plain; const p = s.performanceTime + (t - s.contextTime) * 1000; return Math.abs(p - plain) < 400 ? p : plain;
 }
 function syncCheck() { // kuuluivatko naksut mikrofoniin tasavälein ja millä viiveellä
-  if (cable()) return; const v = V, now = (performance.now() - v.p0) / 1000 / v.k; v.e0 ??= v.p0 / 1000 - lag; const B = v.clicks.filter(b => b < now - .85), T0 = B.map(b => v.e0 + b * v.k); if (T0.length < 3 || T0.length === v.checked) return; v.checked = T0.length;
-  const c = ear.check(T0, v.k, B.map(b => beatOf(b, riff.bar || 4) % 2)); if (!c) return; if (c.ok) { v.sync = c; v.t0 = v.e0 + c.delay; eng.warp = c.warp; }
+  if ($('plug').value === '1') return; const v = V, now = (performance.now() - v.p0) / 1000 / v.k; v.e0 ??= v.p0 / 1000 - lag; const B = v.clicks.filter(b => b < now - .85), T0 = B.map(b => v.e0 + b * v.k); if (T0.length < 3 || T0.length === v.checked) return; v.checked = T0.length;
+  const c = ear.check(T0, v.k, B.map(b => beatOf(b, riff.bar || 4) % 2)); if (!c || cable() && !c.ok) return; if (c.ok && cable()) { wire = false; T.learned = false; store.set('auto', ''); plugged(); } /* metronomi kuuluu, joten äänikortissa on mikrofoni eikä basso */ if (c.ok) { v.sync = c; v.t0 = v.e0 + c.delay; eng.warp = c.warp; }
   $('sync').className = 'tr ' + (c.ok ? c.spread < .012 ? 'good' : 'warn' : 'mute');
   $('sync').textContent = c.ok ? c.spread < .012 ? `Metronome in time: ${c.heard} of ${c.of} clicks landed within ${(c.spread * 1000).toFixed(2)} ms. Sound delay of ${(c.delay * 1000).toFixed(1)} ms is corrected.${c.skipped ? ` The browser's sound jumped ${(c.skipped * 1000).toFixed(1)} ms along the way, and that is corrected too.` : ''}` : `Metronome is uneven, about ${Math.round(c.spread * 1000)} ms off. Close other programs or use wired audio.` : 'I cannot hear the metronome through the microphone, for example because of headphones. It still runs on the sound card clock, so the beat does not drift.';
 }
@@ -1021,7 +1021,7 @@ async function demo() {
   V = { kind: 'demo', exp: riff.notes, k, p0: heardAt(t0), marks: [], state: [] }; const mine = V;
   $('say').textContent = `Example, ${bpm} bpm. Follow the moving line.`; timer = setTimeout(() => { if (V !== mine) return; V = null; spare.pause(); if (on) next(); else { $('say').textContent = 'Press Start listening when you are ready.'; lane(); } }, (wait + riff.beats * k) * 1000 + 600);
 }
-function learnt() { $('sync').className = 'tr ' + (T.learned ? 'good' : ''); $('sync').textContent = T.learned ? `Sound delay of ${(T.shift * 1000).toFixed(0)} ms is learned from your playing and corrected.` : 'The sound delay is learned from your first take, so play it as evenly as you can.'; }
+function learnt() { $('sync').className = 'tr ' + (T.learned ? 'good' : ''); $('sync').textContent = (auto() ? `Your bass comes from ${input}. ` + (hearable() ? '' : 'To hear it in your headphones, turn on Hear your bass in the settings. ') : '') + (T.learned ? `Sound delay of ${(T.shift * 1000).toFixed(0)} ms is learned from your playing and corrected.` : 'The sound delay is learned from your first take, so play it as evenly as you can.'); }
 function trainStart() { still(); $('note').textContent = '–'; $('cents').textContent = ''; const old = T; T = new TR.Trainer(riff); if (cable()) { const s = store.get(lagKey()); T.shift = s === null ? stream?.getAudioTracks()[0].getSettings().latency || .01 : +s; T.learned = s !== null; learnt(); } else if (old && old.riff === riff) T.shift = old.shift; if (old && old.riff === riff) { T.ignored = old.ignored; if (old.reopened && !old.over) { T.stage = 2; T.tempo = old.tempo; T.best = old.best; T.twice = old.twice; } } hold = false; lastF = null; V = null; $('rounds').replaceChildren(); gradeNow(); riffs(); steps(); lane(); timer = setTimeout(next, 1900); }
 function trainStop(over) { if (over) { clearTimeout(timer); quiet(); } else still(); if (V && V.kind !== 'done') V = null; for (const i of ['again', 'skip', 'reset', 'slower', 'faster']) $(i).disabled = true; $('beat').style.opacity = .2; $('board').toggleAttribute('hidden', !!over); riffs(); lane(); }
 async function next() { // uusi kierros; vaiheissa 2 ja 3 neljän iskun aloitus
@@ -1116,36 +1116,65 @@ function reset(sr) {
 }
 let ear = null;
 // Basso johdolla: ääni tulee äänikortilta, soittaja kuulee itsensä ja metronomin kuulokkeista, eikä metronomi kuulu nauhalla. Äänen viive opitaan soittajan omista osumista.
-const BUILT = /macbook|imac|built-?in|internal|iphone|ipad|webcam|camera|airpods|headset|hands-?free|microphone array/i, VIRTUAL = /blackhole|virtual|loopback|soundflower|stereo mix|zoom|teams|aggregate/i;
-let input = '', monitor = null, loudest = 0, clipT = -9, quietSaid = false; const cable = () => $('plug').value === '1', lagKey = () => 'shift-' + input;
-const hearable = () => cable() && !BUILT.test(input); // koneen omasta mikrofonista ei soiteta mitään ulos, ettei ääni ala kiertää
-function plugged() { $('monL').hidden = $('plugT').hidden = !cable(); if (monitor) monitor.gain.value = hearable() ? +$('mon').value : 0; if (!on || !V) { $('sync').className = 'tr'; $('sync').textContent = cable() ? 'With a cable, the sound delay is learned from your own playing.' : 'The metronome is checked through your microphone when a round starts. Is your bass plugged in with a cable? Choose it in the settings below.'; } }
-if (store.get('mon') === null) $('mon').value = '1';
-$('plug').addEventListener('change', plugged); $('mon').addEventListener('change', plugged); $('dev').addEventListener('change', () => { store.set('dev', $('dev').selectedOptions[0]?.text || ''); if (on) msg('The new input is used the next time you press Start.'); });
+const BUILT = /macbook|imac|built-?in|internal|iphone|ipad|webcam|camera|airpods|buds|bluetooth|headphone|headset|earpiece|speakerphone|hands-?free|microphone array|microphone.*(realtek|high definition|conexant|intel)/i, VIRTUAL = /blackhole|virtual|loopback|soundflower|stereo mix|zoom|teams|aggregate/i;
+let input = '', monitor = null, loudest = 0, clipT = -9, quietSaid = false, wire = false, probe = null; const auto = () => $('plug').value === 'auto', cable = () => auto() ? wire : $('plug').value === '1', lagKey = () => 'shift-' + input;
+const hearable = () => cable() && !BUILT.test(input) && (!auto() || store.get('heard') === input); // koneen omasta mikrofonista ei soiteta mitään ulos, ettei ääni ala kiertää. Automaattisesti löytynyt tulo voi olla äänikortin mikrofoni, joten sitä kuunnellaan vasta, kun soittaja valitsee sen itse.
+function plugged() { $('monL').hidden = $('plugT').hidden = !cable(); $('mon').value = auto() && store.get('heard') !== input ? '0' : store.get('mon') ?? '1'; if (monitor) monitor.gain.value = hearable() ? +$('mon').value : 0; if (!on || !V) { $('sync').className = 'tr'; $('sync').textContent = cable() ? 'With a cable, the sound delay is learned from your own playing.' : 'The metronome is checked through your microphone when a round starts.'; } }
+$('plug').addEventListener('change', plugged); $('mon').addEventListener('change', () => { if (input) store.set('heard', input); plugged(); }); $('dev').addEventListener('change', () => { const l = $('dev').selectedOptions[0]?.text || ''; store.set('dev', l); if (auto()) { $('plug').value = BUILT.test(l) ? '' : '1'; store.set('plug', $('plug').value); plugged(); } if (on) msg('The new input is used the next time you press Start.'); });
 function signal(x) { // johdon tavalliset viat: ei signaalia tai liian kova taso
   let m = 0, c = 0; for (const v of x) { const a = Math.abs(v); if (a > m) m = a; if (a > .985) c++; } loudest = Math.max(loudest, m);
   if (c > 3 && eng.time > clipT + 6) { clipT = eng.time; msg('The bass signal is too loud and distorts. Turn down the gain of your audio interface.'); }
-  if (!quietSaid && eng.time > 6 && loudest < .003) { quietSaid = true; msg('No sound from the bass yet. Check the cable, the volume knob of the bass and the Input setting.'); }
+  if (!quietSaid && eng.time > 6 && loudest < .003) { quietSaid = true; if (auto()) { store.set('auto', ''); return msg(`No sound from ${input} yet. If your bass is not plugged in there, press Stop and start again, and I will look for it.`); } msg('No sound from the bass yet. Check the cable, the volume knob of the bass and the Input setting.'); }
 }
-const micFor = id => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: cable() ? { ideal: 2 } : 1, ...(id ? { deviceId: { exact: id } } : {}) } });
+// Mistä basso tulee? Kaikkia tuloja kuunnellaan yhtä aikaa, kunnes jossakin soi yksi vakaa matala sävel. Kytkemätön äänikortti on hiljaa, mutta mikrofoni kuulee basson aina hieman, joten äänikortti voittaa, jos sävel kuuluu siinäkin.
+function hears(node, need) { // palauttaa funktion: soiko tässä tulossa juuri nyt vakaa bassosävel. Tasainen hurina ei nouse pohjastaan, ja puheen korkeus liukuu.
+  const buf = new Float32Array(8192), an = node.context.createAnalyser(), q = Math.round(node.context.sampleRate / 6000), y = new Float32Array(Math.floor(8192 / q)); an.fftSize = 8192; node.connect(an); let floor = 1, last = 0, k = 0, t0 = 0;
+  const f = () => {
+    an.getFloatTimeDomainData(buf); let e = 0, m = 0; for (let i = 0; i < y.length; i++) { let s = 0; for (let j = 0; j < q; j++) s += buf[i * q + j]; y[i] = s / q; m += y[i]; } m /= y.length; for (let i = 0; i < y.length; i++) { y[i] -= m; e += y[i] * y[i]; }
+    const rms = f.rms = Math.sqrt(e / y.length); t0 ||= performance.now(); if (rms > 0 && performance.now() - t0 > 250) floor = Math.min(floor, rms); f.floor = floor; if (floor === 1 || rms < Math.max(.0008, 4 * floor)) return k = 0, f.ok;
+    let best = 0, lag = 0; const c = []; for (let L = 28; L <= 175; L++) { let a = 0, b = 0, d = 0; for (let i = 0; i + L < y.length; i++) { a += y[i] * y[i + L]; b += y[i] * y[i]; d += y[i + L] * y[i + L]; } c[L] = a / Math.sqrt(b * d || 1); best = Math.max(best, c[L]); }
+    for (let L = 29; L < 175; L++) if (c[L] > .95 * best && c[L] >= c[L - 1] && c[L] >= c[L + 1]) { lag = L; break; }
+    if (best > .85 && lag && Math.abs(lag / last - 1) < .03) k++; else { k = 0; last = lag; } return f.ok ||= k >= need; // sävel pysyy samana alusta asti
+  };
+  f.ok = false; f.off = () => node.disconnect(an); return f;
+}
+async function find(devs, first) { // palauttaa valitun tulon tai null, jos soittaja keskeytti
+  const named = devs.filter(d => d.label && !['default', 'communications'].includes(d.deviceId)), cards = named.filter(d => !BUILT.test(d.label) && !VIRTUAL.test(d.label)).slice(0, 2), mic = named.find(d => BUILT.test(d.label)), cur = first.getAudioTracks()[0]; wire = false;
+  if (!cards.length) return { stream: first }; const known = cards.find(d => d.label === store.get('auto')), only = known || (!mic && cards.length === 1 ? cards[0] : null);
+  const id = cur.getSettings().deviceId, got = [{ d: named.find(d => d.deviceId === id) || named.find(d => cur.label && d.label === cur.label) || { deviceId: id, label: cur.label }, stream: first }], open = async d => { let g = got.find(g => g.d.deviceId === d.deviceId); if (!g) got.push(g = { d, stream: await micFor(d.deviceId, true) }); return g; };
+  const take = async (g, w) => { for (const o of got) if (o !== g) o.stream.getTracks().forEach(t => t.stop()); const t = g.stream.getAudioTracks()[0]; if (t.readyState === 'ended' || t.muted || w && g.stream === first) { g.stream.getTracks().forEach(t => t.stop()); g.stream = await micFor(g.d.deviceId, w); } wire = w; if (w) store.set('auto', g.d.label); return { stream: g.stream, label: g.d.label }; };
+  if (only) try { return await take(await open(only), true); } catch { store.set('auto', ''); if (!mic) return { stream: first }; }
+  for (const d of [mic, ...cards]) if (d) try { await open(d); } catch {} // osa selaimista antaa vain yhden tulon kerrallaan
+  const c = new AudioContext(); await c.resume(); for (const g of got) { g.card = cards.some(d => d.deviceId === g.d.deviceId); g.hears = hears(c.createMediaStreamSource(g.stream), g.card ? 6 : 13); }
+  let quit = false, g = null; probe = () => { quit = true; }; $('rec').disabled = false; $('rec').textContent = 'Stop'; $('say').textContent = 'Play one long note so I can find your bass.'; msg('Listening to ' + got.map(g => g.d.label).join(' and ') + '.');
+  const t0 = performance.now(); let heard = 0; const pause = ms => new Promise(r => setTimeout(r, ms));
+  while (!quit) { await pause(50); for (const o of got) o.hears(); g = got.find(o => o.card && o.hears.ok); if (g) break; const m = got.find(o => !o.card && o.hears.ok), now = performance.now(); if (m) heard ||= now; if (heard && now - heard > 500 || now - t0 > 15000) { g = m || got.find(o => !o.card) || got[0]; break; } }
+  if (!quit && g.hears.ok) { $('say').textContent = `Found your bass: ${g.d.label}. Now mute the strings.`; const t = performance.now(); while (!quit && performance.now() - t < 3000 && (g.hears(), g.hears.rms > 2 * g.hears.floor)) await pause(50); }
+  probe = null; $('rec').disabled = true; c.close(); if (quit) { for (const o of got) o.stream.getTracks().forEach(t => t.stop()); return null; }
+  return take(g, g.card);
+}
+const micFor = (id, two = cable()) => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: two ? { ideal: 2 } : 1, ...(id ? { deviceId: { exact: id } } : {}) } });
 function feed(x) { eng.push(x); if (cable()) signal(x); ear?.push(x); rec.add(x); lags.push(performance.now() / 1000 - eng.time); if (lags.length > 60) lags.shift(); lag = Math.min(...lags); } // lag: seinäkellon ja äänen ajan ero
 
 async function start() {
   if (!navigator.mediaDevices?.getUserMedia) return msg('This view does not allow the microphone. Open the page in a computer browser or use Open audio file.');
   stopPlay(); session('play-and-record'); $('rec').disabled = true; msg('Waiting for microphone permission…');
   try {
-    const id = $('dev').value;
-    stream = await micFor(id);
+    const id = auto() ? '' : $('dev').value;
+    stream = await micFor(id, !auto() && cable());
   } catch (e) {
     $('rec').disabled = false;
     return msg(e.name === 'NotFoundError' ? cable() ? 'No audio input found. Plug in the bass or the audio interface and press Start again.' : 'No microphone found.' : 'The microphone could not be used. If you just gave permission, press Start again. The microphone does not work on this page inside the Claude app: open the page in a browser, or record on your phone and use Open audio file.');
   }
+  let gone = false;
   try {
     const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'), T0 = () => stream.getAudioTracks()[0]; let cur = T0().getSettings().deviceId; input = T0().label || '';
-    const last = store.get('dev'), pick = !$('dev').value && (devs.find(d => last && d.label === last) || cable() && BUILT.test(input) && devs.find(d => d.label && d.deviceId !== 'default' && !BUILT.test(d.label) && !VIRTUAL.test(d.label))); // ensimmäisellä kerralla laitteiden nimet näkyvät vasta luvan jälkeen
+    if (auto()) { const f = await find(devs, stream); if (!f) gone = true; else { stream = f.stream; cur = T0().getSettings().deviceId; input = T0().label || f.label || ''; } }
+    const last = store.get('dev'), pick = !gone && !auto() && !$('dev').value && (devs.find(d => last && d.label === last) || cable() && BUILT.test(input) && devs.find(d => d.label && d.deviceId !== 'default' && !BUILT.test(d.label) && !VIRTUAL.test(d.label))); // ensimmäisellä kerralla laitteiden nimet näkyvät vasta luvan jälkeen
     if (pick && pick.deviceId !== cur) { const was = stream; try { stream = await micFor(pick.deviceId); was.getTracks().forEach(t => t.stop()); cur = pick.deviceId; input = pick.label; } catch {} }
     $('dev').replaceChildren(...devs.map((d, i) => new Option(d.label || 'Input ' + (i + 1), d.deviceId))); if (cur) $('dev').value = cur; $('devL').hidden = devs.length < 2;
-  } catch {}
+  } catch { probe = null; }
+  if (gone) { $('rec').disabled = false; $('rec').textContent = 'Start listening'; $('say').textContent = 'Stopped. Press Start when you are ready.'; return msg(''); }
   ctx = new AudioContext(); await ctx.resume(); reset(ctx.sampleRate);
   const src = ctx.createMediaStreamSource(stream), mute = monitor = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination); loudest = 0; clipT = -9; quietSaid = false; plugged();
   try {
@@ -1159,14 +1188,14 @@ async function start() {
   }
   src.connect(node); node.connect(mute); stream.getAudioTracks()[0].onended = stop;
   on = true; sid = new Date().toISOString().replace(/[:.]/g, '-'); eng.rec = []; coachT = performance.now();
-  $('rec').disabled = false; $('rec').textContent = 'Stop'; $('say').textContent = 'Stay quiet for two seconds so I can learn the background hum. Then play!'; msg('Recording.'); buttons(); if (mode === 'train') trainStart();
+  $('rec').disabled = false; $('rec').textContent = 'Stop'; $('say').textContent = 'Stay quiet for two seconds so I can learn the background hum. Then play!'; msg(auto() && wire ? `Your bass comes from ${input}. Can't hear it in your headphones? Turn on Hear your bass in the settings.` : auto() && input && !$('devL').hidden ? `Listening through ${input}. If that is wrong, choose another input in the settings.` : 'Recording.'); buttons(); if (mode === 'train') trainStart();
 }
 async function stop() {
   if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); flow = 0; if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); if (pctx) pctx.stale = true; eng.finish(); volume();
   $('rec').textContent = 'Start new'; msg(over ? 'The run ended, so the recording stopped by itself.' : 'Recording stopped. Listen to each spot from the Findings list.'); if (!hold) $('note').textContent = '–'; if (!over) $('cents').textContent = ''; light(null, null); $('lvl').style.width = 0;
   draw(true); buttons(); await fame(); savedNote(); if (mode === 'free' && eng.notes.length > 3) review(); sessions();
 }
-$('wipe').onclick = wipe; $('rec').onclick = () => on ? stop() : start();
+$('wipe').onclick = wipe; $('rec').onclick = () => probe ? probe() : on ? stop() : start();
 function buttons() { const has = rec && rec.len > 0 && !on; $('play').disabled = !has; $('save').disabled = !has || !downloads; $('ask').disabled = !has || !sample || busy; $('open').disabled = $('a4').disabled = $('drop').disabled = on; for (const b of $('ev').querySelectorAll('button')) b.disabled = on; }
 
 // Näyttö
