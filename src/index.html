@@ -37,14 +37,14 @@ button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default
 #rec{background:var(--accent);color:var(--accent-ink);border:0;padding:10px 24px;font-size:18px;font-weight:700}
 .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
-label{display:grid;gap:4px;font-size:14px;color:var(--soft)}label>*{width:100%}.wide{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}label>*{width:100%}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
 ul{list-style:none;margin:0;padding:0}li{border-bottom:1px solid var(--line);padding:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
 li b{font-variant-numeric:tabular-nums;color:var(--hot);margin-right:6px}li button{flex:none;font-size:14px;padding:6px 12px}
 .list{max-height:420px;overflow-y:auto}
 pre{margin:0;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow-y:auto;background:var(--card);padding:14px;border-radius:8px}
 h3{font-size:17px;margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{font-weight:600;color:var(--hot);margin:0 0 8px}
-#coach p,#review p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}small,.mut{color:var(--soft);font-size:14px}
+#review p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}small,.mut{color:var(--soft);font-size:14px}
 #tuner{margin-top:20px}#tuL{margin-top:18px}#tuL li{display:grid;grid-template-columns:64px minmax(0,1fr) 190px;gap:16px;padding:14px 0;opacity:.6;transition:opacity .2s}#tuL li.now2,#tuL li.good,#tuL li.off{opacity:1}#tuL b{font-size:44px;line-height:1;font-weight:800;margin:0;color:var(--ink)}#tuL .sc{position:relative;height:34px;border-radius:8px;background:linear-gradient(#58c79533,#58c79533) 50%/10% 100% no-repeat,linear-gradient(var(--soft),var(--soft)) 50%/2px 100% no-repeat,var(--card)}#tuL .sc i{position:absolute;top:-4px;bottom:-4px;left:50%;width:8px;margin-left:-4px;border-radius:4px;background:var(--soft);opacity:0;transition:left .12s}#tuL span{font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3}#tuL .good b,#tuL .good span{color:#58c795}#tuL .off b,#tuL .off span{color:#ff7a69}#tuL .good i{background:#58c795;opacity:1}#tuL .off i{background:#ff5a48;opacity:1}#tuL li.now2{box-shadow:inset 4px 0 0 var(--accent);padding-left:12px}
 body.tune .band:not(header),body.tune header>:not(.top,#setup,#tuner,.now,.meter),body.tune .now>div{display:none!important}body.tune .now{display:block;min-height:0;margin-block:18px 0}
 @media(max-width:560px){#tuL li{grid-template-columns:48px minmax(0,1fr);gap:8px 12px}#tuL b{font-size:34px}#tuL span{grid-column:2}}
@@ -56,11 +56,11 @@ summary{cursor:pointer;color:var(--soft);padding:10px 0}
 @media(max-width:560px){.now{grid-template-columns:1fr;gap:4px}#note{font-size:64px}#gr{font-size:46px}#gr.lock{font-size:64px}#board{height:150px}}
 </style></head><body>
 <header class="band">
-  <div class="top"><h1>B-Riff</h1><nav aria-label="Mode"><button id="mTrain">Riff trainer</button><button id="mFree">Free play</button><button id="mTune">Tune</button></nav><div class="acts"><span id="beat" class="tr" aria-hidden="true"></span><span id="clock">0:00</span><button id="rec">Start listening</button></div></div>
+  <div class="top"><h1>B-Riff</h1><nav aria-label="Mode"><button id="mTrain">Riff trainer</button><button id="mTune">Tune</button></nav><div class="acts"><span id="beat" class="tr" aria-hidden="true"></span><span id="clock">0:00</span><button id="rec">Start listening</button></div></div>
   <div id="setup" hidden><h2 id="suH" aria-live="polite"></h2><p id="suP" aria-live="polite"></p><div class="acts"><button id="suOk"></button><button id="suNo"></button></div></div>
   <div id="tuner" hidden><div class="set"><label>Bass<select id="tStr"></select></label><label>Tuning (A4)<select id="tA4"></select></label><label>Strings<select id="tDrop"></select></label></div><ul id="tuL"></ul><p class="mut" id="tuM" aria-live="polite"></p><button id="tuRec">Recognize bass</button></div>
   <ol id="steps" class="tr"><li>Find the notes, the line waits for you</li><li>Play along, tempo goes up every take. The closer to the original tempo, the better the grade</li></ol>
-  <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite">Start listening and play. Notes and mistakes show up here right away.</p><div class="acts tr" id="act"><button id="go" hidden>Next round</button><button id="other" hidden>Choose another riff</button><button id="hear" hidden>Hear your take</button></div></div>
+  <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite"></p><div class="acts tr" id="act"><button id="go" hidden>Next round</button><button id="other" hidden>Choose another riff</button><button id="hear" hidden>Hear your take</button></div></div>
   <div id="roll" class="tr"><canvas id="lane" role="img" aria-label="Riff tab on top and your own playing below on the same timeline"></canvas></div>
   <div class="acts tr" id="ctl"><button id="demo">Hear the riff</button><button id="again" disabled>Restart round</button><button id="skip" disabled>Skip to stage 2</button><button id="reset" disabled>Back to stage 1</button><button id="slower" disabled>Slower</button><button id="faster" disabled>Faster</button><label>Metronome<select id="metro"><option value=".5">Normal</option><option value=".18">Quiet</option><option value="1">Loud</option><option value="0">Only the count-in</option></select></label></div>
   <div class="key tr" id="key"></div>
@@ -74,23 +74,19 @@ summary{cursor:pointer;color:var(--soft);padding:10px 0}
   <h2 style="margin-top:22px">Hall of Fame</h2><p class="mut" id="hallE">Your best takes are kept here, one for each riff and grade.</p><ul id="hall"></ul>
   <h2 style="margin-top:22px">Rounds</h2><ul id="rounds"><li class="mut">Every round and its main finding are listed here.</li></ul></section>
 <section class="band"><div class="set">
-  <label class="wide fr">What are you playing?<input type="text" id="goal" maxlength="200" placeholder="For example: E minor riff, eighth notes, 90 bpm"></label>
-  <label class="fr">Root note<select id="root"></select></label>
-  <label class="fr">Scale<select id="scale"></select></label>
   <label>Bass<select id="strings"><option value="4">4 strings</option><option value="5">5 strings</option></select></label>
   <label>Tuning (A4)<select id="a4"><option value="440">440 Hz (standard)</option><option value="430">430 Hz</option><option value="432">432 Hz</option><option value="435">435 Hz</option><option value="438">438 Hz</option><option value="442">442 Hz</option><option value="444">444 Hz</option></select></label>
   <label>Strings<select id="drop"><option value="0">E A D G</option><option value="1">Half step down (Eb)</option><option value="2">Whole step down (D)</option></select></label>
-  <label class="fr">Claude feedback<select id="pace"><option value="8">About every 8 s</option><option value="20">About every 20 s</option><option value="0">Off while playing</option></select></label>
   <label>Bass sound comes from<select id="plug"><option value="auto">The input I recognized</option><option value="">The microphone</option><option value="1">A cable</option></select></label>
   <label id="devL" hidden>Input<select id="dev"></select></label>
   <label id="monL" hidden>Hear your bass<select id="mon"><option value="0">Off, my audio interface plays it</option><option value=".4">Quiet</option><option value="1">Normal</option><option value="2.2">Loud</option></select></label>
-</div><p class="mut" id="plugT" hidden>Use headphones, wired if you can. If your bass sounds late or doubled, set Hear your bass to Off and turn on direct monitoring in your audio interface.</p><div class="acts" style="margin-top:12px"><button id="recog">Recognize bass</button><span class="mut" id="recogT"></span></div><p class="mut" id="msg">Choose a scale and notes outside it get marked.</p></section>
+</div><p class="mut" id="plugT" hidden>Use headphones, wired if you can. If your bass sounds late or doubled, set Hear your bass to Off and turn on direct monitoring in your audio interface.</p><div class="acts" style="margin-top:12px"><button id="recog">Recognize bass</button><span class="mut" id="recogT"></span></div><p class="mut" id="msg"></p></section>
 <section class="band"><div class="cols">
   <div><h2>Findings</h2><p id="tune" hidden></p><button id="tuneGo" hidden style="margin-bottom:10px">Open the tuner</button><div class="list"><ul id="ev"><li class="mut">Mistakes and odd sounds are listed here.</li></ul></div></div>
-  <div><h2>Claude feedback</h2><div id="review"></div><div id="coach" class="list"><p class="mut">Feedback appears here while you play.</p></div><button id="ask" disabled>Ask for feedback on the whole recording</button></div>
+  <div><h2>Claude feedback</h2><div id="review"></div><button id="ask" disabled>Ask for feedback on the whole recording</button></div>
 </div></section>
 <section class="band"><h2>Recording</h2>
-  <div class="acts"><button id="play" disabled>Play</button><button id="save" disabled>Download audio file</button><button id="open">Open audio file</button><input type="file" id="file" accept="audio/*,video/mp4" hidden></div>
+  <div class="acts"><button id="play" disabled>Play</button><button id="save" disabled>Download audio file</button></div>
   <div class="vol"><label for="vol">Playback volume</label><input type="range" id="vol" min="0" max="40" step="0.5" value="0"><output id="volv" for="vol">Auto</output><button id="vauto" aria-pressed="true">Auto</button></div>
   <div class="vol"><button id="cln" aria-pressed="false">Clean sound</button><label for="noise">Playing noises</label><input type="range" id="noise" min="0" max="100" step="5" value="35"><output id="noisev" for="noise">35 %</output></div>
   <p class="mut">Clean sound removes the background hum but can sound a bit muffled. The metronome is always removed from playback and downloads. Grading uses the original sound.</p>
@@ -99,18 +95,14 @@ summary{cursor:pointer;color:var(--soft);padding:10px 0}
 <script src="engine.js"></script><script src="trainer.js"></script>
 <script>
 {
-const $ = id => document.getElementById(id), { Engine, NAMES, SCALES, noteName, toMidi, toHz } = Bass;
+const $ = id => document.getElementById(id), { Engine, noteName, toMidi, toHz } = Bass;
 const SR_MAX = 20 * 60;
-let eng = null, rec = null, on = false, ctx = null, stream = null, node = null, coachT = 0, busy = false, backoff = 0, said = [], sid = null, player = null, pctx = null, shownEv = -1, sayUntil = 0, dismissed = new Set();
+let eng = null, rec = null, on = false, ctx = null, stream = null, node = null, busy = false, sid = null, player = null, pctx = null, shownEv = -1, dismissed = new Set();
 let db = null, sample = null, downloads = null;
 const store = { get: k => { try { return localStorage.getItem('basso-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('basso-' + k, v); } catch {} } };
 const msg = t => $('msg').textContent = $('tuM').textContent = t, tell = t => $('say').textContent = msg(t), /* tell näkyy myös sivun yläosassa: viat, joihin soittajan pitää tarttua */ mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
-$('root').innerHTML = NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
-const SCALE = { vapaa: 'Any note', duuri: 'Major', molli: 'Minor', mollipentatoninen: 'Minor pentatonic', duuripentatoninen: 'Major pentatonic', blues: 'Blues', doorinen: 'Dorian', miksolyydinen: 'Mixolydian' };
-$('scale').innerHTML = Object.keys(SCALES).map(s => `<option value="${s}">${SCALE[s]}</option>`).join('');
-$('root').value = 4;
-for (const id of ['goal', 'root', 'scale', 'strings', 'pace', 'a4', 'drop', 'metro', 'plug', 'mon']) { const v = store.get(id); if (v !== null) $(id).value = v; $(id).addEventListener('change', () => { store.set(id, $(id).value); if (eng) { eng.scale = $('scale').value; eng.root = +$('root').value; } if (id === 'strings') board(); }); }
+for (const id of ['strings', 'a4', 'drop', 'metro', 'plug', 'mon']) { const v = store.get(id); if (v !== null) $(id).value = v; $(id).addEventListener('change', () => { store.set(id, $(id).value); if (id === 'strings') board(); }); }
 
 const pitch = () => $('a4').value * 2 ** (-$('drop').value / 12), tuned = () => `A4 = ${$('a4').value} Hz${+$('drop').value ? ', ' + $('drop').selectedOptions[0].text.toLowerCase() + ', notes named by fret as in E A D G' : ''}`;
 
@@ -153,7 +145,7 @@ function tuneTick() { // sävelen loputtua viimeinen luotettava lukema jää nä
 }
 const TUSAY = 'Play one open string at a time and let it ring.';
 async function go2(m) { if ($('rec').disabled || m === mode && on) return; if (on) await stop(); setMode(m); if (m === 'tune' && !on) start(); }
-function setMode(m) { if (on) return; mode = m; V = null; document.body.classList.toggle('tune', m === 'tune'); $('tuner').hidden = m !== 'tune'; $('mTune').setAttribute('aria-pressed', m === 'tune'); if (m === 'tune') tuner(); document.body.classList.toggle('train', m === 'train'); store.set('mode', m); $('mTrain').setAttribute('aria-pressed', m === 'train'); $('mFree').setAttribute('aria-pressed', m === 'free'); for (const n of document.querySelectorAll('.tr')) n.toggleAttribute('hidden', m !== 'train'); $('after').hidden = $('other').hidden = $('faults').hidden = true; for (const n of document.querySelectorAll('.fr')) n.hidden = m === 'train'; hold = false; $('note').textContent = '–'; light(null, null); if (m === 'train') { $('say').textContent = `${riff.name}: hear the riff first, then start listening when you are ready.`; lane(); } else $('say').textContent = m === 'tune' ? TUSAY : 'Start listening and play. Notes and mistakes show up here right away.'; msg(m === 'tune' ? '' : m === 'train' ? 'End any call while you train, so speech does not confuse the detection.' : 'Choose a scale and notes outside it get marked.'); }
+function setMode(m) { if (on) return; mode = m; V = null; document.body.classList.toggle('tune', m === 'tune'); $('tuner').hidden = m !== 'tune'; $('mTune').setAttribute('aria-pressed', m === 'tune'); if (m === 'tune') tuner(); document.body.classList.toggle('train', m === 'train'); store.set('mode', m); $('mTrain').setAttribute('aria-pressed', m === 'train'); for (const n of document.querySelectorAll('.tr')) n.toggleAttribute('hidden', m !== 'train'); $('after').hidden = $('other').hidden = $('faults').hidden = true; hold = false; $('note').textContent = '–'; light(null, null); if (m === 'train') { $('say').textContent = `${riff.name}: hear the riff first, then start listening when you are ready.`; lane(); } else $('say').textContent = TUSAY; msg(m === 'tune' ? '' : 'End any call while you train, so speech does not confuse the detection.'); }
 const calmMove = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', toTop = () => scrollTo({ top: 0, behavior: calmMove() }); // riffin valinta vie takaisin soittonäkymään, puhelimessa lista on pitkä
 function pick(x) { if (on && !T?.over) return; riff = x; store.set('riff', x.id); if (on) { T = null; trainStart(); toTop(); $('say').textContent = `${x.name} is next. Get ready.`; return; } still(); riffs(); setMode('train'); toTop(); }
 function riffs() {
@@ -246,7 +238,6 @@ const calm = () => setGlow(HUE.ok, on ? .25 + .5 * flow : .25);
 function pulse(kind) { flow = kind === 'ok' ? Math.min(1, flow + .15) : kind === 'minor' ? flow * .8 : flow * .4; clearTimeout(glowT); setGlow(HUE[kind], kind === 'ok' ? .7 + .3 * flow : kind === 'minor' ? .7 : .8); glowT = setTimeout(calm, kind === 'ok' ? 350 : 900); }
 const grave = k => k === 'ok' ? 0 : ['wrong', 'miss', 'extra'].includes(k) ? 2 : 1;
 function glowMarks(v) { v.lit ||= new Set(); let w = -1; for (const m of v.marks) { const id = v.kind === 'wait' ? v.marks.indexOf(m) : m.i + m.kind; if (!v.lit.has(id)) { v.lit.add(id); w = Math.max(w, grave(m.kind)); } } if (w >= 0) pulse(['ok', 'minor', 'bad'][w]); }
-let litN = 0; function glowFree() { const N = eng.notes, n = N.filter(q => q.done).length; if (n < litN) litN = 0; if (n > litN) { const f = N.filter(q => q.done).slice(litN); litN = n; pulse(f.some(q => q.flags.some(t => /not in the scale/.test(t))) ? 'bad' : f.some(q => q.flags.length) ? 'minor' : 'ok'); } }
 const latency = () => (pctx?.outputLatency || pctx?.baseLatency || 0) * 1000; // kuulokkeen tai kaiuttimen viive, ms
 let round = null; // viimeisin veto: alku- ja loppuaika nauhalla
 const still = () => { clearTimeout(timer); quiet(); stopPlay(); $('go').hidden = $('hear').hidden = $('faults').hidden = true; };
@@ -339,7 +330,7 @@ async function advise(ev) {
   try { const r = await sample(RULES + `The player practised the riff ${riff.name} in rising tempo until the quality dropped, and the best take got the grade ${ev.grade} (scale from F-- to S++: F, D, C, B, A, S, each with a minus or a plus, S also S++ and F also F--). In at most 50 words, say what improved over the rounds and which one thing would raise the grade. Plain text only. Rounds: ` + JSON.stringify(t.log.slice(-25)), { cache: false }); if (t === T) { $('review').textContent = r.text.trim(); said.push(`${riff.name}, ${ev.grade}: ${r.text.trim()}`); } } catch (x) { if (x.code === 'not_granted') sample = null; $('review').textContent = ''; }
   busy = false;
 }
-$('mTrain').onclick = () => go2('train'); $('mFree').onclick = () => go2('free'); $('mTune').onclick = $('tuneGo').onclick = () => { scrollTo(0, 0); go2('tune'); };
+$('mTrain').onclick = () => go2('train'); $('mTune').onclick = $('tuneGo').onclick = () => { scrollTo(0, 0); go2('tune'); };
 for (const [a, b] of Object.entries(TWIN)) $(a).onchange = () => { $(b).value = $(a).value; $(b).dispatchEvent(new Event('change')); tuner(); if (on) $('say').textContent = TUSAY; };
  $('demo').onclick = demo; $('again').onclick = () => next(); 
 const jump = n => { if (!T) return; if (n === 1) { T.fresh(); $('rounds').replaceChildren(); } T.stage = n; T.streak = {}; next(); }, speed = q => { if (!T) return; if (T.over) T.fresh(); T.tempo = Math.max(25, Math.min(riff.bpm, Math.round(T.tempo * q))); next(); };
@@ -364,8 +355,8 @@ class Rec {
   }
 }
 function reset(sr) {
-  eng = new Engine(sr, { scale: $('scale').value, root: +$('root').value, a4: pitch() }); rec = new Rec(sr); ear = new Bass.ClickEar(sr); said = []; lags = []; full = false; shownEv = -1; backoff = 0; dismissed = new Set(); sid = null;
-  $('coach').replaceChildren(); $('review').textContent = ''; $('ev').replaceChildren(); $('log').textContent = ''; $('saved').textContent = '';
+  eng = new Engine(sr, { a4: pitch() }); rec = new Rec(sr); ear = new Bass.ClickEar(sr); lags = []; full = false; shownEv = -1; dismissed = new Set(); sid = null;
+  $('review').textContent = ''; $('ev').replaceChildren(); $('log').textContent = ''; $('saved').textContent = '';
 }
 let ear = null;
 // Basso johdolla: ääni tulee äänikortilta, soittaja kuulee itsensä ja metronomin kuulokkeista, eikä metronomi kuulu nauhalla. Äänen viive opitaan soittajan omista osumista.
@@ -430,14 +421,14 @@ function feed(x) { eng.push(x); if (on) signal(x); ear?.push(x); rec.add(x); lag
 
 async function start() {
   if (auto() && !bass && navigator.mediaDevices?.getUserMedia) return setup(start);
-  if (!navigator.mediaDevices?.getUserMedia) return tell('This view does not allow the microphone. Open the page in a computer browser or use Open audio file.');
+  if (!navigator.mediaDevices?.getUserMedia) return tell('This view does not allow the microphone. Open the page in a computer browser.');
   stopPlay(); session('play-and-record'); $('rec').disabled = true; msg('Waiting for microphone permission…');
   try {
     const id = auto() ? '' : $('dev').value;
     stream = await micFor(id, !auto() && cable());
   } catch (e) {
     $('rec').disabled = false;
-    return tell(e.name === 'NotFoundError' ? cable() ? 'No audio input found. Plug in the bass or the audio interface and press Start again.' : 'No microphone found.' : 'The microphone could not be used. If you just gave permission, press Start again. The microphone does not work on this page inside the Claude app: open the page in a browser, or record on your phone and use Open audio file.');
+    return tell(e.name === 'NotFoundError' ? cable() ? 'No audio input found. Plug in the bass or the audio interface and press Start again.' : 'No microphone found.' : 'The microphone could not be used. If you just gave permission, press Start again. The microphone does not work on this page inside the Claude app: open the page in a browser.');
   }
   let lost = false;
   try {
@@ -460,21 +451,21 @@ async function start() {
     const u = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u);
     node = new AudioWorkletNode(ctx, 'cap'); node.port.onmessage = e => { if (on) feed(e.data); };
   } catch { monitor = null; node = ctx.createScriptProcessor(2048, 1, 1); node.onaudioprocess = e => { if (on) feed(new Float32Array(e.inputBuffer.getChannelData(0))); }; }
-  if (sample && (mode === 'train' || mode === 'free' && +$('pace').value) && !store.get('ok')) { // lupakysymys ennen soittoa, ei kesken sen
+  if (sample && mode === 'train' && !store.get('ok')) { // lupakysymys ennen soittoa, ei kesken sen
     $('say').textContent = 'Allow Claude feedback and we can start.';
     try { await sample('Answer with one word: ready', { modelTier: 'quick' }); store.set('ok', '1'); } catch (e) { if (e.code === 'not_granted') sample = null; }
   }
   src.connect(node); node.connect(mute); stream.getAudioTracks()[0].onended = stop;
-  on = true; sid = new Date().toISOString().replace(/[:.]/g, '-'); eng.rec = []; coachT = performance.now();
+  on = true; sid = new Date().toISOString().replace(/[:.]/g, '-'); eng.rec = [];
   $('rec').disabled = false; $('rec').textContent = 'Stop'; $('say').textContent = mode === 'tune' ? TUSAY : 'Stay quiet for two seconds so I can learn the background hum. Then play!'; msg(auto() && wire ? `Your bass comes from ${input}. Can't hear it in your headphones? Turn on Hear your bass in the settings.` : auto() && input && !$('devL').hidden ? `Listening through ${input}. If that is wrong, press Recognize bass.` : mode === 'tune' ? 'Listening.' : 'Recording.'); if (mode === 'tune') { tuner(); eng.low = 24; } buttons(); if (mode === 'train') trainStart();
 }
 async function stop() {
   if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); flow = 0; if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); if (pctx) pctx.stale = true; eng.finish(); volume();
   $('rec').textContent = mode === 'tune' ? 'Start listening' : 'Start new'; msg(mode === 'tune' ? 'The tuner is off. Press Start listening to go on.' : over ? 'The run ended, so the recording stopped by itself.' : 'Recording stopped. Listen to each spot from the Findings list.'); if (!hold) $('note').textContent = '–'; if (!over) $('cents').textContent = ''; light(null, null); $('lvl').style.width = 0;
-  draw(true); buttons(); await fame(); savedNote(); if (mode === 'free' && eng.notes.length > 3) review(); sessions();
+  draw(true); buttons(); await fame(); savedNote(); sessions();
 }
 $('wipe').onclick = wipe; $('rec').onclick = () => on ? stop() : start();
-function buttons() { const has = rec && rec.len > 0 && !on; $('play').disabled = !has; $('save').disabled = !has || !downloads; $('ask').disabled = !has || !sample || busy; $('open').disabled = $('a4').disabled = $('drop').disabled = on; for (const b of $('ev').querySelectorAll('button')) b.disabled = on; }
+function buttons() { const has = rec && rec.len > 0 && !on; $('play').disabled = !has; $('save').disabled = !has || !downloads; $('ask').disabled = !has || !sample || busy; $('a4').disabled = $('drop').disabled = on; for (const b of $('ev').querySelectorAll('button')) b.disabled = on; }
 
 // Näyttö
 function tick() {
@@ -495,7 +486,6 @@ plugged(); requestAnimationFrame(tick);
 function draw(force) {
   if (!eng) return; const ev = eng.events().filter(e => !dismissed.has(e.t + e.text));
   if (force || ev.length !== shownEv) {
-    if (on && mode === 'free' && ev.length > shownEv && shownEv >= 0) { const e = ev[ev.length - 1]; $('say').textContent = (e.note ? e.note + ': ' : '') + e.text; sayUntil = performance.now() + 2500; }
     shownEv = ev.length;
     $('ev').replaceChildren(...ev.slice(-150).reverse().map(e => {
       const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b'), w = document.createElement('span'), p = document.createElement('button'), x = document.createElement('button');
@@ -506,7 +496,7 @@ function draw(force) {
   const o = Math.abs(eng.offset) > 20 ? eng.offset : 0; $('tune').hidden = $('tuneGo').hidden = !o; $('tune').textContent = o ? `The whole bass is about ${Math.abs(o)} cents ${o < 0 ? 'flat' : 'sharp'} of your tuning (A4 = ${$('a4').value} Hz). Tune it, or change the tuning setting.` : '';
   const L = $('log'), end = L.scrollHeight - L.scrollTop - L.clientHeight < 40; L.textContent = eng.text(Math.max(0, eng.time - 600)); if (end) L.scrollTop = L.scrollHeight;
 }
-setInterval(() => { if (on) { draw(); coach(); if (mode === 'free') glowFree(); } }, 300);
+setInterval(() => { if (on) draw(); }, 300);
 setInterval(() => { if (on) trainTick(); }, 100);
 setInterval(() => { if (on) trim(); }, 5000);
 
@@ -514,36 +504,25 @@ setInterval(() => { if (on) trim(); }, 5000);
 const TB = 'https://www.talkingbass.net/top-5-bass-riffs-for-beginners/';
 const LESSON = { seven: 'https://www.talkingbass.net/how-to-play-seven-nation-army-on-bass/', dust: TB, billie: TB, feel: 'https://playelectricbass.com/bass-tabs-for-feel-good-inc/', comeas: TB, stand: TB, sunshine: TB, without: 'https://www.gear4music.com/blog/easy-bass-riffs' }; // riffit itse ovat trainer.js:ssä
 const RULES = 'You are an encouraging but precise bass teacher. Answer in English. You get an automatic analysis of the playing, not the audio itself. Lines: time, then note @start length volume tuning, and [finding] or (noise). Detection can be wrong: the microphone, speech in the room and background hum create false marks. If many sounds are unclear, say that you could not hear well, and do not blame the player. Never present a single finding as certain. If the whole bass is out of tune, suggest tuning once and do not criticise the tuning of single notes. Do not invent anything that is not in the data. You do not know which finger or string the player used. ';
-const info = () => `Bass tuning, chosen on purpose: ${tuned()}\nThe player says they are playing: ${$('goal').value || 'not told'}\nScale: ${$('scale').value === 'vapaa' ? 'not limited' : NAMES[$('root').value] + ' ' + SCALE[$('scale').value]}\n`;
+const info = () => `Bass tuning, chosen on purpose: ${tuned()}\nThe player chose this riff in the app: ${riff.name}, ${riff.by}\n`;
 const waved = () => dismissed.size ? `The player dismissed ${dismissed.size} findings as wrong.\n` : '';
-async function coach() {
-  const pace = +$('pace').value * 1000, now = performance.now(); if (mode !== 'free' || !sample || !pace || busy || now < backoff || now - coachT < pace) return;
-  const from = Math.max(0, eng.time - pace / 1000 - 2); if (eng.notes.filter(n => n.t > from).length < 3) return;
-  busy = true; const e = eng;
-  try {
-    const r = await sample(RULES + 'The player is playing right now and glances at the screen. Give one short remark, at most 14 words, on the most important thing right now. Do not repeat your earlier words. Plain text without formatting.\n' + info() + 'Your earlier remarks: ' + (said.slice(-3).join(' / ') || '-') + '\nStatistics for the last half minute:\n' + e.summary(e.time - 30) + '\nLast seconds:\n' + e.text(from), { cache: false });
-    if (e === eng && r.text) { const t = r.text.trim(); said.push(t); const p = document.createElement('p'), b = document.createElement('b'); b.textContent = mmss(e.time) + ' '; p.append(b, t); $('coach').prepend(p); if (on) { $('say').textContent = t; } }
-  } catch (x) { if (x.code === 'not_granted') { sample = null; msg('Claude feedback is off. Recording and mistake detection still work.'); } else backoff = performance.now() + (x.code === 'rate_limited' ? 60000 : 15000); }
-  busy = false; coachT = performance.now(); if (!on) buttons();
-}
 async function review() {
   while (busy) await new Promise(r => setTimeout(r, 200)); if (!sample || on) return;
-  busy = true; buttons(); const e = eng; const say = t => { if (mode === 'free' && !on) $('say').textContent = t; }; $('review').textContent = 'Claude is going through your playing…'; say('Claude is going through your playing…');
+  busy = true; buttons(); const e = eng; $('review').textContent = 'Claude is going through your playing…';
   try {
     const r = await sample(RULES + 'The playing ended. Give clear, everyday feedback to a beginner. Exercises are always riffs of well-known songs from the list below, never scales or repeating one note. If you are certain which known riff was played, name it and give a tip for it. Answer with JSON only: {"hyvaa":"what was good, 1 sentence","parannukset":[{"asia":"what was heard, with the time mm:ss","tee":"one concrete piece of advice"}],"riffit":[{"id":"from the list","miksi":"which weakness this trains","tee":"starting tempo and what to listen for"}]}. At most 2 improvements and 2 riffs.\nRiffs: ' + JSON.stringify(TR.RIFFS.map(({ id, name, by, bpm, train }) => ({ id, name, by, bpm, train }))) + '\n' + info() + waved() + e.summary() + '\n' + e.text().slice(-24000), { cache: false });
     const v = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1));
-    if (e === eng) { said.push('FINAL FEEDBACK: ' + showReview(v)); say('Your feedback and practice riffs are ready below.'); }
-  } catch (x) { if (e === eng) { $('review').textContent = 'No feedback this time. Try again in a moment.'; say('Recording stopped.'); } }
+    if (e === eng) showReview(v);
+  } catch (x) { if (e === eng) $('review').textContent = 'No feedback this time. Try again in a moment.'; }
   busy = false; buttons();
 }
 function showReview(v) {
-  const box = $('review'), out = [], add = (tag, t) => { const n = document.createElement(tag); n.textContent = t; box.append(n); out.push(t); return n; }; box.replaceChildren();
+  const box = $('review'), add = (tag, t) => { const n = document.createElement(tag); n.textContent = t; box.append(n); return n; }; box.replaceChildren();
   add('p', String(v.hyvaa || ''));
   if (v.parannukset?.length) { add('h3', 'Improve this'); for (const q of v.parannukset.slice(0, 2)) add('p', `${q.asia} ${q.tee}`); }
   const R = (v.riffit || []).map(q => [TR.RIFFS.find(z => z.id === q.id), q]).filter(q => q[0]).slice(0, 2);
   if (R.length) add('h3', 'Practise with these riffs');
   for (const [z, q] of R) { const p = add('p', `${z.name}, ${z.by} (${z.bpm} bpm). ${q.miksi} ${q.tee} `), b = document.createElement('button'); if (LESSON[z.id]) { const a = document.createElement('a'); a.href = LESSON[z.id]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open lesson'; p.append(a); } b.textContent = 'Train it here'; b.style.cssText = 'display:block;margin-top:6px'; b.onclick = () => { if (!on) pick(z); }; p.append(b); }
-  return out.join('\n');
 }
 $('ask').onclick = review;
 
@@ -578,23 +557,15 @@ async function load(id, v) {
   try {
     const parts = []; for (let i = 0; i < v.audioParts; i++) { const s = await db.doc(`sessions/${id}/audio/${i}`).get(); if (s.exists) parts.push(Bass.unpack(s.data())); }
     const x = new Float32Array(parts.reduce((a, p) => a + p.length, 0)); let k = 0; for (const p of parts) { x.set(p, k); k += p.length; }
-    setMode('free'); $('goal').value = v.goal || ''; $('scale').value = v.scale in SCALES ? v.scale : 'vapaa'; $('root').value = v.root ?? 4; if (v.a4) { $('a4').value = v.a4; $('drop').value = v.drop || 0; } await analyse(x, Math.round(v.fs));
+    if (v.a4) { $('a4').value = v.a4; $('drop').value = v.drop || 0; } await analyse(x, Math.round(v.fs));
     (v.dismissed || []).forEach(t => dismissed.add(t)); draw(true);
-    for (const t of v.feedback || []) { const p = document.createElement('p'); p.textContent = t; $('coach').prepend(p); } msg('Recording opened.'); scrollTo({ top: 0 });
+    msg('Recording opened.'); $('play').scrollIntoView({ block: 'center' });
   } catch { msg('The recording could not be opened.'); }
 }
 async function analyse(x, sr) {
-  setMode('free'); stopPlay(); reset(sr); for (let i = 0; i < x.length; i += 16384) { feed(x.subarray(i, i + 16384)); if (i % (16384 * 20) === 0) { $('clock').textContent = mmss(i / sr); await new Promise(r => setTimeout(r)); } }
+  setMode('train'); stopPlay(); reset(sr); for (let i = 0; i < x.length; i += 16384) { feed(x.subarray(i, i + 16384)); if (i % (16384 * 20) === 0) { $('clock').textContent = mmss(i / sr); await new Promise(r => setTimeout(r)); } }
   eng.finish(); volume(); $('clock').textContent = mmss(eng.time); draw(true); buttons(); $('say').textContent = `${eng.notes.length} notes, ${eng.events().length} findings.`;
 }
-$('open').onclick = () => $('file').click();
-$('file').onchange = async () => {
-  const f = $('file').files[0]; $('file').value = ''; if (!f) return; msg('Analysing the file…');
-  try { const c = new AudioContext(), a = await c.decodeAudioData(await f.arrayBuffer()); c.close(); if (a.duration > SR_MAX) return msg('The file is over 20 minutes long. Shorten it first.');
-    const x = new Float32Array(a.length); for (let k = 0; k < a.numberOfChannels; k++) { const d = a.getChannelData(k); for (let i = 0; i < x.length; i++) x[i] += d[i] / a.numberOfChannels; }
-    await analyse(x, a.sampleRate); sid = new Date().toISOString().replace(/[:.]/g, '-'); msg('File analysed.'); savedNote(); review();
-  } catch { msg('The file could not be read. Try a WAV, MP3 or M4A file.'); }
-};
 // Voimakkuus: automaattinen, kunnes säädintä siirretään. Sama arvo koskee kuuntelua ja ladattavaa tiedostoa.
 // Puhdas ääni kuunteluun ja ladattavaan tiedostoon. Puhdistus lasketaan paloissa, jotta sivu ei jumitu, ja muistetaan nauhoitusta kohden.
 let cleanOn = store.get('cleaning') === '1', neat = null, noise = Math.max(0, Math.min(100, +(store.get('noise') ?? 35) || 0)), prep = '', job = 0; const tidied = new WeakMap();
@@ -621,7 +592,7 @@ async function play(a, b) {
 $('play').onclick = () => player || prep ? stopPlay() : play(0, Infinity);
 $('save').onclick = async () => { const d = new Date(), p = n => String(n).padStart(2, '0'); $('save').disabled = true; $('save').textContent = 'Making the MP3…'; try { const v = volume(), data = await (await neatRec()).mp3(v); await downloads.save({ filename: `bass-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mp3`, data }); } catch { msg('The file was not downloaded.'); } $('save').textContent = 'Download audio file'; buttons(); };
 
-riffs(); setMode(store.get('mode') === 'free' ? 'free' : 'train'); plugged(); if (auto() && !bass) setup();
+riffs(); setMode('train'); plugged(); if (auto() && !bass) setup();
 const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
 hallDraw(); use('db').then(d => { db = d; sessions(); loadBest(); }); use('sample').then(s => { sample = s; buttons(); }); use('downloads').then(d => { downloads = d; buttons(); });
 }

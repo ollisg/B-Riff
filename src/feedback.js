@@ -9,7 +9,7 @@
   for (const k of ['error', 'warn']) { const was = console[k]; console[k] = (...a) => { note(k, a.map(text).join(' ')); was.apply(console, a); }; }
   const md = navigator.mediaDevices, mic = md?.getUserMedia; if (mic) md.getUserMedia = async c => { try { return await mic.call(md, c); } catch (e) { note('microphone', text(e)); throw e; } }; // sivu näyttää virheen itse, joten se ei muuten päätyisi lokiin
   const $ = id => document.getElementById(id), line = id => $(id)?.textContent.trim();
-  const details = () => { const riff = document.querySelector('#riffs button[aria-pressed=true] b')?.textContent; return [`Browser: ${navigator.userAgent}`, `Window: ${innerWidth} x ${innerHeight}`, `Page updated: ${document.lastModified}`, `Mode: ${$('mFree')?.getAttribute('aria-pressed') === 'true' ? 'Free play' : 'Riff trainer' + (riff ? ', ' + riff : '')}`, `On screen: ${line('say')} | ${line('msg')} | ${line('sync')}`, 'Errors: ' + (log.join('\n') || 'none')].join('\n').slice(0, MAX); };
+  const details = () => { const riff = document.querySelector('#riffs button[aria-pressed=true] b')?.textContent; return [`Browser: ${navigator.userAgent}`, `Window: ${innerWidth} x ${innerHeight}`, `Page updated: ${document.lastModified}`, `Mode: ${$('mTune')?.getAttribute('aria-pressed') === 'true' ? 'Tune' : 'Riff trainer' + (riff ? ', ' + riff : '')}`, `On screen: ${line('say')} | ${line('msg')} | ${line('sync')}`, 'Errors: ' + (log.join('\n') || 'none')].join('\n').slice(0, MAX); };
   if (FORM) {
     document.head.insertAdjacentHTML('beforeend', `<style>
 #fb{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:6;border-radius:22px;padding:8px 18px;background:#3a2c20;color:#ffb877;border-color:#6b4a2c}
