@@ -18,11 +18,11 @@ Turn off calls and other sounds while you play. If you use speakers, the app che
 
 You can also connect the bass with an audio interface and play through headphones.
 
-1. Press **Start listening**. If B-Riff sees an audio interface, it asks you to play one long note. It listens to the interface and the microphone at the same time. If the note is heard through the interface, B-Riff uses that, even if the microphone hears the bass too.
+1. The first time you open B-Riff, it asks you to play any note. It listens to the audio interface and the microphone at the same time. If the note is heard through the interface, B-Riff picks that, even if the microphone hears the bass too. It tells you what it found, and when you press **OK**, it remembers it in this browser.
 2. **Hear your bass** in the settings plays your bass in the headphones together with the metronome. It stays off until you turn it on. If your bass sounds late or doubled, turn it off again and use the direct monitoring of your audio interface.
 3. The metronome is not heard through a cable, so B-Riff learns the sound delay from your own playing. Play the first take as evenly as you can. The delay is remembered for each input.
 
-If B-Riff picks the wrong input, choose the right one from **Input** and start again. Use wired headphones, because Bluetooth adds a long delay.
+To change the input later, press **Recognize bass** in the settings or in the **Tune** tab. Use wired headphones, because Bluetooth adds a long delay.
 
 ## How it works
 
