@@ -62,6 +62,8 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
 [hidden]{display:none!important}
 
 
+/* A phone on its side: less space around the top row, so that the buttons and the whole riff tab are visible at the same time */
+@media(max-height:440px) and (orientation:landscape){.train header.band{padding-top:12px}.train .top{padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){#roll{transition:none}#lamp i.now1{animation:none}}
 
 </style><script>
@@ -76,10 +78,10 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
   <div class="top"><h1>B-Riff</h1><nav aria-label="Mode"><button id="mTrain">Riff trainer</button><button id="mTune">Tune</button></nav><div class="acts tr" id="act"><button id="other" hidden>Other riffs</button><button id="hear" hidden>Hear your take</button><button id="go" hidden>Next round</button></div><div class="acts" id="main"><span id="beat" class="tr" aria-hidden="true"></span><span id="clock">0:00</span><button id="rec">Start listening</button></div></div>
   <div id="setup" hidden><h2 id="suH" aria-live="polite"></h2><p id="suP" aria-live="polite"></p><div class="acts"><button id="suOk"></button><button id="suNo"></button></div></div>
   <div id="tuner" hidden><div class="set"><label>Bass<select id="tStr"></select></label><label>Tuning (A4)<select id="tA4"></select></label><label>Strings<select id="tDrop"></select></label></div><ul id="tuL"></ul><p class="mut" id="tuM" aria-live="polite"></p><button id="tuRec">Recognize bass</button></div>
-  <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite"></p><div id="lamp" class="tr" role="img"><i></i><i></i><i></i></div></div>
   <div id="roll" class="tr"><canvas id="lane" role="img" aria-label="Riff tab on top and your own playing below on the same timeline"></canvas></div>
   <div class="acts tr" id="ctl"><button id="demo">Hear the riff</button><button id="again" disabled>Restart round</button><button id="skip" disabled>Skip to stage 2</button><button id="reset" disabled>Back to stage 1</button><button id="slower" disabled>Slower</button><button id="faster" disabled>Faster</button><label>Metronome<select id="metro"><option value=".5">Normal</option><option value=".18">Quiet</option><option value="1">Loud</option><option value="0">Only the count-in</option></select></label></div>
   <div class="key tr" id="key"></div>
+  <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite"></p><div id="lamp" class="tr" role="img"><i></i><i></i><i></i></div></div>
   <p id="sync" class="tr" aria-live="polite">The metronome is checked through your microphone when a round starts.</p>
   <svg id="board" role="img" aria-label="Fretboard showing the note that is ringing"></svg>
   <div class="meter"><i id="lvl"></i></div>
