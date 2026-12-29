@@ -1,6 +1,6 @@
 # B-Riff
 
-A bass guitar riff trainer that runs in the browser. It listens through the microphone, shows a karaoke-style tab line, marks each mistake on the right string and grades your best take from F-- to S++.
+A bass guitar riff trainer that runs in the browser. It listens through the microphone or a cable, shows a karaoke-style tab line, marks each mistake on the right string and grades your best take from F-- to S++.
 
 ## [▶ Play B-Riff in your browser](https://ollisg.github.io/B-Riff/)
 
@@ -13,6 +13,16 @@ There is nothing to install. The sound is analysed on your own computer and is n
 To play without the website, download [`b-riff.html`](b-riff.html) (**Download raw file** on GitHub) and open it in Chrome.
 
 Turn off calls and other sounds while you play. If you use speakers, the app checks through the microphone that the metronome is in time.
+
+## Bass plugged into the computer
+
+You can also connect the bass with an audio interface and play through headphones.
+
+1. In the settings, set **Bass sound comes from** to **A cable** and press **Start listening**. B-Riff picks the audio interface by itself when it can. Otherwise choose it from **Input** and start again.
+2. **Hear your bass** plays your bass in the headphones together with the metronome. If it sounds late or doubled, set it to **Off** and use the direct monitoring of your audio interface.
+3. The metronome is not heard through a cable, so B-Riff learns the sound delay from your own playing. Play the first take as evenly as you can. The delay is remembered for each input.
+
+Use wired headphones, because Bluetooth adds a long delay.
 
 ## How it works
 

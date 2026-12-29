@@ -55,7 +55,7 @@ h3{font-size:17px;margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{fon
   <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite">Start listening and play. Notes and mistakes show up here right away.</p><div class="acts tr" id="act"><button id="go" hidden>Next round</button><button id="other" hidden>Choose another riff</button><button id="hear" hidden>Hear your take</button></div></div>
   <div id="roll" class="tr"><canvas id="lane" role="img" aria-label="Riff tab on top and your own playing below on the same timeline"></canvas></div>
   <div class="key tr" id="key"></div>
-  <p id="sync" class="tr" aria-live="polite">The metronome is checked through your microphone when a round starts.</p>
+  <p id="sync" class="tr" aria-live="polite">The metronome is checked through your microphone when a round starts. Is your bass plugged in with a cable? Choose it in the settings below.</p>
   <div id="after" class="tr" hidden></div>
   <ol id="faults" class="tr" hidden></ol>
   <svg id="board" role="img" aria-label="Fretboard showing the note that is ringing"></svg>
@@ -74,8 +74,10 @@ h3{font-size:17px;margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{fon
   <label>Tuning (A4)<select id="a4"><option value="432">432 Hz</option><option value="440">440 Hz (standard)</option><option value="430">430 Hz</option><option value="435">435 Hz</option><option value="438">438 Hz</option><option value="442">442 Hz</option><option value="444">444 Hz</option></select></label>
   <label>Strings<select id="drop"><option value="0">E A D G</option><option value="1">Half step down (Eb)</option><option value="2">Whole step down (D)</option></select></label>
   <label class="fr">Claude feedback<select id="pace"><option value="8">About every 8 s</option><option value="20">About every 20 s</option><option value="0">Off while playing</option></select></label>
-  <label id="devL" hidden>Microphone<select id="dev"></select></label>
-</div><p class="mut" id="msg">Choose a scale and notes outside it get marked.</p></section>
+  <label>Bass sound comes from<select id="plug"><option value="">The microphone</option><option value="1">A cable</option></select></label>
+  <label id="devL" hidden>Input<select id="dev"></select></label>
+  <label id="monL" hidden>Hear your bass<select id="mon"><option value="0">Off, my audio interface plays it</option><option value=".4">Quiet</option><option value="1">Normal</option><option value="2.2">Loud</option></select></label>
+</div><p class="mut" id="plugT" hidden>Use headphones, wired if you can. If your bass sounds late or doubled, set Hear your bass to Off and turn on direct monitoring in your audio interface.</p><p class="mut" id="msg">Choose a scale and notes outside it get marked.</p></section>
 <section class="band"><div class="cols">
   <div><h2>Findings</h2><p id="tune" hidden></p><div class="list"><ul id="ev"><li class="mut">Mistakes and odd sounds are listed here.</li></ul></div></div>
   <div><h2>Claude feedback</h2><div id="review"></div><div id="coach" class="list"><p class="mut">Feedback appears here while you play.</p></div><button id="ask" disabled>Ask for feedback on the whole recording</button></div>
@@ -871,7 +873,7 @@ $('root').innerHTML = NAMES.map((n, i) => `<option value="${i}">${n}</option>`).
 const SCALE = { vapaa: 'Any note', duuri: 'Major', molli: 'Minor', mollipentatoninen: 'Minor pentatonic', duuripentatoninen: 'Major pentatonic', blues: 'Blues', doorinen: 'Dorian', miksolyydinen: 'Mixolydian' };
 $('scale').innerHTML = Object.keys(SCALES).map(s => `<option value="${s}">${SCALE[s]}</option>`).join('');
 $('root').value = 4;
-for (const id of ['goal', 'root', 'scale', 'strings', 'pace', 'a4', 'drop', 'metro']) { const v = store.get(id); if (v !== null) $(id).value = v; $(id).addEventListener('change', () => { store.set(id, $(id).value); if (eng) { eng.scale = $('scale').value; eng.root = +$('root').value; } if (id === 'strings') board(); }); }
+for (const id of ['goal', 'root', 'scale', 'strings', 'pace', 'a4', 'drop', 'metro', 'plug', 'mon']) { const v = store.get(id); if (v !== null) $(id).value = v; $(id).addEventListener('change', () => { store.set(id, $(id).value); if (eng) { eng.scale = $('scale').value; eng.root = +$('root').value; } if (id === 'strings') board(); }); }
 
 const pitch = () => $('a4').value * 2 ** (-$('drop').value / 12), tuned = () => `A4 = ${$('a4').value} Hz${+$('drop').value ? ', ' + $('drop').selectedOptions[0].text.toLowerCase() + ', notes named by fret as in E A D G' : ''}`;
 
@@ -966,7 +968,7 @@ function heardAt(t) { // milloin äänikellon hetki t kuuluu kaiuttimesta, perfo
   if (!s || !(s.contextTime > 0) || !(s.performanceTime > 0)) return plain; const p = s.performanceTime + (t - s.contextTime) * 1000; return Math.abs(p - plain) < 400 ? p : plain;
 }
 function syncCheck() { // kuuluivatko naksut mikrofoniin tasavälein ja millä viiveellä
-  const v = V, now = (performance.now() - v.p0) / 1000 / v.k; v.e0 ??= v.p0 / 1000 - lag; const B = v.clicks.filter(b => b < now - .85), T0 = B.map(b => v.e0 + b * v.k); if (T0.length < 3 || T0.length === v.checked) return; v.checked = T0.length;
+  if (cable()) return; const v = V, now = (performance.now() - v.p0) / 1000 / v.k; v.e0 ??= v.p0 / 1000 - lag; const B = v.clicks.filter(b => b < now - .85), T0 = B.map(b => v.e0 + b * v.k); if (T0.length < 3 || T0.length === v.checked) return; v.checked = T0.length;
   const c = ear.check(T0, v.k, B.map(b => beatOf(b, riff.bar || 4) % 2)); if (!c) return; if (c.ok) { v.sync = c; v.t0 = v.e0 + c.delay; eng.warp = c.warp; }
   $('sync').className = 'tr ' + (c.ok ? c.spread < .012 ? 'good' : 'warn' : 'mute');
   $('sync').textContent = c.ok ? c.spread < .012 ? `Metronome in time: ${c.heard} of ${c.of} clicks landed within ${(c.spread * 1000).toFixed(2)} ms. Sound delay of ${(c.delay * 1000).toFixed(1)} ms is corrected.${c.skipped ? ` The browser's sound jumped ${(c.skipped * 1000).toFixed(1)} ms along the way, and that is corrected too.` : ''}` : `Metronome is uneven, about ${Math.round(c.spread * 1000)} ms off. Close other programs or use wired audio.` : 'I cannot hear the metronome through the microphone, for example because of headphones. It still runs on the sound card clock, so the beat does not drift.';
@@ -1011,7 +1013,8 @@ async function demo() {
   V = { kind: 'demo', exp: riff.notes, k, p0: heardAt(t0), marks: [], state: [] }; const mine = V;
   $('say').textContent = `Example, ${bpm} bpm. Follow the moving line.`; timer = setTimeout(() => { if (V !== mine) return; V = null; spare.pause(); if (on) next(); else { $('say').textContent = 'Press Start listening when you are ready.'; lane(); } }, (wait + riff.beats * k) * 1000 + 600);
 }
-function trainStart() { still(); $('note').textContent = '–'; $('cents').textContent = ''; const old = T; T = new TR.Trainer(riff); if (old && old.riff === riff) { T.ignored = old.ignored; T.shift = old.shift; if (old.reopened && !old.over) { T.stage = 2; T.tempo = old.tempo; T.best = old.best; T.twice = old.twice; } } hold = false; lastF = null; V = null; $('rounds').replaceChildren(); gradeNow(); riffs(); steps(); lane(); timer = setTimeout(next, 1900); }
+function learnt() { $('sync').className = 'tr ' + (T.learned ? 'good' : ''); $('sync').textContent = T.learned ? `Sound delay of ${(T.shift * 1000).toFixed(0)} ms is learned from your playing and corrected.` : 'The sound delay is learned from your first take, so play it as evenly as you can.'; }
+function trainStart() { still(); $('note').textContent = '–'; $('cents').textContent = ''; const old = T; T = new TR.Trainer(riff); if (cable()) { const s = store.get(lagKey()); T.shift = s === null ? stream?.getAudioTracks()[0].getSettings().latency || .01 : +s; T.learned = s !== null; learnt(); } else if (old && old.riff === riff) T.shift = old.shift; if (old && old.riff === riff) { T.ignored = old.ignored; if (old.reopened && !old.over) { T.stage = 2; T.tempo = old.tempo; T.best = old.best; T.twice = old.twice; } } hold = false; lastF = null; V = null; $('rounds').replaceChildren(); gradeNow(); riffs(); steps(); lane(); timer = setTimeout(next, 1900); }
 function trainStop(over) { if (over) { clearTimeout(timer); quiet(); } else still(); if (V && V.kind !== 'done') V = null; for (const i of ['again', 'skip', 'reset', 'slower', 'faster']) $(i).disabled = true; $('beat').style.opacity = .2; $('board').toggleAttribute('hidden', !!over); riffs(); lane(); }
 async function next() { // uusi kierros; vaiheissa 2 ja 3 neljän iskun aloitus
   if (!on || !T) return; still(); hold = false; if (T.over) { T.fresh(); riffs(); $('rounds').replaceChildren(); $('review').textContent = ''; } $('note').textContent = '–'; $('cents').textContent = ''; gradeNow(); steps(); for (const i of ['again', 'skip', 'reset', 'slower', 'faster']) $(i).disabled = false; $('skip').disabled = T.stage === 2; $('reset').disabled = T.stage === 1; $('slower').disabled = $('faster').disabled = T.stage === 1; $('board').toggleAttribute('hidden', T.stage > 1); $('again').textContent = 'Restart round';
@@ -1027,8 +1030,8 @@ function trainTick() {
     if (w.wrong > bad && !done) $('say').textContent = `I heard ${w.last}. Find the orange one: ${V.exp[w.i].s} string, ${V.exp[w.i].f ? 'fret ' + V.exp[w.i].f : 'open'}.`; else if (w.i > a && !done) $('say').textContent = `Right! Next: ${V.exp[w.i].s} string, ${V.exp[w.i].f ? 'fret ' + V.exp[w.i].f : 'open'}.`;
     if (done) { const ev = T.found(w); V = { kind: 'done', exp: V.exp, marks: w.marks, state: V.state }; result(ev); }
   } else if (V.kind === 'grid') {
-    const now = (performance.now() - V.p0) / 1000; if (now > -3.5 * V.k) syncCheck(); if (now < 0) return; const t0 = V.t0 ?? V.p0 / 1000 - lag + T.shift, cap = V.t0 ? .12 : .35; let R = T.clean(TR.evalGrid(eng, V.exp, t0, V.k, eng.time, 0, cap)); V.marks = R.marks.filter(m => !T.ignored.has(T.key({ i: m.i, type: m.kind }))); V.state = R.state; glowMarks(V);
-    if (now > (V.end + .3) * V.k + .5) { R = TR.evalGrid(eng, V.exp, t0, V.k, 1e9, 0, cap); const sy = V.sync; if (!V.t0 && R.hits >= 4) T.shift = Math.max(-.1, Math.min(.4, T.shift + R.shift)); round = [Math.max(0, t0 - .3), eng.time]; V = { kind: 'done', exp: V.exp, marks: R.marks.filter(m => !T.ignored.has(T.key({ i: m.i, type: m.kind }))), state: R.state, R, sig: R.faults }; const ev = T.judge(R); Object.assign(T.log.findLast(l => l.bpm), { t0: +t0.toFixed(2), metronome: sy ? { heard: sy.heard, of: sy.of, delayMs: Math.round(sy.delay * 1000), spreadMs: +(sy.spread * 1000).toFixed(2), rawMs: +(sy.raw * 1000).toFixed(1), skippedMs: +(sy.skipped * 1000).toFixed(1) } : null }); result(ev); }
+    const now = (performance.now() - V.p0) / 1000; if (now > -3.5 * V.k) syncCheck(); if (now < 0) return; const t0 = V.t0 ?? V.p0 / 1000 - lag + T.shift, cap = V.t0 ? .12 : T.learned ? .15 : .35; let R = T.clean(TR.evalGrid(eng, V.exp, t0, V.k, eng.time, 0, cap)); V.marks = R.marks.filter(m => !T.ignored.has(T.key({ i: m.i, type: m.kind }))); V.state = R.state; glowMarks(V);
+    if (now > (V.end + .3) * V.k + .5) { R = TR.evalGrid(eng, V.exp, t0, V.k, 1e9, 0, cap); const sy = V.sync; if (!V.t0 && R.hits >= 4) T.shift = Math.max(-.1, Math.min(.4, T.shift + R.shift)); if (cable() && !V.t0 && R.hits >= .6 * V.exp.length && R.hits >= 4) { store.set(lagKey(), T.shift.toFixed(4)); T.learned = true; learnt(); } round = [Math.max(0, t0 - .3), eng.time]; V = { kind: 'done', exp: V.exp, marks: R.marks.filter(m => !T.ignored.has(T.key({ i: m.i, type: m.kind }))), state: R.state, R, sig: R.faults }; const ev = T.judge(R); Object.assign(T.log.findLast(l => l.bpm), { t0: +t0.toFixed(2), metronome: sy ? { heard: sy.heard, of: sy.of, delayMs: Math.round(sy.delay * 1000), spreadMs: +(sy.spread * 1000).toFixed(2), rawMs: +(sy.raw * 1000).toFixed(1), skippedMs: +(sy.skipped * 1000).toFixed(1) } : null }); result(ev); }
   }
 }
 function gradeNow() { const b = T?.stage === 2 && T.best; $('gr').textContent = b ? b.grade : ''; $('gr').className = b && T.over ? 'lock' : ''; $('gr').title = b ? T.over ? 'Your grade' : 'Your grade right now' : ''; $('after').hidden = $('other').hidden = !(b && T.over);
@@ -1104,29 +1107,44 @@ function reset(sr) {
   $('coach').replaceChildren(); $('review').textContent = ''; $('ev').replaceChildren(); $('log').textContent = ''; $('saved').textContent = '';
 }
 let ear = null;
-function feed(x) { eng.push(x); ear?.push(x); rec.add(x); lags.push(performance.now() / 1000 - eng.time); if (lags.length > 60) lags.shift(); lag = Math.min(...lags); } // lag: seinäkellon ja äänen ajan ero
+// Basso johdolla: ääni tulee äänikortilta, soittaja kuulee itsensä ja metronomin kuulokkeista, eikä metronomi kuulu nauhalla. Äänen viive opitaan soittajan omista osumista.
+const BUILT = /macbook|imac|built-?in|internal|iphone|ipad|webcam|camera|airpods|headset|hands-?free|microphone array/i, VIRTUAL = /blackhole|virtual|loopback|soundflower|stereo mix|zoom|teams|aggregate/i;
+let input = '', monitor = null, loudest = 0, clipT = -9, quietSaid = false; const cable = () => $('plug').value === '1', lagKey = () => 'shift-' + input;
+const hearable = () => cable() && !BUILT.test(input); // koneen omasta mikrofonista ei soiteta mitään ulos, ettei ääni ala kiertää
+function plugged() { $('monL').hidden = $('plugT').hidden = !cable(); if (monitor) monitor.gain.value = hearable() ? +$('mon').value : 0; if (!on || !V) { $('sync').className = 'tr'; $('sync').textContent = cable() ? 'With a cable, the sound delay is learned from your own playing.' : 'The metronome is checked through your microphone when a round starts. Is your bass plugged in with a cable? Choose it in the settings below.'; } }
+if (store.get('mon') === null) $('mon').value = '1';
+$('plug').addEventListener('change', plugged); $('mon').addEventListener('change', plugged); $('dev').addEventListener('change', () => { store.set('dev', $('dev').selectedOptions[0]?.text || ''); if (on) msg('The new input is used the next time you press Start.'); });
+function signal(x) { // johdon tavalliset viat: ei signaalia tai liian kova taso
+  let m = 0, c = 0; for (const v of x) { const a = Math.abs(v); if (a > m) m = a; if (a > .985) c++; } loudest = Math.max(loudest, m);
+  if (c > 3 && eng.time > clipT + 6) { clipT = eng.time; msg('The bass signal is too loud and distorts. Turn down the gain of your audio interface.'); }
+  if (!quietSaid && eng.time > 6 && loudest < .003) { quietSaid = true; msg('No sound from the bass yet. Check the cable, the volume knob of the bass and the Input setting.'); }
+}
+const micFor = id => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: cable() ? { ideal: 2 } : 1, ...(id ? { deviceId: { exact: id } } : {}) } });
+function feed(x) { eng.push(x); if (cable()) signal(x); ear?.push(x); rec.add(x); lags.push(performance.now() / 1000 - eng.time); if (lags.length > 60) lags.shift(); lag = Math.min(...lags); } // lag: seinäkellon ja äänen ajan ero
 
 async function start() {
   if (!navigator.mediaDevices?.getUserMedia) return msg('This view does not allow the microphone. Open the page in a computer browser or use Open audio file.');
   stopPlay(); session('play-and-record'); $('rec').disabled = true; msg('Waiting for microphone permission…');
   try {
     const id = $('dev').value;
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1, ...(id ? { deviceId: { exact: id } } : {}) } });
+    stream = await micFor(id);
   } catch (e) {
     $('rec').disabled = false;
-    return msg(e.name === 'NotFoundError' ? 'No microphone found.' : 'The microphone could not be used. If you just gave permission, press Start again. The microphone does not work on this page inside the Claude app: open the page in a browser, or record on your phone and use Open audio file.');
+    return msg(e.name === 'NotFoundError' ? cable() ? 'No audio input found. Plug in the bass or the audio interface and press Start again.' : 'No microphone found.' : 'The microphone could not be used. If you just gave permission, press Start again. The microphone does not work on this page inside the Claude app: open the page in a browser, or record on your phone and use Open audio file.');
   }
   try {
-    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'), cur = stream.getAudioTracks()[0].getSettings().deviceId;
-    $('dev').replaceChildren(...devs.map((d, i) => new Option(d.label || 'Microphone ' + (i + 1), d.deviceId))); if (cur) $('dev').value = cur; $('devL').hidden = devs.length < 2;
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'), T0 = () => stream.getAudioTracks()[0]; let cur = T0().getSettings().deviceId; input = T0().label || '';
+    const last = store.get('dev'), pick = !$('dev').value && (devs.find(d => last && d.label === last) || cable() && BUILT.test(input) && devs.find(d => d.label && d.deviceId !== 'default' && !BUILT.test(d.label) && !VIRTUAL.test(d.label))); // ensimmäisellä kerralla laitteiden nimet näkyvät vasta luvan jälkeen
+    if (pick && pick.deviceId !== cur) { const was = stream; try { stream = await micFor(pick.deviceId); was.getTracks().forEach(t => t.stop()); cur = pick.deviceId; input = pick.label; } catch {} }
+    $('dev').replaceChildren(...devs.map((d, i) => new Option(d.label || 'Input ' + (i + 1), d.deviceId))); if (cur) $('dev').value = cur; $('devL').hidden = devs.length < 2;
   } catch {}
   ctx = new AudioContext(); await ctx.resume(); reset(ctx.sampleRate);
-  const src = ctx.createMediaStreamSource(stream), mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);
+  const src = ctx.createMediaStreamSource(stream), mute = monitor = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination); loudest = 0; clipT = -9; quietSaid = false; plugged();
   try {
-    const code = `registerProcessor('cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.k=0}process(i){const c=i[0][0];if(c)for(const v of c){this.b[this.k++]=v;if(this.k===2048){this.port.postMessage(this.b.slice());this.k=0}}return true}})`;
+    const code = `registerProcessor('cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.k=0;this.e=[0,0];this.u=0}process(i,o){const I=i[0];for(let n=0;n<Math.min(2,I.length);n++){let s=0;for(const v of I[n])s+=v*v;this.e[n]=.999*this.e[n]+s}if(I.length>1&&this.e[1-this.u]>4*this.e[this.u]+1e-6)this.u=1-this.u;const c=I[Math.min(this.u,I.length-1)];if(c){for(const q of o[0])q.set(c);for(const v of c){this.b[this.k++]=v;if(this.k===2048){this.port.postMessage(this.b.slice());this.k=0}}}return true}})`;
     const u = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u);
     node = new AudioWorkletNode(ctx, 'cap'); node.port.onmessage = e => { if (on) feed(e.data); };
-  } catch { node = ctx.createScriptProcessor(2048, 1, 1); node.onaudioprocess = e => { if (on) feed(new Float32Array(e.inputBuffer.getChannelData(0))); }; }
+  } catch { monitor = null; node = ctx.createScriptProcessor(2048, 1, 1); node.onaudioprocess = e => { if (on) feed(new Float32Array(e.inputBuffer.getChannelData(0))); }; }
   if (sample && (mode === 'train' || +$('pace').value) && !store.get('ok')) { // lupakysymys ennen soittoa, ei kesken sen
     $('say').textContent = 'Allow Claude feedback and we can start.';
     try { await sample('Answer with one word: ready', { modelTier: 'quick' }); store.set('ok', '1'); } catch (e) { if (e.code === 'not_granted') sample = null; }
@@ -1158,7 +1176,7 @@ function tick() {
   }
   requestAnimationFrame(tick);
 }
-requestAnimationFrame(tick);
+plugged(); requestAnimationFrame(tick);
 function draw(force) {
   if (!eng) return; const ev = eng.events().filter(e => !dismissed.has(e.t + e.text));
   if (force || ev.length !== shownEv) {
