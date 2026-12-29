@@ -31,6 +31,7 @@ function fft(re, im) {
 }
 const hann = n => Float64Array.from({ length: n }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / n));
 
+const DAMP = 9; // dB: a fall this big in the bass band within about 0.2 s is a finger on the string
 const SWELL = 5, SPLIT = 8; // dB: the rise in the bass band that counts as a weak and as a certain pluck
 const CLICK = [2400, 1600], QCUT = 4, HOLE = 250; // the metronome's click and clock (Hz)
 // a soft wooden tap: the envelope rises and falls smoothly, so the sound stays in a narrow band and can be filtered out
@@ -55,7 +56,7 @@ class Engine {
     this.w512 = hann(512); this.w4096 = hann(4096);
     this.frames = []; this.fi = 0; this.notes = []; this.noises = []; this.soft = []; /* weak onsets while a note rings: the riff trainer uses them when the same note should repeat */ this.cur = null; this.wait = [];
     this.raw = new Float64Array(this.H * 2); this.hum = []; this.humHist = []; this.w8192 = hann(8192); this.nb = null; this.offset = 0;
-    this.lowBuf = new Float64Array(this.H * 2); this.lp = [0, 0, 0]; this.lpk = 1 - Math.exp(-2 * Math.PI * 450 / this.fs); this.wLow = hann(Math.round(.03 * this.fs)); this.lastUp = -1; // loudness of the bass band, where the metronome is not heard
+    this.lowBuf = new Float64Array(this.H * 2); this.lp = [0, 0, 0]; this.rawLow = new Float64Array(this.H * 2); this.lpr = [0, 0, 0]; this.lpk = 1 - Math.exp(-2 * Math.PI * 450 / this.fs); this.wLow = hann(Math.round(.03 * this.fs)); this.lastUp = -1; // loudness of the bass band, where the metronome is not heard
     this.floor = -70; this.lastOn = -1; this.lastNoise = -1; this.hfSus = [];
   }
   get offHum() { return this.hum.map(h => Math.round(h.hz)); }
@@ -67,6 +68,7 @@ class Engine {
       let v = 0; for (let k = 0; k <= T; k++) v += all[p + k] * this.fir[k];
       const i = this.n % this.H; this.raw[i] = this.raw[i + this.H] = v; if (this.rec) this.rec.push(v);
       if (this.clicks) for (const h of this.cut) { const y = h.b * (v - h.c * h.x1 + h.x2) + h.c1 * h.y1 - h.c2 * h.y2; h.x2 = h.x1; h.x1 = v; h.y2 = h.y1; h.y1 = y; v = y; } // remove the metronome's click and clock from the analysis
+      const u = this.lpr; u[0] += this.lpk * (v - u[0]); u[1] += this.lpk * (u[0] - u[1]); u[2] += this.lpk * (u[1] - u[2]); this.rawLow[i] = this.rawLow[i + this.H] = u[2]; // the bass band before the hum filters: their changes do not disturb it
       for (const h of this.hum) { const y = h.b * (v - h.c * h.x1 + h.x2) + h.c1 * h.y1 - h.c2 * h.y2; h.x2 = h.x1; h.x1 = v; h.y2 = h.y1; h.y1 = y; v = y; }
       const q = this.lp; q[0] += this.lpk * (v - q[0]); q[1] += this.lpk * (q[0] - q[1]); q[2] += this.lpk * (q[1] - q[2]); this.lowBuf[i] = this.lowBuf[i + this.H] = q[2];
       this.buf[i] = this.buf[i + this.H] = v; this.n++;
@@ -145,8 +147,8 @@ class Engine {
     if (this.fi++ % 2 === 0 && (f.on || this.cur)) { const p = this.pitch(); if (p) { f.hz = p.hz; f.clar = p.clar; } }
     this.frames.push(f); if (this.frames.length > 120) this.frames.shift();
     this.level = f.db; this.live = f.clar > .85 && f.on ? f.hz : f.on || this.cur ? this.live : null;
-    { const N = this.wLow.length, o = (this.n - 1) % this.H + 1 + this.H - N; let s = 0; for (let i = 0; i < N; i++) s += this.lowBuf[o + i] ** 2 * this.wLow[i]; f.low = dB(2 * s / N); }
-    this.decide(); this.swell(); if (this.wait.length) this.births(f.t); this.sustain(f); this.settle(f.t);
+    { const N = this.wLow.length, o = (this.n - 1) % this.H + 1 + this.H - N; let s = 0, r = 0; for (let i = 0; i < N; i++) { s += this.lowBuf[o + i] ** 2 * this.wLow[i]; r += this.rawLow[o + i] ** 2 * this.wLow[i]; } f.low = dB(2 * s / N); f.bass = dB(2 * r / N); }
+    this.decide(); this.swell(); this.damped(); if (this.wait.length) this.births(f.t); this.sustain(f); this.settle(f.t);
   }
   decide() { // an onset is accepted with a 60 ms delay
     const F = this.frames, k = F.length - 7; if (k < 8) return;
@@ -173,6 +175,19 @@ class Engine {
     if (!sounds || top < peak - 12 || up < SWELL || was - g < 3 || top < was - 8 || F[k + 9].low < g + .6 * up || t - this.lastUp < .12 || Math.abs(t + .02 - this.lastOn) < .09 || Math.abs(F[k].t - this.swap) < .12) return; // a single thump does not keep ringing
     this.lastUp = t; if (up < SPLIT) { this.soft.push({ t, up, flux: 0 }); return; }
     const lv = (c.lv || []).filter(v => v[0] > t), p = c.p.filter(v => v[0] > t + .06); this.trim(t); this.close(t); this.lastOn = Math.max(this.lastOn, t + .02); this.open(t, Math.max(-120, ...lv.map(v => v[1])), false); Object.assign(this.cur, { p, lv, rise: up, up, swell: true });
+  }
+  // A finger on the string: the sound falls much faster than a string fades by itself. The note ends there, even if the room noise is so loud that the level alone does not show it.
+  // The note stays open (till is the time when it closes), so that a quiet new pluck after the damping is still found
+  damped() {
+    const F = this.frames, k = F.length - 1, c = this.cur; if (k < 40 || !c || c.midi === null && c.p.length < 3) return;
+    const calm = Math.abs(F[k].t - (this.swap ?? -9)) > .4;
+    if (c.damp) { // the sound came back and stayed without a new pluck: it was only a dip
+      const f = F[k]; if (f[c.by] <= c.was - DAMP / 2) c.back = null; else if (f.t - (c.back ??= f.t) > .3) c.damp = c.back = null; return; }
+    for (const by of calm ? ['low', 'bass'] : ['bass']) {
+      const was = F.slice(k - 31, k - 23).filter(q => q.t > c.t + .07).map(q => q[by]); if (was.length < 3) return;
+      const top = median(was); if (top - Math.max(...F.slice(k - 13).map(q => q[by])) < DAMP) continue; // compared with the loudest moment of the last 140 ms
+      let j = k - 24; while (j < k - 13 && F[j][by] > top - DAMP + 1) j++; Object.assign(c, { damp: Math.max(c.t + .05, F[j].t - .02), was: top, by, back: null }); return;
+    }
   }
   // Which note a pluck started, even while the old one rings: compares the spectrum just before the onset with the one after it. Only partials that got stronger count, so a ringing string does not interfere.
   // Returns the pitch m, the certainty sure (0–1), the lead over the next different note, and the share of the new sound.
@@ -261,7 +276,7 @@ class Engine {
     return found;
   }
   close(t) {
-    const c = this.cur; if (!c) return; this.cur = null; c.end = Math.max(t, c.t + .02); c.done = true;
+    const c = this.cur; if (!c) return; this.cur = null; c.till = Math.max(t, c.t + .02); c.end = c.damp ? Math.min(c.till, c.damp) : c.till; c.done = true;
     if (c.fix) { const own = c.p.length >= 5 ? median(c.p.map(q => q[1])) : c.fix; if (Math.abs(((own - c.fix) % 12 + 18) % 12 - 6) > .7) { c.m = own; c.alt = c.fix; } else c.m = c.fix; } else if (c.p.length) c.m = median(c.p.map(q => q[1]));
     if (c.m && c.hf.length > 8) {
       const h = median(c.hf), near = this.hfSus.filter(q => Math.abs(q[0] - c.m) <= 4.5).map(q => q[1]);

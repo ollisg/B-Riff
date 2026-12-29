@@ -59,11 +59,11 @@ function heard(engine, from, minGap) {
   const out = [];
   const lvl = med(engine.notes.filter(n => n.t >= from && !n.legato).map(n => n.db)); // drop quiet after-rings
   for (const n of engine.notes) {
-    if (n.t < from || n.db < lvl - (n.legato && n.end - n.t < .6 ? 12 : 16)) continue; const m = n.m ?? (n.p.length >= 3 ? med(n.p.map(q => q[1])) : null), age = (n.end ?? engine.time) - n.t;
+    if (n.t < from || n.db < lvl - (n.legato && (n.till ?? n.end) - n.t < .6 ? 12 : 16)) continue; const m = n.m ?? (n.p.length >= 3 ? med(n.p.map(q => q[1])) : null), age = (n.end ?? engine.time) - n.t, end = n.end ?? n.damp ?? engine.time, till = n.till ?? engine.time;
     if (m === null && (!n.done || n.db < lvl - 8)) continue; if (m > 58) continue; // a metronome tick, outside the range of the riffs
     const l = out[out.length - 1], same = l && m !== null && l.m !== null && Math.abs(((m - l.m) % 12 + 18) % 12 - 6) < .5;
-    if (same && n.t - l.t < minGap) { l.end = n.end ?? engine.time; l.done = n.done; l.buzz = n.buzz && n.end - n.t > .3; continue; }
-    out.push({ db: n.db, rise: n.rise, t: n.t, end: n.end ?? engine.time, m, done: n.done, buzz: n.buzz, legato: n.legato, poly: n.poly || [], age, alt: n.alt });
+    if (same && n.t - l.t < minGap) { l.end = end; l.till = till; l.done = n.done; l.buzz = n.buzz && n.end - n.t > .3; continue; }
+    out.push({ db: n.db, rise: n.rise, t: n.t, end, till, m, done: n.done || !!n.damp, buzz: n.buzz, legato: n.legato, poly: n.poly || [], age, alt: n.alt });
   }
   return out;
 }
@@ -96,17 +96,17 @@ function evalGrid(engine, exp, t0, k, now = engine.time, again = 0, cap = .35) {
   const map = Array(E).fill(null), extra = []; let i = O, j = E;
   while (i > 0 || j > 0) { const b = best.B[i][j]; if (b === 1) { map[j - 1] = i - 1; i--; j--; } else if (b === 2) j--; else { extra.push(i - 1); i--; } }
   map.forEach((o, i) => { const n = obs[o]; if (n?.alt !== undefined && dist(n.m, exp[i].midi, best.off) > .5 && dist(n.alt, exp[i].midi, best.off) <= .5) n.m = n.alt; }); // the old note rings underneath, and the new one is exactly the expected note
-  for (const o of [...extra].sort((a, b) => a - b)) { const n = obs[o], q = obs[o - 1]; if (q && q.m !== null && (n.m === null ? n.db < q.db : !fresh(n) && Math.abs(n.m - q.m) < .6) && n.t - q.end < .06) { q.end = n.end; q.eb = n.eb; q.done = n.done; n.tail = true; } } // the same pluck is still ringing
-  for (const o of extra.filter(o => obs[o].tail).sort((a, b) => a - b)) { let i = o - 1; while (i >= 0 && obs[i].tail) i--; if (i >= 0) { obs[i].eb = Math.max(obs[i].eb, obs[o].eb); obs[i].end = Math.max(obs[i].end, obs[o].end); obs[i].done = obs[o].done; } }
+  for (const o of [...extra].sort((a, b) => a - b)) { const n = obs[o], q = obs[o - 1]; if (q && q.m !== null && (n.m === null ? n.db < q.db : !fresh(n) && Math.abs(n.m - q.m) < .6) && n.t - q.till < .06) { if (n.t - q.end < .06) { q.end = n.end; q.eb = n.eb; q.done = n.done; } q.till = n.till; n.tail = true; } } // the same pluck is still ringing
+  for (const o of extra.filter(o => obs[o].tail).sort((a, b) => a - b)) { let i = o - 1; while (i >= 0 && obs[i].tail) i--; if (i >= 0 && obs[o].t - obs[i].end < .06) { obs[i].eb = Math.max(obs[i].eb, obs[o].eb); obs[i].end = Math.max(obs[i].end, obs[o].end); obs[i].done = obs[o].done; } }
   map.forEach((o, i) => { // a note shorter than 0.16 s was in place, but there was no time to hear its pitch: not the player's mistake
     const e = exp[i]; if (o !== null || e.d * k >= .16) return; const at = t => Math.abs((w(t) - t0) / k - e.b) * k < .07;
     const q = extra.findIndex(j => !obs[j].tail && obs[j].m === null && at(obs[j].t)), z = q < 0 && engine.noises.find(n => at(n.t) && n.db > med(obs.map(o => o.db)) - 12); if (q < 0 && !z) return;
-    if (z) obs.push({ db: z.db, t: z.t, end: z.t + e.d * k, done: true, legato: false, poly: [], b: e.b, eb: e.b + e.d }); map[i] = z ? obs.length - 1 : extra.splice(q, 1)[0]; obs[map[i]].m = e.midi + best.off / 100;
+    if (z) obs.push({ db: z.db, t: z.t, end: z.t + e.d * k, till: z.t + e.d * k, done: true, legato: false, poly: [], b: e.b, eb: e.b + e.d }); map[i] = z ? obs.length - 1 : extra.splice(q, 1)[0]; obs[map[i]].m = e.midi + best.off / 100;
   });
   exp.forEach((e, i) => { // the same note again: the string still rings, so a quiet pluck does not show as its own note, but the level rises at exactly the right moment
     const p = i && map[i] === null && exp[i - 1].midi === e.midi && map[i - 1] !== null ? obs[map[i - 1]] : null; if (!p || dist(p.m, e.midi, best.off) > .5) return;
-    const s = engine.soft?.filter(s => s.up >= AGAIN && s.t - p.t > .12 && s.t < p.end + .05 && Math.abs(w(s.t) - t0 - e.b * k) < .12).sort((a, b) => b.up - a.up)[0]; if (!s) return;
-    const b = (w(s.t) - t0) / k; map[i] = obs.push({ ...p, t: s.t, b, poly: [], buzz: false, tail: false }) - 1; p.end = s.t; p.eb = b; p.done = true;
+    const s = engine.soft?.filter(s => s.up >= AGAIN && s.t - p.t > .12 && s.t < p.till + .05 && Math.abs(w(s.t) - t0 - e.b * k) < .12).sort((a, b) => b.up - a.up)[0]; if (!s) return;
+    const b = (w(s.t) - t0) / k; map[i] = obs.push({ ...p, t: s.t, b, poly: [], buzz: false, tail: false }) - 1; if (s.t < p.end) { p.end = s.t; p.eb = b; } p.done = true;
   });
   const nowB = (now - t0) / k, R = { exp, faults: [], marks: [], state: Array(E).fill(''), hits: 0, bpm: 60 / k, spread: 0 }, name = m => nm(Math.round(m - best.off / 100)), dev = [];
   map.forEach((o, i) => { if (o !== null && dist(obs[o].m, exp[i].midi, best.off) <= .5) dev.push(obs[o].b - exp[i].b); });
@@ -208,7 +208,7 @@ class Wait {
   }
   again() { // the same note again while the string still rings: the level rose, and no clearer pluck came within 0.3 s (a finger touch before the pluck must not move the line forward)
     const e = this.exp[this.i], prev = this.exp[this.i - 1]; if (!prev || e.midi !== prev.midi) return false;
-    for (const s of this.e.soft || []) if (s.t > this.lastT + .15 && s.up >= AGAIN && !this.seen.has(s)) { this.seen.add(s); const n = this.e.notes.findLast(n => n.t < s.t), m = n && (n.m ?? (n.p.length >= 4 ? med(n.p.map(q => q[1])) : null)); if (m && s.t < (n.end ?? 1e9) + .05 && this.fits(m, e)) { this.weak.push(s.t); this.sure.push(s.t); } }
+    for (const s of this.e.soft || []) if (s.t > this.lastT + .15 && s.up >= AGAIN && !this.seen.has(s)) { this.seen.add(s); const n = this.e.notes.findLast(n => n.t < s.t), m = n && (n.m ?? (n.p.length >= 4 ? med(n.p.map(q => q[1])) : null)); if (m && s.t < (n.till ?? 1e9) + .05 && this.fits(m, e)) { this.weak.push(s.t); this.sure.push(s.t); } }
     this.sure = this.sure.filter(t => t > this.lastT + .1 && this.weak.includes(t)).sort((a, b) => a - b); const t = this.sure[0]; if (t === undefined || this.e.time - t < .3) return false;
     this.weak = this.weak.filter(q => q !== t); this.hit(this.i, t); this.i++; return this.i >= this.exp.length;
   }

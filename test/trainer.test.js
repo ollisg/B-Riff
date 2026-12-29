@@ -127,3 +127,8 @@ if(only==='rise'){ // fast repeats on one string while metronome taps and loud n
   for(let b=0;b<9;b++)for(let i=0;i<.1*sr;i++){const j=Math.round((1+b*k)*sr)+i;if(j<x.length)x[j]+=v*Bass.clickShape(b%2,i/sr)*Math.sin(2*Math.PI*Bass.CLICK[b%2]*i/sr)}
   g.feed(x);g.e.finish();const R=evalGrid(g.e,N,t0,k,1e9,0,.12),miss=R.faults.filter(f=>f.type==='miss').length;all+=N.length-miss;of+=N.length;extra+=R.faults.filter(f=>f.type==='extra').length;console.log('noise',h,'metronome',v,R.hits+'/'+N.length,F(R).replace(/\d+buzz ?/g,''))}
  console.log('heard',all,'/',of,'extra',extra);assert(all>=of-2);assert(extra===0)}
+if(!only||only==='damp'){ // a finger on the string ends the note even if the room hum hides the silence, and a string that beats does not end
+ const mk=(stop,beat)=>{const e=new Bass.Engine(sr),x=new Float32Array(sr*7);for(let i=0;i<x.length;i++){const t=i/sr;x[i]=rnd()*.004+.004*Math.sin(2*Math.PI*49*t);const u=t-3;if(u>=0){let a=.12*Math.min(1,u/.004)*Math.exp(-u/2.5);if(beat)a*=1+.35*Math.sin(2*Math.PI*2.2*u);if(stop&&u>stop)a*=Math.exp(-(u-stop)/.03);for(let h=1;h<6;h++)x[i]+=a/h*Math.sin(2*Math.PI*41.2*h*u)}}
+  for(let i=0;i<x.length;i+=1200)e.push(x.subarray(i,i+1200));e.finish();return e.notes.filter(n=>n.midi!==null&&Math.abs(n.t-3)<.1).map(n=>n.end-n.t)};
+ for(const stop of [.3,.5,.8,1.4]){const L=mk(stop);console.log('damped at',stop,'ends',L.map(v=>v.toFixed(2)).join());assert.equal(L.length,1);assert(Math.abs(L[0]-stop)<.1)}
+ const L=mk(0,true);console.log('beating string rings',L.map(v=>v.toFixed(2)).join());assert(L[0]>2)}
