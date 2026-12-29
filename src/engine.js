@@ -156,7 +156,7 @@ class Engine {
     if (!F.slice(k, k + 7).some(q => q.on)) return;
     const rise = after - before;
     const hfRise = Math.max(...F.slice(k - 1, k + 5).map(q => q.hf)) - F[k - 5].hf;
-    if (rise > .4 && (!(Math.abs(f.t - this.swap) < .08) || hfRise > 6)) { this.lastOn = f.t; this.births(f.t, t); this.trim(t); this.close(t); this.open(t, after, false); this.wait.push({ t, n: this.cur }); this.cur.rise = rise; this.cur.up = up; }
+    if (rise > .4 && (!(Math.abs(f.t - this.swap) < .08) || hfRise > 6 || rise > 6)) { /* hurinasuodattimen vaihto nostaa tasoa vain vähän, oikea näppäys selvästi */ this.lastOn = f.t; this.births(f.t, t); this.trim(t); this.close(t); this.open(t, after, false); this.wait.push({ t, n: this.cur }); this.cur.rise = rise; this.cur.up = up; }
     else if (hfRise > 10 && !(Math.abs(f.t - this.swap) < .08) && f.t - this.lastNoise > .15) { this.lastNoise = f.t; this.noise(t, 'kopsahdus', after); }
   }
   // Mikä sävel näppäyksestä syntyi, vaikka vanha soi alla: verrataan taajuuksia juuri ennen aluketta ja sen jälkeen. Vain vahvistuneet osasävelet lasketaan, joten soiva kieli ei sotke.
