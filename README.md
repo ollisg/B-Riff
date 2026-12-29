@@ -29,7 +29,7 @@ If B-Riff picks the wrong input, choose the right one from **Input** and start a
 1. **Find the notes.** The line waits at each note until you play it. It also listens for the next two notes, so quick, overlapping or swapped notes count.
 2. **Play along.** The tempo rises towards the original after every take. After a good take you play the riff twice in a row. The run ends when the score of a single take drops, and your best take gives the grade.
 
-The default tuning is A4 = 432 Hz. Change it from the **Tuning** menu, for example to 440 Hz.
+The default tuning is A4 = 440 Hz, the most common one. You can change it from the **Tuning** menu, and B-Riff remembers your choice in this browser.
 
 ## Feedback and your data
 
