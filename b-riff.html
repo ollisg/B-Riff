@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>B-Riff</title>
-<meta name="claude:search" content="Live listener for bass guitar practice. Records from the microphone, shows the ringing note on a fretboard and marks wrong notes, scrapes, fret buzz and strings ringing by accident. The riff trainer teaches famous riffs on a karaoke-style tab timeline in two stages and grades the best take from F-- to S++. Matte black theme with cream white controls. B-Riff, Bass Listener, Bassokuuntelija, bassotreeni.">
+<meta name="claude:search" content="Live listener for bass guitar practice. Records from the microphone, shows the ringing note on a fretboard and marks wrong notes, scrapes, fret buzz and strings ringing by accident. The riff trainer teaches famous riffs on a karaoke-style tab timeline in two stages and grades the best take from F-- to S++. Matte black theme with cream white controls. B-Riff, Bass Listener.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
 <style>
@@ -49,13 +49,13 @@ body.tune .band:not(header),body.tune header>:not(.top,#setup,#tuner,.now,.meter
 body.setup .band:not(header),body.setup header>:not(.top,#setup),body.setup nav,body.setup .top .acts{display:none!important}#setup{padding:14vh 0;text-align:center}#setup h2{font-size:var(--s2);margin:0 auto 14px;max-width:18em;overflow-wrap:anywhere}#setup p{color:var(--soft);font-size:var(--s1);margin:0 auto 26px;max-width:34em;overflow-wrap:anywhere}#setup .acts{justify-content:center}#suOk{background:var(--accent);color:var(--accent-ink);border:0;padding:12px 30px;font-size:var(--s1);font-weight:700}
 #ctl label{display:flex;align-items:center;gap:calc(var(--o) + 8px);margin-left:auto}#ctl select{width:auto}
 summary{cursor:pointer;color:var(--soft);padding:10px 0}
-/* Ylärivi: soiton napit ovat ajan ja Stop-napin vieressä, ja niiden paikka on varattu aina, jotta mikään ei hypi kierrosten välissä */
+/* Top row: the round buttons sit next to the clock and the Stop button, and their place is always reserved, so that nothing jumps between rounds */
 .top{display:grid;grid-template-columns:auto auto 1fr auto}.top nav{margin-left:14px}.top>.acts{justify-content:flex-end}#rec{min-width:122px}.top .acts button{white-space:nowrap}#go::before,#rec.stop::before{content:'';display:inline-block;width:.8em;height:.8em;margin-right:.6em;vertical-align:-.04em;background:currentColor}#go::before{clip-path:polygon(8% 0,100% 50%,8% 100%)}@media(max-width:1100px){.top nav{margin:0}.top{grid-template-columns:1fr auto 1fr}#act{grid-area:2/1/3/-1;min-height:44px}.top>#act{justify-content:center}}#sync{min-height:3.2em}
-/* Kaikki keskelle: otsikot, tekstit, napit, säätimet ja listat. Pitkä teksti laatikoiden sisällä pysyy vasemmassa reunassa, jotta sitä on helppo lukea */
-h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:center}.acts,.key,.vol{justify-content:center}.vol{display:grid;grid-template-columns:200px minmax(0,420px) 200px;gap:8px 18px}.vol span{display:flex;justify-content:center;gap:10px;white-space:nowrap}.vol output{min-width:0}.vol input{width:100%;max-width:none;margin:0}.vol button{text-align:center}.vol:has(input[hidden]){grid-template-columns:200px;justify-content:center}.vol:has(input[hidden]) span{display:none}/* säädin tasan keskellä: tekstin ja napin sarakkeet ovat yhtä leveät */@media(max-width:760px){.vol{grid-template-columns:minmax(0,420px);justify-items:center;margin-bottom:22px}.vol button{min-width:200px}}#after .lv{justify-content:center}#after p{text-align:center}#ctl label{margin-left:0}
+/* Everything centred: headings, texts, buttons, controls and lists. Long text inside boxes stays on the left so that it is easy to read */
+h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:center}.acts,.key,.vol{justify-content:center}.vol{display:grid;grid-template-columns:200px minmax(0,420px) 200px;gap:8px 18px}.vol span{display:flex;justify-content:center;gap:10px;white-space:nowrap}.vol output{min-width:0}.vol input{width:100%;max-width:none;margin:0}.vol button{text-align:center}.vol:has(input[hidden]){grid-template-columns:200px;justify-content:center}.vol:has(input[hidden]) span{display:none}/* the slider is exactly in the middle: the text and button columns are equally wide */@media(max-width:760px){.vol{grid-template-columns:minmax(0,420px);justify-items:center;margin-bottom:22px}.vol button{min-width:200px}}#after .lv{justify-content:center}#after p{text-align:center}#ctl label{margin-left:0}
 .riffs{--n:4;--g:max(18px*var(--sp),var(--o)*2 + 5px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g)}.riffs button{flex:0 0 calc((100% - (var(--n) - 1)*var(--g))/var(--n))}@media(max-width:1174px){.riffs{--n:3}}@media(max-width:877px){.riffs{--n:2}}@media(max-width:599px){.riffs{--n:1}}
 #hall,#rounds,#ev,#sess{max-width:760px;margin-inline:auto}li.mut{justify-content:center;text-align:center}#tuRec,#tuneGo,#ask,#wipe{display:block;margin-inline:auto}#tuL li{grid-template-columns:170px minmax(0,1fr) 170px}#tuL b{text-align:right}body.tune #say{text-align:center}
-/* Logon ison kirjaimen korkeus on 0,686 kirjasinkoosta, noin 83 % ylärivin napeista */
+/* The height of a capital letter in the logo is 0.686 of its font size, about 83 % of the top row buttons */
 .top h1{font-size:min(53.1px,4.15vw);line-height:.7;white-space:nowrap}@media(max-width:560px){.top h1{font-size:min(46.5px,7.8vw)}}
 [hidden]{display:none!important}
 @media(max-width:560px){.top{grid-template-columns:auto auto}#main{grid-column:1/-1;justify-content:center}#act{gap:12px;grid-row:3}#act button{padding-inline:5px}.top nav{justify-self:end}.train .now{min-height:0}.train #say{min-height:9em}#sync{min-height:6.4em}#tuL li{grid-template-columns:48px minmax(0,1fr);gap:8px 12px}#tuL b{text-align:left}#tuL span{grid-column:2;text-align:center}}
@@ -100,16 +100,16 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
   <p class="mut" id="saved"></p><details><summary>Second-by-second analysis</summary><pre id="log">The analysis appears here while you play.</pre></details></section>
 <section class="band" id="old" hidden><h2>Earlier recordings</h2><p class="mut">New recordings are no longer saved here. Only the Hall of Fame is.</p><button id="wipe" style="margin-bottom:12px">Delete all old recordings</button><ul id="sess"></ul></section>
 <script>
-// Palautenappi vain nettiversiossa. Tekniset tiedot ovat oma rastinsa ja kenttänsä, erillään kirjoittajan viestistä; ne voi lukea, muokata tai jättää pois. Vasta Continue avaa Tallyn lomakkeen ja vie tiedot sinne osoitteessa, joten ennen sitä mitään ei lähde.
+// Feedback button, only in the web version. The technical details have their own checkbox and field, separate from the writer's message; they can be read, edited or left out. Only Continue opens the Tally form and passes the details to it in the address, so nothing is sent before that.
 {
   const FORM = 'vX4DOl', ISSUES = 'https://github.com/ollisg/b-riff/issues', KEEP = 12, MAX = 1500, log = [], t0 = performance.now();
   const text = v => v instanceof Error ? `${v.name}: ${v.message}` : typeof v === 'object' ? (() => { try { return JSON.stringify(v); } catch { return String(v); } })() : String(v);
-  const clean = s => s.replace(/(file|blob|https?):\/\/[^\s)]*\//g, '').replace(/\s+/g, ' ').slice(0, 240); // paikallinen polku voisi sisältää käyttäjän nimen
+  const clean = s => s.replace(/(file|blob|https?):\/\/[^\s)]*\//g, '').replace(/\s+/g, ' ').slice(0, 240); // a local path could contain the user's name
   const note = (kind, s) => { s = `${Math.round((performance.now() - t0) / 1000)} s ${kind}: ${clean(s)}`; if (log.at(-1) !== s) log.push(s); if (log.length > KEEP) log.shift(); };
   addEventListener('error', e => note('error', e.message ? `${e.message} (${e.filename || ''}:${e.lineno || 0})` : 'could not load ' + (e.target?.src || e.target?.href || '')), true);
   addEventListener('unhandledrejection', e => note('error', text(e.reason)));
   for (const k of ['error', 'warn']) { const was = console[k]; console[k] = (...a) => { note(k, a.map(text).join(' ')); was.apply(console, a); }; }
-  const md = navigator.mediaDevices, mic = md?.getUserMedia; if (mic) md.getUserMedia = async c => { try { return await mic.call(md, c); } catch (e) { note('microphone', text(e)); throw e; } }; // sivu näyttää virheen itse, joten se ei muuten päätyisi lokiin
+  const md = navigator.mediaDevices, mic = md?.getUserMedia; if (mic) md.getUserMedia = async c => { try { return await mic.call(md, c); } catch (e) { note('microphone', text(e)); throw e; } }; // the page shows the error itself, so it would not end up in the log otherwise
   const $ = id => document.getElementById(id), line = id => $(id)?.textContent.trim();
   const details = () => { const riff = document.querySelector('.riffs button[aria-pressed=true] b')?.textContent; return [`Browser: ${navigator.userAgent}`, `Window: ${innerWidth} x ${innerHeight}`, `Page updated: ${document.lastModified}`, `Mode: ${$('mTune')?.getAttribute('aria-pressed') === 'true' ? 'Tune' : 'Riff trainer' + (riff ? ', ' + riff : '')}`, `On screen: ${line('say')} | ${line('msg')} | ${line('sync')}`, 'Errors: ' + (log.join('\n') || 'none')].join('\n').slice(0, MAX); };
   if (FORM) {
@@ -118,7 +118,7 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
 #fbd{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);max-width:none;padding:0;border:var(--b) solid var(--ink);border-radius:var(--r);background:var(--card);color:var(--ink);overflow:hidden}#fbd[open]{display:flex;flex-direction:column}#fbd.full{height:min(760px,calc(100dvh - 24px))}#fbd,#fbd *{text-shadow:none}#fbd::backdrop{background:rgb(0 0 0/.65)}
 #fbd>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;background:var(--card);color:var(--ink)}#fbd h2{margin:0;font-size:var(--s2)}#fbd iframe{flex:1;width:100%;border:0;background:#fff}#fbd p{margin:0;padding:8px 18px;color:var(--soft);font-size:var(--s1)}#fbd form{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:0 18px 18px;gap:12px}#fbd form p{padding:0}#fbd form{overflow:auto}#fbd .fbi{display:block;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:none}.fbi label{display:flex;align-items:center;gap:10px;font-weight:600;font-size:var(--s1)}.fbi input{width:20px;height:20px;margin:0;accent-color:var(--accent)}#fbd .fbi p{padding:8px 0}.fbi summary{cursor:pointer;padding:6px 0;color:#f4eddd}#fbt{display:block;box-sizing:border-box;width:100%;height:190px;margin-top:6px;resize:vertical;padding:10px;border:1px solid var(--line);border-radius:8px;background:#000;color:var(--ink);font:var(--s1)/1.45 ui-monospace,monospace}#fbf button{background:var(--accent);color:var(--accent-ink);border:0;padding:12px;font-size:var(--s1)}#fbd [hidden]{display:none}
 @media(max-width:600px),(max-height:500px){#fbd.full{width:100vw;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}}
-</style>`); // lomakkeen flex-pohja on auto: Safari laskee pohjan 0 nollakorkeudeksi, kun ikkunan korkeus tulee sisällöstä
+</style>`); // the form's flex basis is auto: Safari resolves a basis of 0 to zero height when the height of the dialog comes from its content
     document.body.insertAdjacentHTML('beforeend', `<button id="fb">Feedback</button><dialog id="fbd" aria-labelledby="fbh"><div><h2 id="fbh">Feedback</h2><button id="fbx">Close</button></div><form id="fbf"><p>Next comes a short form where you tick boxes and write in your own words. No account needed.</p><div class="fbi"><label><input type="checkbox" id="fbc" checked> Attach technical details</label><p>They help to find a fault. They go in their own field, separate from your message: browser, window size, riff, messages on the screen and errors, <span id="fbs"></span> in all. No recording is included.</p><details id="fbe"><summary>Show or edit the details</summary><textarea id="fbt" aria-label="Technical details" maxlength="${MAX}" spellcheck="false"></textarea></details></div><p>The form is run by Tally. Continue opens it and passes on the details if the box is ticked. Your answers are sent when you press Submit.</p><button>Continue</button><p>You can also write publicly on <a href="${ISSUES}" target="_blank" rel="noopener">GitHub</a>.</p></form><p id="fbo" hidden>Does the form not open? <a id="fbn" target="_blank" rel="noopener">Open it in a new tab</a>.</p></dialog>`);
     const d = $('fbd');
     const step = form => { $('fbf').hidden = form; $('fbo').hidden = !form; d.classList.toggle('full', form); }, size = () => $('fbs').textContent = `${$('fbt').value.length} characters`;
@@ -126,12 +126,12 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
     $('fb').onclick = () => { d.querySelector('iframe')?.remove(); $('fbt').value = details(); $('fbc').checked = true; $('fbe').hidden = $('fbe').open = false; size(); step(false); d.showModal(); };
     $('fbf').onsubmit = e => { e.preventDefault(); const q = '?details=' + encodeURIComponent($('fbc').checked ? $('fbt').value.trim() : ''), f = document.createElement('iframe'); f.title = 'Feedback form'; f.src = `https://tally.so/embed/${FORM}${q}&hideTitle=1`; $('fbn').href = `https://tally.so/r/${FORM}${q}`; step(true); d.append(f); };
     $('fbx').onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); };
-    const calm = () => $('fb').hidden = $('rec').textContent === 'Stop'; new MutationObserver(calm).observe($('rec'), { childList: true, characterData: true, subtree: true }); calm(); // ei soiton tielle
+    const calm = () => $('fb').hidden = $('rec').textContent === 'Stop'; new MutationObserver(calm).observe($('rec'), { childList: true, characterData: true, subtree: true }); calm(); // out of the way of the playing
   }
 }
 </script>
 <script>
-// Selainversio ilman Claudea: Hall of Fame ja ennätykset tallentuvat tämän selaimen IndexedDB:hen, tiedostot ladataan suoraan.
+// Browser version without Claude: the Hall of Fame and the records are saved in this browser's IndexedDB, and files are downloaded directly.
 if (!window.claude?.use) {
   const open = new Promise((ok, no) => { const r = indexedDB.open('b-riff', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const run = async (mode, f) => { const d = await open; return new Promise((ok, no) => { const t = d.transaction('docs', mode), r = f(t.objectStore('docs')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => { const e = t.error || r.error; no(Object.assign(new Error(e?.message || 'storage'), { code: e?.name === 'QuotaExceededError' ? 'quota_exceeded' : 'failed' })); }; }); };
@@ -142,13 +142,13 @@ if (!window.claude?.use) {
 }
 </script>
 <script>
-// Basson analyysimoottori. Ei DOM-riippuvuuksia: sama koodi toimii selaimessa ja Nodessa.
+// Bass analysis engine. No DOM dependencies: the same code runs in the browser and in Node.
 (function (root) {
 const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const SCALES = {
-  vapaa: null, duuri: [0,2,4,5,7,9,11], molli: [0,2,3,5,7,8,10],
-  mollipentatoninen: [0,3,5,7,10], duuripentatoninen: [0,2,4,7,9],
-  blues: [0,3,5,6,7,10], doorinen: [0,2,3,5,7,9,10], miksolyydinen: [0,2,4,5,7,9,10]
+  free: null, major: [0,2,4,5,7,9,11], minor: [0,2,3,5,7,8,10],
+  minorPentatonic: [0,3,5,7,10], majorPentatonic: [0,2,4,7,9],
+  blues: [0,3,5,6,7,10], dorian: [0,2,3,5,7,9,10], mixolydian: [0,2,4,5,7,9,10]
 };
 const noteName = m => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 const toMidi = f => 69 + 12 * Math.log2(f / 440);
@@ -175,31 +175,31 @@ function fft(re, im) {
 }
 const hann = n => Float64Array.from({ length: n }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / n));
 
-const SWELL = 5, SPLIT = 8; // dB: bassokaistan nousu, joka lasketaan heikoksi ja varmaksi näppäykseksi
-const CLICK = [2400, 1600], QCUT = 4, HOLE = 250; // metronomin klik ja klok (Hz)
-// pehmeä puinen isku: verho nousee ja laskee sileästi, joten ääni pysyy kapealla kaistalla ja sen voi suodattaa pois
+const SWELL = 5, SPLIT = 8; // dB: the rise in the bass band that counts as a weak and as a certain pluck
+const CLICK = [2400, 1600], QCUT = 4, HOLE = 250; // the metronome's click and clock (Hz)
+// a soft wooden tap: the envelope rises and falls smoothly, so the sound stays in a narrow band and can be filtered out
 const clickShape = (kind, u) => { const x = u / (kind ? .0055 : .004); return u < 0 ? 0 : x * x * Math.exp(2 - x) / 4; };
 class Engine {
   toMidi(f) { return toMidi(f * 440 / this.a4); }
   toHz(m) { return toHz(m) * this.a4 / 440; }
   constructor(sampleRate, opts = {}) {
-    this.a4 = opts.a4 || 440; // viritystaso: A4:n taajuus, vapaat kielet nimetään aina E A D G
+    this.a4 = opts.a4 || 440; // tuning reference: the frequency of A4; open strings are always named E A D G
     this.D = Math.max(1, Math.round(sampleRate / 12000));
     this.fs = sampleRate / this.D;
-    this.scale = opts.scale || 'vapaa'; this.root = opts.root ?? 4;
-    // alipäästö ennen harvennusta
+    this.scale = opts.scale || 'free'; this.root = opts.root ?? 4;
+    // low-pass before decimation
     const L = this.D === 1 ? 1 : 16 * this.D + 1, fc = .45 / this.D; this.fir = new Float64Array(L);
     let s = 0;
     for (let i = 0; i < L; i++) { const x = i - (L - 1) / 2; this.fir[i] = (x ? Math.sin(2 * Math.PI * fc * x) / (Math.PI * x) : 2 * fc) * (L > 1 ? .54 - .46 * Math.cos(2 * Math.PI * i / (L - 1)) : 1); s += this.fir[i]; }
     for (let i = 0; i < L; i++) this.fir[i] /= s;
     this.tail = new Float64Array(L - 1); this.phase = 0;
     this.clicks = false; this.cut = [...CLICK, ...CLICK].map(f => { const w = 2 * Math.PI * f / this.fs, a = Math.sin(w) / (2 * QCUT), b = 1 / (1 + a), c = 2 * Math.cos(w); return { b, c, c1: c * b, c2: (1 - a) * b, x1: 0, x2: 0, y1: 0, y2: 0 }; });
-    this.H = 8192; this.buf = new Float64Array(this.H * 2); this.n = 0;  // näytteitä harvennettuna
+    this.H = 8192; this.buf = new Float64Array(this.H * 2); this.n = 0;  // in decimated samples
     this.hop = Math.round(this.fs * .01); this.next = this.hop;
     this.w512 = hann(512); this.w4096 = hann(4096);
-    this.frames = []; this.fi = 0; this.notes = []; this.noises = []; this.soft = []; /* heikot alukkeet soivan sävelen aikana: riffitreeni käyttää niitä, kun sama sävel kuuluu toistaa */ this.cur = null; this.wait = [];
+    this.frames = []; this.fi = 0; this.notes = []; this.noises = []; this.soft = []; /* weak onsets while a note rings: the riff trainer uses them when the same note should repeat */ this.cur = null; this.wait = [];
     this.raw = new Float64Array(this.H * 2); this.hum = []; this.humHist = []; this.w8192 = hann(8192); this.nb = null; this.offset = 0;
-    this.lowBuf = new Float64Array(this.H * 2); this.lp = [0, 0, 0]; this.lpk = 1 - Math.exp(-2 * Math.PI * 450 / this.fs); this.wLow = hann(Math.round(.03 * this.fs)); this.lastUp = -1; // bassokaistan voimakkuus, jossa metronomi ei kuulu
+    this.lowBuf = new Float64Array(this.H * 2); this.lp = [0, 0, 0]; this.lpk = 1 - Math.exp(-2 * Math.PI * 450 / this.fs); this.wLow = hann(Math.round(.03 * this.fs)); this.lastUp = -1; // loudness of the bass band, where the metronome is not heard
     this.floor = -70; this.lastOn = -1; this.lastNoise = -1; this.hfSus = [];
   }
   get offHum() { return this.hum.map(h => Math.round(h.hz)); }
@@ -210,7 +210,7 @@ class Engine {
     for (; p < x.length; p += this.D) {
       let v = 0; for (let k = 0; k <= T; k++) v += all[p + k] * this.fir[k];
       const i = this.n % this.H; this.raw[i] = this.raw[i + this.H] = v; if (this.rec) this.rec.push(v);
-      if (this.clicks) for (const h of this.cut) { const y = h.b * (v - h.c * h.x1 + h.x2) + h.c1 * h.y1 - h.c2 * h.y2; h.x2 = h.x1; h.x1 = v; h.y2 = h.y1; h.y1 = y; v = y; } // metronomin klik ja klok pois analyysistä
+      if (this.clicks) for (const h of this.cut) { const y = h.b * (v - h.c * h.x1 + h.x2) + h.c1 * h.y1 - h.c2 * h.y2; h.x2 = h.x1; h.x1 = v; h.y2 = h.y1; h.y1 = y; v = y; } // remove the metronome's click and clock from the analysis
       for (const h of this.hum) { const y = h.b * (v - h.c * h.x1 + h.x2) + h.c1 * h.y1 - h.c2 * h.y2; h.x2 = h.x1; h.x1 = v; h.y2 = h.y1; h.y1 = y; v = y; }
       const q = this.lp; q[0] += this.lpk * (v - q[0]); q[1] += this.lpk * (q[0] - q[1]); q[2] += this.lpk * (q[1] - q[2]); this.lowBuf[i] = this.lowBuf[i + this.H] = q[2];
       this.buf[i] = this.buf[i + this.H] = v; this.n++;
@@ -219,7 +219,7 @@ class Engine {
     this.phase = p - x.length; this.tail = all.slice(all.length - T);
   }
   partial(hz) { return this.notes.slice(-12).some(n => { const m = n.m ?? n.midi; if (!m || this.time - (n.end ?? this.time) > 7) return false; const r = hz / this.toHz(m), k = Math.round(r); return k >= 1 && k < 9 && Math.abs(r / k - 1) < .012; }) && !this.hum.some(h => Math.abs(h.hz - hz) < 2.5); }
-  findHum() { // tuulettimen ja sähköverkon hurina: kapeat piikit, joiden taso ei muutu
+  findHum() { // hum from fans and mains: narrow peaks whose level does not change
     const e = (this.n - 1) % this.H + 1, re = new Float64Array(8192), im = new Float64Array(8192), bw = this.fs / 8192, K = Math.floor(700 / bw);
     for (let i = 0; i < 8192; i++) re[i] = this.raw[e + i] * this.w8192[i];
     fft(re, im); const p = new Float64Array(K + 2); for (let i = 0; i < K + 2; i++) p[i] = dB((re[i] ** 2 + im[i] ** 2) * 16 / 8192 ** 2);
@@ -232,8 +232,8 @@ class Engine {
       const a = p[i - 1], b = p[i], c = p[i + 1], q = a - 2 * b + c, hz = (i + (q < 0 ? Math.max(-1, Math.min(1, .5 * (a - c) / q)) : 0)) * bw; out.push({ hz, db: lo[i], seen: this.time });
     }
     out.sort((a, b) => b.db - a.db);
-    const was = this.hum; // opittu hurina pysyy, vaikka soitto peittäisi sen hetkeksi
-    for (const o of out) { const h = was.find(q => Math.abs(q.hz - o.hz) < 2.5); if (h && (p[Math.round(h.hz / bw)] > h.db + 5 || Math.abs(h.hz - o.hz) < .4)) { o.hz = h.hz; o.db = h.db; } } // sävel hurinan päällä ei siirrä suodatinta
+    const was = this.hum; // a learned hum stays, even if the playing covers it for a moment
+    for (const o of out) { const h = was.find(q => Math.abs(q.hz - o.hz) < 2.5); if (h && (p[Math.round(h.hz / bw)] > h.db + 5 || Math.abs(h.hz - o.hz) < .4)) { o.hz = h.hz; o.db = h.db; } } // a note on top of the hum does not move the filter
     for (const h of was) if (this.time - h.seen < 12 && !out.some(o => Math.abs(o.hz - h.hz) < 2.5)) out.push({ hz: h.hz, db: h.db, seen: h.seen });
     out.sort((a, b) => b.db - a.db);
     const next = out.slice(0, 10), same = next.length === was.length && next.every(o => was.some(h => h.hz === o.hz));
@@ -243,7 +243,7 @@ class Engine {
       return { hz: o.hz, db: o.db, seen: o.seen, c, c1: rr * c, c2: rr * rr, b: (1 - rr * c + rr * rr) / (2 - c) };
     });
     this.swap = this.time;
-    for (const h of this.hum) h.x1 = h.x2 = h.y1 = h.y2 = 0; // esilämmitys, ettei suodattimen vaihto kuulu napsahduksena
+    for (const h of this.hum) h.x1 = h.x2 = h.y1 = h.y2 = 0; // warm-up, so that changing the filter is not heard as a click
     for (let i = 8192 - 4000; i < 8192; i++) { let v = this.raw[e + i]; for (const h of this.hum) { const y = h.b * (v - h.c * h.x1 + h.x2) + h.c1 * h.y1 - h.c2 * h.y2; h.x2 = h.x1; h.x1 = v; h.y2 = h.y1; h.y1 = y; v = y; } }
     }
     this.bg = new Float64Array(K + 2); for (let i = 0; i < K + 2; i++) { const v = Hh.map(q => q[i]).sort((a, b) => a - b); this.bg[i] = v[Math.floor(v.length * .25)]; }
@@ -256,7 +256,7 @@ class Engine {
     for (let i = 0; i < p.length; i++) p[i] = (re[i] * re[i] + im[i] * im[i]) * 16 / (len * len);
     return p;
   }
-  pitch() { // McLeodin normalisoitu neliöerotus
+  pitch() { // McLeod's normalized square difference
     const max = Math.ceil(this.fs / (this.low || 28)), W = 720, x = this.last(W + max + 2), min = Math.floor(this.fs / 420);
     let e0 = 0, e1; for (let i = 0; i < W; i++) e0 += x[i] * x[i]; e1 = e0;
     if (e0 / W < 1e-10) return null;
@@ -276,7 +276,7 @@ class Engine {
   frame() {
     if (this.n > 8192 && this.fi % 25 === 0) this.findHum();
     const f = { t: this.time }, S = this.spectrum(512, this.w512), bw = this.fs / 512;
-    if (this.clicks) for (let i = 1; i < 256; i++) { const c = CLICK.find(q => Math.abs(i * bw - q) < HOLE); if (c) { const n = Math.ceil(HOLE / bw) + 1, j = Math.round(c / bw); S[i] = i % 2 ? S[j - n] : S[j + n]; } } // klikin kaista korvataan naapureilla
+    if (this.clicks) for (let i = 1; i < 256; i++) { const c = CLICK.find(q => Math.abs(i * bw - q) < HOLE); if (c) { const n = Math.ceil(HOLE / bw) + 1, j = Math.round(c / bw); S[i] = i % 2 ? S[j - n] : S[j + n]; } } // the click band is replaced by its neighbours
     f.log = new Float64Array(256); let e = 0, hf = 0, lg = 0, c = 0;
     if (!this.nb) this.nb = Float64Array.from(S, v => Math.max(v, 1e-9));
     const lo = Math.round(1300 / bw), hi = Math.min(250, Math.round(5000 / bw));
@@ -292,35 +292,35 @@ class Engine {
     { const N = this.wLow.length, o = (this.n - 1) % this.H + 1 + this.H - N; let s = 0; for (let i = 0; i < N; i++) s += this.lowBuf[o + i] ** 2 * this.wLow[i]; f.low = dB(2 * s / N); }
     this.decide(); this.swell(); if (this.wait.length) this.births(f.t); this.sustain(f); this.settle(f.t);
   }
-  decide() { // aluke hyväksytään 60 ms viiveellä
+  decide() { // an onset is accepted with a 60 ms delay
     const F = this.frames, k = F.length - 7; if (k < 8) return;
-    const f = F[k]; let mean = 0; const a = Math.max(0, k - 40); const top = f.t - this.lastOn > .18 ? f.flux : Infinity; for (let i = a; i < k + 4; i++) mean += Math.min(F[i].flux, top); mean /= k + 4 - a; // hetkeä aiempi kova näppäys tai metronomin isku ei saa nostaa kynnystä niin, että seuraava näppäys hukkuu. Heti näppäyksen jälkeen raja pysyy tiukkana, jotta sama näppäys ei jakaudu kahdeksi
+    const f = F[k]; let mean = 0; const a = Math.max(0, k - 40); const top = f.t - this.lastOn > .18 ? f.flux : Infinity; for (let i = a; i < k + 4; i++) mean += Math.min(F[i].flux, top); mean /= k + 4 - a; // a hard pluck or a metronome tap a moment earlier must not raise the threshold so much that the next pluck is lost. Right after a pluck the limit stays strict, so that one pluck is not split in two
     let peak = f.flux > 3 && f.flux > 1.3 * mean; for (let i = k - 4; i <= k + 4; i++) if (F[i].flux > f.flux || (F[i].flux === f.flux && i < k)) peak = false;
     if (!peak || f.t - this.lastOn < .07) return;
-    // nousu tehona ennen aluketta ja sen jälkeen: soivan sävelen taso vain laskee, joten nousu kertoo uudesta näppäyksestä, vaikka se olisi hiljainen tai tumma
+    // rise in power before and after the onset: a ringing note only gets quieter, so a rise means a new pluck, even a quiet or dark one
     const pow = (i, j) => { let s = 0; for (let q = Math.max(0, i); q <= j; q++) s += 10 ** (F[q].db / 10); return dB(s / (j - Math.max(0, i) + 1)); }, up = pow(k + 2, k + 6) - pow(k - 11, k - 4);
     if (f.flux <= 9 || f.flux <= 1.8 * mean) { if (this.cur && up > -.5) { const soft = { t: Math.max(0, f.t - .02), up, flux: f.flux }; this.soft.push(soft); this.wait.push({ t: soft.t, soft }); } return; }
     const before = Math.max(F[k - 5].db, F[k - 4].db), after = Math.max(...F.slice(k, k + 7).map(q => q.db)), t = Math.max(0, f.t - .02);
     if (!F.slice(k, k + 7).some(q => q.on)) return;
     const rise = after - before;
     const hfRise = Math.max(...F.slice(k - 1, k + 5).map(q => q.hf)) - F[k - 5].hf;
-    if (rise > .4 && (!(Math.abs(f.t - this.swap) < .08) || hfRise > 6 || rise > 6)) { /* hurinasuodattimen vaihto nostaa tasoa vain vähän, oikea näppäys selvästi */ this.lastOn = f.t; this.births(f.t, t); this.trim(t); this.close(t); this.open(t, after, false); this.wait.push({ t, n: this.cur }); this.cur.rise = rise; this.cur.up = up; }
-    else if (hfRise > 10 && !(Math.abs(f.t - this.swap) < .08) && f.t - this.lastNoise > .15) { this.lastNoise = f.t; this.noise(t, 'kopsahdus', after); }
+    if (rise > .4 && (!(Math.abs(f.t - this.swap) < .08) || hfRise > 6 || rise > 6)) { /* changing the hum filter raises the level only a little, a real pluck raises it clearly */ this.lastOn = f.t; this.births(f.t, t); this.trim(t); this.close(t); this.open(t, after, false); this.wait.push({ t, n: this.cur }); this.cur.rise = rise; this.cur.up = up; }
+    else if (hfRise > 10 && !(Math.abs(f.t - this.swap) < .08) && f.t - this.lastNoise > .15) { this.lastNoise = f.t; this.noise(t, 'thump', after); }
   }
-  // Uusi näppäys voimakkuudesta: soiva sävel vain hiljenee, joten selvä nousu kuopan jälkeen on uusi näppäys, vaikka aluke hukkuisi metronomin iskuun
+  // A new pluck from loudness: a ringing note only gets quieter, so a clear rise after a dip is a new pluck, even if its onset is hidden by a metronome tap
   swell() {
     const F = this.frames, k = F.length - 14, c = this.cur; if (k < 14 || !c) return; const g = F[k].low;
-    for (let i = k - 6; i <= k + 4; i++) if (F[i].low < g || F[i].low === g && i < k) return; // kuopan pohja
-    const top = Math.max(...F.slice(k + 1, k + 9).map(q => q.low)), was = Math.max(...F.slice(k - 14, k).map(q => q.low)), up = top - g; let j = k; while (j < k + 8 && F[j].low < g + .5 * up) j++; const t = F[j].t - .03; // näppäyksen hetki: puolivälissä nousua
+    for (let i = k - 6; i <= k + 4; i++) if (F[i].low < g || F[i].low === g && i < k) return; // bottom of the dip
+    const top = Math.max(...F.slice(k + 1, k + 9).map(q => q.low)), was = Math.max(...F.slice(k - 14, k).map(q => q.low)), up = top - g; let j = k; while (j < k + 8 && F[j].low < g + .5 * up) j++; const t = F[j].t - .03; // moment of the pluck: halfway up the rise
     const peak = c.lows = Math.max(c.lows ?? -200, was);
-    const q = this.notes[this.notes.length - 2], sounds = c.midi !== null || c.p.length > 1 || q && q.p.length > 2 && c.t - (q.end ?? c.t) < .1; // huoneen kohinasta ei synny näppäyksiä
-    if (!sounds || top < peak - 12 || up < SWELL || was - g < 3 || top < was - 8 || F[k + 9].low < g + .6 * up || t - this.lastUp < .12 || Math.abs(t + .02 - this.lastOn) < .09 || Math.abs(F[k].t - this.swap) < .12) return; // yksittäinen kolahdus ei jää soimaan
+    const q = this.notes[this.notes.length - 2], sounds = c.midi !== null || c.p.length > 1 || q && q.p.length > 2 && c.t - (q.end ?? c.t) < .1; // room noise does not create plucks
+    if (!sounds || top < peak - 12 || up < SWELL || was - g < 3 || top < was - 8 || F[k + 9].low < g + .6 * up || t - this.lastUp < .12 || Math.abs(t + .02 - this.lastOn) < .09 || Math.abs(F[k].t - this.swap) < .12) return; // a single thump does not keep ringing
     this.lastUp = t; if (up < SPLIT) { this.soft.push({ t, up, flux: 0 }); return; }
     const lv = (c.lv || []).filter(v => v[0] > t), p = c.p.filter(v => v[0] > t + .06); this.trim(t); this.close(t); this.lastOn = Math.max(this.lastOn, t + .02); this.open(t, Math.max(-120, ...lv.map(v => v[1])), false); Object.assign(this.cur, { p, lv, rise: up, up, swell: true });
   }
-  // Mikä sävel näppäyksestä syntyi, vaikka vanha soi alla: verrataan taajuuksia juuri ennen aluketta ja sen jälkeen. Vain vahvistuneet osasävelet lasketaan, joten soiva kieli ei sotke.
-  // Palauttaa korkeuden m, varmuuden sure (0–1), eron seuraavaan eri säveleen lead ja uuden äänen osuuden share.
-  born(t, len = .17, from = t) { // from: vertailukohta ennen aiempaa alukketta, kun kaksi näppäystä tulee lähes yhtä aikaa
+  // Which note a pluck started, even while the old one rings: compares the spectrum just before the onset with the one after it. Only partials that got stronger count, so a ringing string does not interfere.
+  // Returns the pitch m, the certainty sure (0–1), the lead over the next different note, and the share of the new sound.
+  born(t, len = .17, from = t) { // from: reference point before an earlier onset, when two plucks come almost at the same time
     const at = s => Math.round(s * this.fs), L = at(len), a = at(t + .03), b = at(from - .015) - L, N = 4096, bw = this.fs / N, K = Math.ceil(680 / bw); if (a + L > this.n || b < 0 || b < this.n - this.H) return null;
     const e = (this.n - 1) % this.H + 1 + this.H, mag = from => { const re = new Float64Array(N), im = new Float64Array(N), o = e - (this.n - from); let s = 0; for (let i = 0; i < L; i++) { const w = .5 - .5 * Math.cos(2 * Math.PI * i / L); s += w; re[i] = this.buf[o + i] * w; } fft(re, im); return Float64Array.from({ length: K + 2 }, (_, k) => 2 * Math.hypot(re[k], im[k]) / s); };
     const A = mag(a), B = mag(b), D = A.map((v, k) => Math.max(0, v - Math.max(B[k - 1] || 0, B[k], B[k + 1] || 0))), P = []; let top = 0, all = 0; for (let k = Math.ceil(35 / bw); k < K; k++) { top = Math.max(top, D[k]); all = Math.max(all, A[k]); }
@@ -331,7 +331,7 @@ class Engine {
       let no = 0; for (let h = 2; h <= Math.min(6, 500 / f); h++) if (!got.has(h)) no++; const v = s / sum - .09 * no - (got.has(1) || got.has(2) ? 0 : .2); R.push([m, v]); if (v > best[1]) best = [m, v]; }
     const other = Math.max(...R.filter(q => Math.abs(((q[0] - best[0]) % 12 + 18) % 12 - 6) > .75).map(q => q[1])); return { m: best[0], sure: best[1], lead: best[1] - other, share: top / all, P, sum };
   }
-  // Kuuluuko näppäyksessä r (born) myös sävel m? Päällekkäisistä äänistä poistetaan ensin varmimman sävelen osasävelet, ja m:n pitää selittää loput paremmin kuin viereiset nauhat.
+  // Does pluck r (born) also contain note m? For overlapping sounds the partials of the most certain note are removed first, and m must explain the rest better than the neighbouring frets do.
   also(r, m) {
     const off = (p, m) => { const f = this.toHz(m), h = Math.max(1, Math.round(p.f / f)); return h > 10 ? [9, h] : [Math.abs(p.f - h * f * Math.sqrt(1 + 6e-5 * h * h)) / Math.max(2.5, .009 * p.f), h]; };
     const rest = r.P.filter(p => off(p, r.m)[0] > 1.5), sum = rest.reduce((s, p) => s + p.a, 0); if (sum < .25 * r.sum) return false;
@@ -339,21 +339,21 @@ class Engine {
     const best = [-.3, -.15, 0, .15, .3].map(d => fit(m + d)).sort((a, b) => b.v - a.v)[0], low = [1, 2, 3, 4, 5].filter(h => best.got.has(h)).length;
     return best.v > .55 && low >= 3 && (best.got.has(1) || best.got.has(2)) && [-2, -1, 1, 2].every(d => fit(m + d).v < best.v - .15);
   }
-  births(now, stop = Infinity) { // alukkeet, joista on kulunut tarpeeksi; stop: seuraava aluke katkaisee kuuntelun
+  births(now, stop = Infinity) { // onsets that are old enough; stop: the next onset ends the listening
     this.wait = this.wait.filter(q => {
       const len = Math.min(.17, stop - q.t - .04); if (now < q.t + .205 && stop === Infinity) return true; if (len < .09) return false; const r = this.born(q.t, len); if (!r) return false;
       const clear = r.m > 25.4 && r.sure > .4 && r.lead > .15 && r.share > .2, n = q.n, differs = m => Math.abs(((m - r.m) % 12 + 18) % 12 - 6) > .7;
-      if (n) { if (clear) { n.born = r; const m = n.m ?? (n.p.length >= 3 ? median(n.p.map(v => v[1])) : null); if (m === null) { n.fix = n.m = r.m; if (n.done) this.judge(this.notes.indexOf(n)); } else if (r.sure > .5 && r.lead > .2 && differs(m)) n.alt = r.m; /* kaksi säveltä soi: riffitreeni hyväksyy kumman tahansa */ } return false; }
-      const c = this.cur, m = c && (c.m ?? (c.p.length >= 3 ? median(c.p.filter(v => v[0] < q.t).map(v => v[1])) : null)); q.soft.born = r; // heikko aluke soivan sävelen päällä: uusi sävel, jos korkeus on selvästi eri
+      if (n) { if (clear) { n.born = r; const m = n.m ?? (n.p.length >= 3 ? median(n.p.map(v => v[1])) : null); if (m === null) { n.fix = n.m = r.m; if (n.done) this.judge(this.notes.indexOf(n)); } else if (r.sure > .5 && r.lead > .2 && differs(m)) n.alt = r.m; /* two notes ring: the riff trainer accepts either one */ } return false; }
+      const c = this.cur, m = c && (c.m ?? (c.p.length >= 3 ? median(c.p.filter(v => v[0] < q.t).map(v => v[1])) : null)); q.soft.born = r; // a weak onset on top of a ringing note: a new note if the pitch is clearly different
       if (clear && r.sure > .5 && r.lead > .2 && c && !Number.isNaN(m) && m !== null && c.t < q.t - .1 && differs(m)) { const p = c.p.filter(v => v[0] > q.t + .06), lv = c.lv.filter(v => v[0] > q.t); this.trim(q.t); this.close(q.t); this.open(q.t, Math.max(...lv.map(v => v[1])), false); Object.assign(this.cur, { p, lv, m: r.m, fix: r.m, born: r, up: q.soft.up, rise: 6 }); this.soft = this.soft.filter(s => s !== q.soft); }
       return false; });
   }
-  trim(t) { // aluke todetaan 60 ms myöhässä: uuden näppäyksen ääni ei saa jäädä edellisen sävelen piikiksi (sormi koskettaa kieltä juuri ennen näppäystä)
+  trim(t) { // an onset is detected 60 ms late: the sound of the new pluck must not remain as a peak of the previous note (the finger touches the string just before the pluck)
     const c = this.cur; if (!c || !c.lv) return; const old = c.lv.filter(q => q[0] <= t - .005); c.db = old.length ? Math.max(...old.map(q => q[1])) : c.db;
     c.p = c.p.filter(q => q[0] <= t); if (c.p.length < 3) c.midi = null;
   }
   open(t, db, legato) {
-    // aluke kuuluu säveleen, ei erilliseksi hälyksi
+    // the onset belongs to the note and is not a separate noise
     if (!legato) { this.cand = null; this.noises = this.noises.filter(n => Math.abs(n.t - t) > .09); }
     this.cur = { t, db, legato, p: [], hf: [], sc: [], flags: [], end: null, midi: null, done: false, peakT: t }; this.notes.push(this.cur); }
   noise(t, type, db) { const n = { t, type, db: Math.round(db) }; this.noises.push(n); return n; }
@@ -363,24 +363,24 @@ class Engine {
     if (f.hz && f.on && f.clar > .8 && age > .09) c.p.push([f.t, this.toMidi(f.hz)]);
     if (age > .15 && age < .4) c.hf.push(f.hf - f.db);
     if (c.midi === null && c.p.length >= 3) c.midi = Math.round(median(c.p.map(q => q[1])));
-    // sävel vaihtuu ilman uutta näppäystä: hammer-on, pull-off tai liuku
+    // the note changes without a new pluck: hammer-on, pull-off or slide
     const r = c.p.slice(-4);
     if (c.midi !== null && r.length === 4 && r.every(q => Math.abs(q[1] - c.midi) > .7 && Math.abs(q[1] - r[3][1]) < .3) && f.t - r[0][0] < .12) {
       const j = Math.abs(r[3][1] - c.midi);
-      if (j < 11.5 && r[0][0] - c.t > .13) { c.p.length -= 4; const t = r[0][0] - .06, F = this.frames, was = Math.max(...F.slice(-26, -14).map(q => q.db)); this.close(t); if (f.db < was - 10) return; /* vaimennuksen jäännös, ei uusi sävel */ this.open(t, f.db, true); this.cur.p = r; return; }
+      if (j < 11.5 && r[0][0] - c.t > .13) { c.p.length -= 4; const t = r[0][0] - .06, F = this.frames, was = Math.max(...F.slice(-26, -14).map(q => q.db)); this.close(t); if (f.db < was - 10) return; /* what is left after damping, not a new note */ this.open(t, f.db, true); this.cur.p = r; return; }
       if (r[0][0] - c.t <= .13) { c.p = r; c.midi = Math.round(r[3][1]); }
     }
     if (age > .44 && !c.poly) { c.poly = this.poly(c); }
     this.scrape(f);
-    // sävel soi niin kauan kuin sen korkeus kuuluu, vaikka taso painuisi huoneen kohinan tuntumaan
-    // ja kun sävel on tunnistettu, pelkkä kohina ei pidä sitä elossa: vaimennettu sävel loppuu heti
+    // a note rings for as long as its pitch is heard, even if the level sinks close to the room noise
+    // and once the note is recognized, noise alone does not keep it alive: a damped note ends at once
     const tone = f.hz && f.clar > .62 && c.midi !== null && Math.abs((this.toMidi(f.hz) - c.midi + 18) % 12 - 6) < .7 && f.db > c.db - 36;
-    if (tone) c.toneT = f.t; // pitkään pelkkää kohinaa: sävel on sammutettu
+    if (tone) c.toneT = f.t; // only noise for a long time: the note was damped
     if (c.midi !== null && c.toneT && f.t - c.toneT > .9) { this.close(c.toneT); return; }
     if (tone || (f.on && f.db >= c.db - (c.midi === null ? 32 : 20))) c.good = f.t; else if (f.t - (c.good ?? c.t) > .3 || f.db < c.db - 36) this.close((c.good ?? f.t) - .02);
   }
-  settle(now) { const c = this.cand; if (c && now - c.t > .2) { this.cand = null; this.noise(c.t, 'hankaus', c.hf); } }
-  scrape(f) { // laahaus- ja vinkaisuääni: korkea kohina kasvaa ilman näppäystä
+  settle(now) { const c = this.cand; if (c && now - c.t > .2) { this.cand = null; this.noise(c.t, 'scrape', c.hf); } }
+  scrape(f) { // scraping and squeaking: high noise grows without a pluck
     const F = this.frames, k = F.length - 1; if (k < 30 || f.t - this.swap < .12 || f.t - this.lastOn < .16 || f.t - this.lastNoise < .25) return;
     const ref = median(F.slice(k - 28, k - 8).map(q => q.hf)), now = F.slice(k - 4, k + 1);
     if (now.every(q => q.hf > ref + 9 && q.hf > Math.max(-72, this.floor - 4))) { this.lastNoise = f.t; this.cand = { t: f.t - .06, hf: f.hf }; }
@@ -390,16 +390,16 @@ class Engine {
     for (let i = Math.floor(35 / bw); i < 500 / bw; i++) if (S[i] > S[i - 1] && S[i] >= S[i + 1]) {
       const a = dB(S[i - 1]), b = dB(S[i]), c = dB(S[i + 1]); out.push({ hz: (i + .5 * (a - c) / (a - 2 * b + c)) * bw, db: b });
     }
-    const m = Math.max(...out.map(p => p.db)); const over = p => { // erottuuko taustasta
+    const m = Math.max(...out.map(p => p.db)); const over = p => { // does it stand out from the background
        if (!this.bg) return true; const i = Math.round(p.hz / (this.fs / 8192)); return p.db > Math.max(this.bg[i - 1], this.bg[i], this.bg[i + 1] || -200) + 12; };
     this.weak = out.filter(p => p.db > m - 30 && over(p)).map(p => p.hz);
     return out.filter(p => p.db > m - 18 && over(p)).sort((a, b) => a.hz - b.hz);
   }
-  poly(c) { // soiko samaan aikaan toinen sävel
+  poly(c) { // did another note ring at the same time
     const P = this.peaks(); if (!P.length) return [];
     const hz = c.midi !== null ? this.toHz(median(c.p.slice(-6).map(q => q[1]))) : P[0].hz, found = [];
     const fits = (p, f) => { const h = Math.max(1, Math.round(p / f)); return Math.abs(p - h * f) < Math.max(4.5, .02 * p); };
-    const own = p => p.hz < 160 && this.weak.some(w => Math.abs(w - 2 * p.hz) < Math.max(4, .03 * p.hz) && (c.midi === null || !fits(w, hz) || p.db > P[0].db - 6)); // oikealla sävelellä on myös yläsävel
+    const own = p => p.hz < 160 && this.weak.some(w => Math.abs(w - 2 * p.hz) < Math.max(4, .03 * p.hz) && (c.midi === null || !fits(w, hz) || p.db > P[0].db - 6)); // a real note also has an overtone
     for (const p of P) if (own(p) && !fits(p.hz, hz) && !found.some(m => fits(p.hz, this.toHz(m)))) found.push(this.toMidi(p.hz));
     if (c.midi === null) { found.unshift(this.toMidi(P[0].hz)); return found.length > 1 ? found : []; }
     return found;
@@ -413,11 +413,11 @@ class Engine {
     }
     this.tune(); this.judge(this.notes.length - 1);
   }
-  tune() { // koko basson yhteinen virepoikkeama; nimet lasketaan sen mukaan
+  tune() { // the tuning offset shared by the whole bass; note names are based on it
     const U = this.notes.filter(n => n.done && n.m && n.m < 56 && n.end - n.t > .3).slice(-16); if (U.length < 5) return;
     let c = 0, s = 0; for (const n of U) { c += Math.cos(2 * Math.PI * n.m); s += Math.sin(2 * Math.PI * n.m); }
     if (Math.hypot(c, s) / U.length < .8) return;
-    let o = Math.atan2(s, c) / (2 * Math.PI) * 100; if (o > 40) o -= 100; // kielet löystyvät useammin kuin kiristyvät
+    let o = Math.atan2(s, c) / (2 * Math.PI) * 100; if (o > 40) o -= 100; // strings go flat more often than sharp
     if (Math.abs(o) < 12) o = 0; if (Math.abs(o - this.offset) < 4) return;
     this.offset = Math.round(o); this.notes.forEach((n, i) => n.done && this.judge(i));
   }
@@ -433,10 +433,10 @@ class Engine {
   }
   name(m) { return noteName(Math.round(m - this.offset / 100)); }
   finish() { this.births(this.time, this.time + .01); this.settle(Infinity); this.close(this.time); }
-  events() { // kaikki huomiot aikajärjestyksessä
+  events() { // all findings in time order
     const o = [];
     for (const n of this.notes) if (n.done) for (const f of n.flags) o.push({ t: n.t, note: n.midi === null ? null : noteName(n.midi), text: f });
-    for (const n of this.noises) o.push({ t: n.t, note: null, text: n.type === 'hankaus' ? 'scrape or squeak' : 'thump' });
+    for (const n of this.noises) o.push({ t: n.t, note: null, text: n.type === 'scrape' ? 'scrape or squeak' : 'thump' });
     return o.sort((a, b) => a.t - b.t);
   }
   second(s) {
@@ -444,12 +444,12 @@ class Engine {
       const nm = n.midi === null ? (n.done ? '?' : '…') : noteName(n.midi);
       return `${nm} @${n.t.toFixed(2)} ${n.done ? Math.round((n.end - n.t) * 1000) + 'ms' : 'ringing'} ${Math.round(n.db)}dB${n.cents ? ` ${n.cents > 0 ? '+' : ''}${n.cents}c` : ''}${n.legato ? ' legato' : ''}${n.flags.length ? ' [' + n.flags.join('; ') + ']' : ''}`;
     });
-    for (const n of this.noises) if (Math.floor(n.t) === s) a.push(`(${n.type === 'hankaus' ? 'scrape' : 'thump'} @${n.t.toFixed(2)})`);
+    for (const n of this.noises) if (Math.floor(n.t) === s) a.push(`(${n.type === 'scrape' ? 'scrape' : 'thump'} @${n.t.toFixed(2)})`);
     const ring = this.notes.some(n => n.t < s && (n.end ?? Infinity) > s);
     return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}  ${a.join(' | ') || (ring ? '(previous still ringing)' : '(quiet)')}`;
   }
   text(from = 0, to = Math.ceil(this.time)) { const o = []; for (let s = Math.floor(from); s < to; s++) o.push(this.second(s)); return o.join('\n'); }
-  timing(from = 0) { // tasaisin jako, johon alukkeet osuvat
+  timing(from = 0) { // the most even subdivision that the onsets fit
     const T = this.notes.filter(n => n.t >= from && !n.legato && n.midi !== null).map(n => n.t); if (T.length < 8) return null;
     const sc = p => { let c = 0, s = 0; for (const t of T) { c += Math.cos(2 * Math.PI * t / p); s += Math.sin(2 * Math.PI * t / p); } return [Math.hypot(c, s) / T.length, Math.atan2(s, c)]; };
     const C = []; for (let bpm = 40; bpm <= 640; bpm *= 1.0015) C.push([60 / bpm, sc(60 / bpm)[0]]);
@@ -469,40 +469,40 @@ class Engine {
       'Findings: ' + (Object.entries(g).map(q => q[0] + ' ' + q[1]).join(', ') || 'none')].filter(Boolean).join('\n');
   }
 }
-// Metronomin korva: naksu soi 7,5-8,5 kHz:ssä, jota sävelanalyysi ei kuule, ja tämä mittaa milloin se tuli mikrofoniin
-const RISE = [.0028, .00405]; // mitattu: kuinka paljon verhon nousu näkyy myöhässä klikissä ja klokissa
+// The metronome's ear: the tick rings at 7.5–8.5 kHz, which the note analysis does not hear, and this measures when it reached the microphone
+const RISE = [.0028, .00405]; // measured: how late the rise of the envelope appears in the click and in the clock
 class ClickEar {
   constructor(sr) { this.ok = sr >= 8000; this.sr = sr; this.w = Math.round(sr * .01); this.hop = Math.round(sr * .0025); this.c = [...CLICK, 1200, 2000, 2800].map(f => 2 * Math.cos(2 * Math.PI * f / sr)); this.win = Float64Array.from({ length: this.w }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * (i + .5) / this.w)); this.q = new Float64Array(0); this.p = [[], []]; this.first = 0; }
   push(x) {
     if (!this.ok) return; const a = new Float64Array(this.q.length + x.length); a.set(this.q); a.set(x, this.q.length); let i = 0;
-    for (; i + this.w <= a.length; i += this.hop) { const P = this.c.map(c => { let u = 0, v = 0; for (let k = 0; k < this.w; k++) { const s = a[i + k] * this.win[k] + c * u - v; v = u; u = s; } return u * u + v * v - c * u * v; }); this.p[0].push(Math.max(0, P[0] - 2 * (P[3] + P[4]))); this.p[1].push(Math.max(0, P[1] - 2 * (P[2] + P[3]))); } // leveä kohina (näppäys, hankaus) pois vertailukaistoilla
+    for (; i + this.w <= a.length; i += this.hop) { const P = this.c.map(c => { let u = 0, v = 0; for (let k = 0; k < this.w; k++) { const s = a[i + k] * this.win[k] + c * u - v; v = u; u = s; } return u * u + v * v - c * u * v; }); this.p[0].push(Math.max(0, P[0] - 2 * (P[3] + P[4]))); this.p[1].push(Math.max(0, P[1] - 2 * (P[2] + P[3]))); } // wide noise (pluck, scrape) is removed with the reference bands
     this.q = a.slice(i); if (this.p[0].length > 24000) { for (const p of this.p) p.splice(0, 8000); this.first += 8000; }
   }
   t(i) { return ((i + this.first) * this.hop + this.w / 2) / this.sr; }
-  check(times, period, kinds) { // times: odotetut hetket äänen ajassa, kinds: 0 klik, 1 klok; palauttaa yhteisen viiveen ja hajonnan (s)
+  check(times, period, kinds) { // times: expected moments in audio time, kinds: 0 click, 1 clock; returns the shared delay and the spread (s)
     if (!this.ok || times.length < 3) return null; const D = [], span = Math.min(.5, .8 * period);
     times.forEach((e, n) => {
       const p = this.p[kinds[n]], a = Math.max(0, Math.round((e - .1) * this.sr / this.hop) - this.first), b = Math.round((e + span) * this.sr / this.hop) - this.first; if (b > p.length || b - a < 20) return;
       const w = p.slice(a, b), pk = Math.max(...w), floor = 16 * median(w) + 1e-9; if (pk < floor) { D.push([]); return; }
       const c = []; for (let i = 1; i < w.length - 1; i++) if (w[i] >= w[i - 1] && w[i] > w[i + 1] && w[i] > floor && w[i] > .02 * pk) { let j = i; while (j > 0 && w[j - 1] > .25 * w[i]) j--; const g = j ? (.25 * w[i] - w[j - 1]) / (w[j] - w[j - 1]) - 1 : 0; c.push({ d: this.t(a + j + g) - e - RISE[kinds[n]], n, l: dB(w[i]), k: kinds[n] }); }
-      D.push(c); // näppäyskin voi soida samalla kaistalla: kaikki ehdokkaat talteen, yhteinen viive ratkaisee
+      D.push(c); // a pluck can also sound in the same band: keep every candidate, the shared delay decides
     });
-    let best = []; // metronomi toistuu samalla viiveellä ja samalla voimakkuudella, soitto ei
+    let best = []; // the metronome repeats with the same delay and the same loudness, playing does not
     for (const o of D.flat()) { const g = D.map(c => c.reduce((m, q) => !m || Math.abs(q.d - o.d) < Math.abs(m.d - o.d) ? q : m, null)).filter(q => q && Math.abs(q.d - o.d) < .012); const L = [0, 1].map(k => { const v = g.filter(q => q.k === k).map(q => q.l); return v.length ? median(v) : 0; }), h = g.filter(q => Math.abs(q.l - L[q.k]) < 3); if (h.length > best.length) best = h; }
     if (best.length < 3) return { heard: best.length, of: D.length, ok: false };
-    // Selaimen mikrofoni hukkaa välillä 3–12 ms ääntä, jolloin kaikki sen jälkeen kuuluu liian aikaisin. Seurataan viivettä klikki klikiltä, jotta hyppykohdan jälkeisetkin löytyvät.
+    // The browser's microphone sometimes loses 3–12 ms of sound, and everything after that is heard too early. The delay is followed click by click, so that the clicks after a jump are found too.
     const lev = [0, 1].map(k => median(best.filter(q => q.k === k).map(q => q.l))), at = []; best.forEach(q => at[q.n] = q);
     const grow = (n, p) => { if (!at[n] && at[p]) { const q = (D[n] || []).filter(q => Math.abs(q.d - at[p].d) < .014 && Math.abs(q.l - lev[q.k]) < 3).sort((a, b) => Math.abs(a.d - at[p].d) - Math.abs(b.d - at[p].d))[0]; if (q) at[n] = q; } };
     for (let n = 1; n < D.length; n++) grow(n, n - 1); for (let n = D.length - 2; n >= 0; n--) grow(n, n + 1);
     const a = at.filter(Boolean), pair = []; for (let i = 1; i < a.length; i++) if (a[i].n === a[i - 1].n + 1 && a[i].k !== a[i - 1].k) pair.push((a[i].d - a[i - 1].d) * (a[i].k ? 1 : -1));
-    const bias = pair.length > 4 ? median(pair) : 0, d = a.map(q => q.d - (Math.abs(bias) < .0015 ? (q.k ? bias / 2 : -bias / 2) : 0)); // huone värittää klikin ja klokin hieman eri tavalla
-    const seg = [[0]], mid = g => median(g.map(i => d[i])); for (let i = 1; i < d.length; i++) { const m = mid(seg[seg.length - 1]), z = d[i] - m, y = i + 1 < d.length ? d[i + 1] - m : 0; if (Math.abs(z) > .0018 && z * y > 0 && Math.abs(y) > .0018) seg.push([i]); else seg[seg.length - 1].push(i); } // hyppy vain, kun seuraavakin klikki on siirtynyt samaan suuntaan; yksittäinen heitto jää näkyviin
+    const bias = pair.length > 4 ? median(pair) : 0, d = a.map(q => q.d - (Math.abs(bias) < .0015 ? (q.k ? bias / 2 : -bias / 2) : 0)); // the room colours the click and the clock a little differently
+    const seg = [[0]], mid = g => median(g.map(i => d[i])); for (let i = 1; i < d.length; i++) { const m = mid(seg[seg.length - 1]), z = d[i] - m, y = i + 1 < d.length ? d[i + 1] - m : 0; if (Math.abs(z) > .0018 && z * y > 0 && Math.abs(y) > .0018) seg.push([i]); else seg[seg.length - 1].push(i); } // a jump only when the next click has moved in the same direction too; a single deviation stays visible
     const all = d.map((_, i) => i), delay = mid(all), rms = f => Math.sqrt(d.reduce((s, v, i) => s + (v - f(i)) ** 2, 0) / d.length), own = i => mid(seg.find(g => g.includes(i)));
     const steps = seg.map((g, i) => ({ from: i ? (times[a[g[0]].n] + times[a[g[0] - 1].n]) / 2 + delay : -Infinity, shift: mid(g) - delay })), skipped = seg.slice(1).reduce((s, g, i) => s + Math.abs(mid(g) - mid(seg[i])), 0);
     return { heard: a.length, of: D.length, delay, spread: rms(own), raw: rms(() => delay), steps, skipped, warp: t => { let z = 0; for (const q of steps) if (t >= q.from) z = q.shift; return t - z; }, ok: a.length >= Math.max(3, .75 * D.length) };
   }
 }
-// Nauhoituksen voimakkuus. autoGain: paljonko (dB) soitto pitää nostaa, jotta se kuuluu hyvin; mitataan vain soivien sävelten kohdalta, ei tauoista.
+// Recording loudness. autoGain: how much (dB) the playing must be raised to be heard well; measured only where notes ring, not in the pauses.
 const LOUD = -17, MAXGAIN = 40;
 function autoGain(slice, notes, len) {
   const L = [], all = notes.filter(n => n.m || n.midi), step = Math.max(1, Math.floor(all.length / 200)), rms = (a, b) => { const x = slice(a, b); let s = 0; for (const v of x) s += v * v; return 10 * Math.log10(s / Math.max(1, x.length) + 1e-12); };
@@ -510,7 +510,7 @@ function autoGain(slice, notes, len) {
   if (L.length < 3) { L.length = 0; const h = Math.max(.1, len / 300); for (let t = 0; t + .1 <= len; t += h) L.push(rms(t, t + .1)); L.sort((a, b) => a - b); L.splice(0, Math.floor(L.length * .8)); }
   if (!L.length) return 0; const m = median(L); return m < -85 ? 0 : Math.round(Math.max(0, Math.min(MAXGAIN, LOUD - m)) * 2) / 2;
 }
-// Nosto ja pehmeä rajoitin: kovat piikit painetaan alas ennakoiden, joten ääni ei säröydy. Tulos on sama riippumatta siitä, missä paloissa se lasketaan.
+// Gain and soft limiter: hard peaks are pressed down ahead of time, so the sound does not distort. The result is the same whatever pieces it is computed in.
 function boost(slice, sr, a, b, db) {
   const B = Math.round(sr * .005), P = 12, g = 10 ** (db / 20), i0 = Math.max(0, Math.floor(a * sr)), first = Math.floor(i0 / B) - P, x0 = Math.max(0, first * B), x = slice(x0 / sr + 1e-9, b + (P + 1) * B / sr), n = Math.max(0, Math.min(x.length - (i0 - x0), Math.floor(b * sr) - i0)), K = Math.ceil((i0 + n) / B) - first + P + 1;
   const need = new Float64Array(K).fill(1); for (let k = 0; k < K; k++) { let p = 0; for (let i = Math.max(0, (first + k) * B - x0), z = Math.min(x.length, (first + k + 1) * B - x0); i < z; i++) p = Math.max(p, Math.abs(x[i])); need[k] = Math.min(1, .89 / (p * g + 1e-9)); }
@@ -518,7 +518,7 @@ function boost(slice, sr, a, b, db) {
   const y = new Float32Array(n); for (let i = 0; i < n; i++) { const q = (i0 + i) / B - first - .5, k = Math.floor(q), f = q - k; y[i] = Math.max(-1, Math.min(1, x[i0 - x0 + i] * g * (env[k] * (1 - f) + (env[k + 1] ?? env[k]) * f))); }
   return y;
 }
-// IMA ADPCM: 4 bittiä näytettä kohden, neljäsosa 16-bittisestä. Jokainen pala alkaa omasta alkutilastaan (p, s).
+// IMA ADPCM: 4 bits per sample, a quarter of 16-bit. Every piece starts from its own initial state (p, s).
 const STEP = [7]; while (STEP.length < 89) STEP.push(Math.min(32767, Math.max(STEP[STEP.length - 1] + 1, Math.floor(STEP[STEP.length - 1] * 1.1 + .5)))); const IDX = [-1, -1, -1, -1, 2, 4, 6, 8];
 const code = (st, q) => { const d = STEP[st.s]; let v = d >> 3; if (q & 4) v += d; if (q & 2) v += d >> 1; if (q & 1) v += d >> 2; st.p = Math.max(-32768, Math.min(32767, st.p + (q & 8 ? -v : v))); st.s = Math.max(0, Math.min(88, st.s + IDX[q & 7])); };
 function pack(x) {
@@ -530,27 +530,27 @@ function unpack(d) {
   if (d.pcm16) { const p = atob(d.pcm16), x = new Float32Array(p.length >> 1); for (let i = 0; i < x.length; i++) x[i] = ((p.charCodeAt(2 * i) | p.charCodeAt(2 * i + 1) << 8) << 16 >> 16) / 32767; return x; }
   const t = atob(d.ima), st = { p: d.p, s: d.s }, x = new Float32Array(d.n); for (let i = 0; i < d.n; i++) { const c = t.charCodeAt(i >> 1); code(st, i & 1 ? c >> 4 : c & 15); x[i] = st.p / 32767; } return x;
 }
-// Kuuntelun puhdistus: soitettujen sävelten taajuudet (perus- ja yläsävelet) jäävät, humina, kolinat, hankaus ja metronomin klikit vaimenevat.
-// Muuttaa vain kuultavaa ääntä. Arvostelu ja tallenne käyttävät alkuperäistä. Palauttaa noin 12 kHz:n taajuudella x: pelkät sävelet, live: koko soitto kolinoineen ilman tasaista huminaa, dry: alkuperäinen, josta on poistettu vain metronomi. Kuuntelu sekoittaa nämä.
+// Cleaning for listening: the frequencies of the played notes (fundamentals and overtones) stay; hum, thumps, scraping and metronome clicks are turned down.
+// Changes only what is heard. Grading and the recording use the original. Returns, at about 12 kHz, x: the notes alone, live: all the playing with its noises but without the steady hum, dry: the original with only the metronome removed. Playback mixes these.
 const QUIET = .045, CLEAN = 2048, CHOP = 256;
 function clean(x, sr, notes) {
-  const e = new Engine(sr); e.clicks = true; e.rec = []; for (let i = 0; i < x.length; i += 4096) e.push(x.subarray(i, i + 4096)); e.finish(); // sama harvennus kuin analyysissä
+  const e = new Engine(sr); e.clicks = true; e.rec = []; for (let i = 0; i < x.length; i += 4096) e.push(x.subarray(i, i + 4096)); e.finish(); // same decimation as in the analysis
   const fs = e.fs, y = e.rec, n = y.length, N = CLEAN, H = N / 2 + 1, bw = fs / N, w = hann(N), F = Math.ceil((n + N) / CHOP), out = new Float32Array(n), live = new Float32Array(n), dry = Float32Array.from(y); if (n < N) return { x: dry, live: dry, dry, fs };
-  // sävelet: alku, loppu ja korkeuden kulku
+  // notes: start, end and the course of the pitch
   const loud = median((notes || e.notes).filter(q => q.p.length > 2 && !q.legato).map(q => q.db)), L = (notes || e.notes).filter(q => q.p.length > 1 && q.db > loud - 20).map(q => { const m = q.m ?? median(q.p.map(v => v[1])); return { t: q.t, end: q.end ?? q.t + .5, m, p: q.p.filter(v => Math.abs(v[1] - m) < 1), j: 0, hard: !q.legato, wild: q.p.length < 5 && Math.max(...q.p.map(v => v[1])) - Math.min(...q.p.map(v => v[1])) > 1 }; }).filter(q => q.m < 60).sort((a, b) => a.t - b.t);
   const re = new Float64Array(N), im = new Float64Array(N);
   const spec = f => { const o = f * CHOP - N / 2; re.fill(0); im.fill(0); for (let i = 0; i < N; i++) { const k = o + i; if (k >= 0 && k < n) re[i] = y[k] * w[i]; } fft(re, im); };
   const mags = []; for (let f = 0; f < F; f++) { spec(f); const m = new Float32Array(H); for (let k = 0; k < H; k++) m[k] = Math.hypot(re[k], im[k]); mags.push(m); }
-  // taustan taso taajuuksittain: hetkistä, jolloin mikään sävel ei soi, tai muuten hiljaisimmista
+  // background level by frequency: from moments when no note rings, or otherwise from the quietest ones
   const idle = []; for (let f = 0; f < F; f++) { const t = f * CHOP / fs; if (t > .1 && t < n / fs - .1 && !L.some(q => t > q.t - .1 && t < q.end + .35)) idle.push(f); }
   const pick = idle.length >= 12 ? idle : mags.map((_, f) => f), at = idle.length >= 12 ? .6 : .1, step = Math.max(1, Math.floor(pick.length / 240)), floor = new Float32Array(H);
   for (let k = 0; k < H; k++) { const a = []; for (let i = 0; i < pick.length; i += step) a.push(mags[pick[i]][k]); a.sort((p, q) => p - q); floor[k] = a[Math.floor(a.length * at)]; }
-  // sävelen loppu: analyysi päättää sävelen, kun se hiljenee, mutta kuuntelussa se saa soida niin kauan kuin yläsävelet erottuvat taustasta
-  const bins = (f, f0) => { const c = [], d = []; for (let h = 1; h <= 8; h++) { const k = Math.round(h * f0 / bw), z = Math.round((h + .5) * f0 / bw); if (z + 1 >= H) break; c.push(Math.max(mags[f][k - 1], mags[f][k], mags[f][k + 1]) / (floor[k] + 1e-9)); d.push(Math.max(mags[f][k - 1], mags[f][k], mags[f][k + 1]) / (mags[f][z] + 1e-9)); } return [c.sort((a, b) => b - a)[2] ?? 0, median(d)]; }; // [erottuu taustasta, on sävel eikä kohinaa]
-  for (let i = L.length - 1; i >= 0; i--) { const q = L[i], v = []; q.f0 = e.toHz(q.m); for (let f = Math.ceil((q.t + .03) * fs / CHOP); f < F && f * CHOP / fs < Math.max(q.t + .1, q.end - .03); f++) v.push(bins(f, q.f0)[1]); if (v.length && median(v) < 1.8 || q.wild) L.splice(i, 1); } // raapaisu, jolle analyysi arvasi korkeuden
+  // end of a note: the analysis ends a note when it gets quiet, but in playback it may ring for as long as its overtones stand out from the background
+  const bins = (f, f0) => { const c = [], d = []; for (let h = 1; h <= 8; h++) { const k = Math.round(h * f0 / bw), z = Math.round((h + .5) * f0 / bw); if (z + 1 >= H) break; c.push(Math.max(mags[f][k - 1], mags[f][k], mags[f][k + 1]) / (floor[k] + 1e-9)); d.push(Math.max(mags[f][k - 1], mags[f][k], mags[f][k + 1]) / (mags[f][z] + 1e-9)); } return [c.sort((a, b) => b - a)[2] ?? 0, median(d)]; }; // [stands out from the background, is a note and not noise]
+  for (let i = L.length - 1; i >= 0; i--) { const q = L[i], v = []; q.f0 = e.toHz(q.m); for (let f = Math.ceil((q.t + .03) * fs / CHOP); f < F && f * CHOP / fs < Math.max(q.t + .1, q.end - .03); f++) v.push(bins(f, q.f0)[1]); if (v.length && median(v) < 1.8 || q.wild) L.splice(i, 1); } // a scrape for which the analysis guessed a pitch
   L.forEach((q, i) => { const next = L.slice(i + 1).find(v => v.hard && v.t > q.t + .1)?.t ?? n / fs; let f = Math.ceil(q.end * fs / CHOP), z = 0; while (f < F && f * CHOP / fs < next && z < 3) { const [s, v] = bins(f, q.f0); z = s > 3 && v > 2 ? 0 : z + 1; f++; } if (z < 3 || f > q.end * fs / CHOP + 3) q.end = Math.max(q.end, Math.min(next, (f - z) * CHOP / fs)); });
   const tone = Float32Array.from({ length: H }, (_, k) => { const f = k * bw; return (f < 30 ? 0 : f < 38 ? (f - 30) / 8 : 1) * (1 + .5 / (1 + (f / 260) ** 4)) / Math.sqrt(1 + (f / 1500) ** 6); });
-  // Metronomi: mikrofoni kuulee klikin ja klokin kaiuttimista. Lyhyt, kapea ja selvästi naapurikaistoja voimakkaampi isku korvataan sillä, mitä samalla kaistalla kuuluu iskujen välissä.
+  // Metronome: the microphone hears the click and the clock from the speakers. A short, narrow tap that is clearly louder than its neighbouring bands is replaced by what is heard in the same band between the taps.
   const K0 = Math.ceil(1100 / bw), K1 = Math.min(H - 2, Math.floor(3500 / bw)), tock = new Uint8Array(F), top = (f, a, b) => { let v = 0; for (let k = Math.ceil(a / bw); k * bw <= b; k++) v = Math.max(v, mags[f][k]); return v; };
   for (let f = 0; f < F; f++) for (const c of CLICK) { const v = top(f, c * .95, c * 1.05); let q = 0; for (let k = Math.ceil(c * .95 / bw); k * bw <= c * 1.05; k++) q = Math.max(q, floor[k]); if (v > 8 * q && v > 5 * Math.max(top(f, c * .72, c * .78), top(f, c * 1.24, c * 1.3)) && v > 4 * Math.min(top(Math.max(0, f - 14), c * .95, c * 1.05), top(Math.min(F - 1, f + 14), c * .95, c * 1.05))) for (let j = Math.max(0, f - 3); j <= Math.min(F - 1, f + 9); j++) tock[j] = 1; }
   const hush = f => { const c = new Float32Array(H).fill(1), near = []; for (let j = 1; j < 40 && near.length < 8; j++) for (const i of [f - j, f + j]) if (i >= 0 && i < F && !tock[i]) near.push(i); for (let k = K0; k <= K1; k++) { const v = near.length > 2 ? median(near.map(i => mags[i][k])) : 0; c[k] = Math.min(1, Math.max(v, floor[k]) / (mags[f][k] + 1e-12)); } return c; };
@@ -560,38 +560,38 @@ function clean(x, sr, notes) {
     for (const q of L) { if (q.t > t + .09) break; if (t > q.end + .3) continue;
       while (q.j < q.p.length - 1 && q.p[q.j + 1][0] <= t) q.j++; const f0 = e.toHz(q.p.length ? q.p[q.j][1] : q.m), near = Math.abs(t - q.t) < .1, fade = (t > q.end ? Math.max(0, 1 - (t - q.end) / .3) : t < q.t - .02 ? .5 : 1) * (near ? 1 : Math.min(1, (bins(f, f0)[1] / 2.5) ** 2));
       for (let h = 1; h * f0 < 1450; h++) { const c = h * f0 * Math.sqrt(1 + 6e-5 * h * h), half = Math.max(1.6 * bw, .012 * c), a = Math.max(1, Math.floor((c - 2.2 * half) / bw)), b = Math.min(H - 1, Math.ceil((c + 2.2 * half) / bw)); for (let k = a; k <= b; k++) { const d = Math.abs(k * bw - c) / half, v = fade * (d < 1 ? 1 : Math.max(0, 1 - (d - 1) / 1.2)); if (v > g[k]) g[k] = v; } }
-      if (q.hard && Math.abs(t - q.t - .02) < .045) for (let k = 1; k * bw < 900; k++) g[k] = Math.max(g[k], .3); // näppäyksen alku jää kuuluviin
+      if (q.hard && Math.abs(t - q.t - .02) < .045) for (let k = 1; k * bw < 900; k++) g[k] = Math.max(g[k], .3); // the start of the pluck stays audible
     }
     const ring = []; for (let k = Math.ceil(35 / bw); k * bw < 700; k++) if (m[k] > 6 * floor[k] && m[k] >= m[k - 1] && m[k] >= m[k + 1] && m[k] > 3 * Math.min(m[k - 4], m[k + 4])) { let z = 0; for (let j = Math.max(0, f - 4); j <= Math.min(F - 1, f + 4); j++) if (mags[j][k] > .6 * m[k] && mags[j][k] < 1.7 * m[k]) z++; if (z >= 7) ring.push(k); }
-    if (ring.length > 1) for (const k of ring) for (let j = -2; j <= 2; j++) g[k + j] = Math.max(g[k + j], j * j < 4 ? .7 : .35); // tasaisena soiva kieli kuuluu, vaikka analyysi ei laskenut sitä säveleksi
+    if (ring.length > 1) for (const k of ring) for (let j = -2; j <= 2; j++) g[k + j] = Math.max(g[k + j], j * j < 4 ? .7 : .35); // a steadily ringing string is heard, even if the analysis did not count it as a note
     const fresh = L.some(q => t > q.t - .06 && t < q.t + .13);
     for (let k = 1; k < H; k++) {
-      if (g[k] > QUIET) { const s = Math.max(0, 1 - (1.4 * floor[k] / (m[k] + 1e-12)) ** 2); g[k] *= Math.max(.12, Math.sqrt(s)); // tasainen humina pois myös sävelten alta
-        if (!fresh && g[k] > .2) { tmp.length = 0; for (let j = Math.max(0, f - R); j <= Math.min(F - 1, f + R); j++) tmp.push(mags[j][k]); tmp.sort((a, b) => a - b); const mid = tmp[tmp.length >> 1]; if (m[k] > 1.6 * mid) g[k] *= Math.max(.1, 1.6 * mid / m[k]); } } // kolahdus kesken sävelen: hetkellinen piikki alas
+      if (g[k] > QUIET) { const s = Math.max(0, 1 - (1.4 * floor[k] / (m[k] + 1e-12)) ** 2); g[k] *= Math.max(.12, Math.sqrt(s)); // the steady hum is removed under the notes too
+        if (!fresh && g[k] > .2) { tmp.length = 0; for (let j = Math.max(0, f - R); j <= Math.min(F - 1, f + R); j++) tmp.push(mags[j][k]); tmp.sort((a, b) => a - b); const mid = tmp[tmp.length >> 1]; if (m[k] > 1.6 * mid) g[k] *= Math.max(.1, 1.6 * mid / m[k]); } } // a thump during a note: press the momentary peak down
       g[k] = Math.max(QUIET, g[k], old[k] * .55);
     }
     const l = new Float32Array(H).fill(.15); for (let k = 1; k < H - 1; k++) { const a = (m[k - 1] + m[k] + m[k + 1]) / 3, b = (floor[k - 1] + floor[k] + floor[k + 1]) / 3; l[k] = Math.max(.15, g[k], old2[k] * .6, Math.sqrt(Math.max(0, 1 - (1.6 * b / (a + 1e-12)) ** 2))); }
     old = g; old2 = l; const c = tock[f] ? hush(f) : null;
     if (c) { spec(f); for (let k = 0; k < H; k++) { const v = 1 - c[k]; re[k] *= v; im[k] *= v; if (k && k < N / 2) { re[N - k] = re[k]; im[N - k] = -im[k]; } } for (let i = 0; i < N; i++) im[i] = -im[i]; fft(re, im); const o = f * CHOP - N / 2; for (let i = 0; i < N; i++) if (o + i >= 0 && o + i < n) dry[o + i] -= re[i] * w[i] / N / (.375 * N / CHOP); }
-    spec(f); for (let k = 0; k < H; k++) { const v = g[k] * tone[k] * (c ? c[k] : 1), u = l[k] * tone[k] * (c ? c[k] : 1), a = re[k], b = im[k]; re[k] = v * a - u * b; im[k] = v * b + u * a; if (k && k < N / 2) { re[N - k] = v * a + u * b; im[N - k] = u * a - v * b; } } // kaksi todellista ääntä samassa muunnoksessa
+    spec(f); for (let k = 0; k < H; k++) { const v = g[k] * tone[k] * (c ? c[k] : 1), u = l[k] * tone[k] * (c ? c[k] : 1), a = re[k], b = im[k]; re[k] = v * a - u * b; im[k] = v * b + u * a; if (k && k < N / 2) { re[N - k] = v * a + u * b; im[N - k] = u * a - v * b; } } // two real signals in one transform
     for (let i = 0; i < N; i++) im[i] = -im[i]; fft(re, im); const o = f * CHOP - N / 2; for (let i = 0; i < N; i++) { const k = o + i; if (k >= 0 && k < n) { const c = w[i] / N / (.375 * N / CHOP); out[k] += re[i] * c; live[k] -= im[i] * c; } }
   }
   return { x: out, live, dry, fs };
 }
-// Viritysmittarin lukema otetaan vain sävelen tasaisesta keskikohdasta. Lukemat odottavat 0,3 s, ja jos kieli sammutetaan sinä aikana, ne hylätään, joten sammutus ei heitä mittaria.
+// The tuner reading is taken only from the steady middle of a note. Readings wait 0.3 s, and if the string is damped in that time they are dropped, so damping does not move the meter.
 class Tuner {
   constructor() { this.at = -1; this.ring = false; this.lo = 0; this.peak = -99; this.L = []; this.wait = []; this.good = []; this.hz = null; }
   start(t, l) { this.ring = true; this.t0 = t; this.peak = l; this.wait = []; this.good = []; this.odd = 0; }
   end(l) { this.ring = false; this.lo = l; this.wait = []; }
-  push(f) { // palauttaa true, kun this.hz on uusi luotettava lukema
+  push(f) { // returns true when this.hz is a new reliable reading
     this.at = f.t; const L = this.L; L.push({ t: f.t, db: f.db }); while (L[0].t < f.t - .45) L.shift();
     const top = (a, b) => { let m = -120; for (const q of L) if (q.t > a && q.t <= b) m = Math.max(m, q.db); return m; }, now = top(f.t - .08, f.t), was = top(f.t - .38, f.t - .3);
     if (!this.ring) { this.lo = Math.min(this.lo, now); if (f.on && now > this.lo + 8) this.start(f.t, now); return false; }
-    if (now > was + 6 && f.t > this.t0 + .4) this.start(f.t, now); // uusi näppäys päälle
+    if (now > was + 6 && f.t > this.t0 + .4) this.start(f.t, now); // a new pluck on top
     this.peak = Math.max(this.peak, now); if (!f.on || now < this.peak - 22 || f.t > this.t0 + .55 && now < was - 7) { this.end(now); return false; }
     if (f.hz && f.clar > .9 && f.t > this.t0 + .15) this.wait.push({ t: f.t, hz: f.hz }); let fresh = false;
     while (this.wait.length && this.wait[0].t < f.t - .3) {
-      const { hz } = this.wait.shift(), g = this.good; if (g.length && Math.abs(Math.log2(hz / g[g.length - 1])) > .06) { if (++this.odd < 5) continue; g.length = 0; } // yksittäinen harha ei siirrä mittaria, uusi sävel siirtää
+      const { hz } = this.wait.shift(), g = this.good; if (g.length && Math.abs(Math.log2(hz / g[g.length - 1])) > .06) { if (++this.odd < 5) continue; g.length = 0; } // a single stray reading does not move the meter, a new note does
       this.odd = 0; g.push(hz); if (g.length > 17) g.shift(); if (g.length > 5) { const s = [...g].sort((a, b) => a - b), k = s.length >> 2; this.hz = s.slice(k, s.length - k).reduce((a, b) => a + b) / (s.length - 2 * k); fresh = true; }
     }
     return fresh;
@@ -601,12 +601,12 @@ root.Bass = { Tuner, pack, unpack, autoGain, boost, clean, CLICK, clickShape, Cl
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
-// Riffitreeni: kohdistaa soitetut sävelet riffiin, arvioi yrityksen ja päättää seuraavan askeleen.
-// Ei DOM-riippuvuuksia: sama koodi toimii selaimessa ja Nodessa.
+// Riff trainer: aligns the played notes with the riff, grades the attempt and decides the next step.
+// No DOM dependencies: the same code runs in the browser and in Node.
 (function (root) {
 const { noteName } = root.Bass, OPEN = { E: 28, A: 33, D: 38, G: 43 };
 const med = a => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
-// sävel: kieli+nauha, alku iskuina, kesto iskuina
+// note: string+fret, start in beats, length in beats
 const N = str => str.trim().split(/\s+/).map(q => { const [p, b, d] = q.split('/'), s = p[0], f = +p.slice(1); return { s, f, midi: OPEN[s] + f, b: +b, d: +d }; });
 const RIFFS = [
   { id: 'seven', name: 'Seven Nation Army', by: 'The White Stripes', bpm: 124, beats: 8, train: 'tight rhythm, full length on long notes, open strings between fretted notes', notes: N('A7/0/1.5 A7/1.5/.5 G0/2/.75 A7/2.75/.75 D0/3.5/.5 E8/4/2 E7/6/2') },
@@ -642,13 +642,13 @@ const RIFFS = [
   { id: 'letsgroove', name: 'Let\'s Groove', by: 'Earth, Wind & Fire', bpm: 125, beats: 8, train: 'disco funk, off-beat turns, quick changes between open and fretted notes', notes: N('E0/0/1.2 E3/1.5/.45 A0/2/.45 E3/2.5/.45 E2/3.5/.9 A2/5/.7 A0/6/.45 A2/6.5/.9') },
   { id: 'heels', name: 'Head Over Heels', by: 'Tears for Fears', bpm: 95, beats: 8, train: 'new wave, a melodic verse line, eighth notes, a walk down with open strings', notes: N('A0/0/.9 E7/1/.45 A0/1.5/.45 E9/2/.45 A0/2.5/.45 A0/3/.45 A0/3.5/.45 G0/4/.45 A9/4.5/.45 A7/5/.45 D0/5.5/.45 A7/6/.9 G0/7/.45 D7/7.5/.45') },
   { id: 'lagrange', name: 'La Grange', by: 'ZZ Top', bpm: 162, beats: 8, train: 'blues rock, shuffle feel, long and short notes in turns, stamina', notes: N('A0/0/.6 A0/0.67/.28 A0/1/.6 A0/1.67/.28 A0/2/.6 A0/2.67/.28 A0/3/.6 A0/3.67/.28 A0/4/.6 A0/4.67/.28 A0/5/.6 A0/5.67/.28 E8/6/.9 D0/7/.6 E8/7.67/.28') },
-  // Harjoitukset: tutut perusliikkeet (hämähäkki, oktaavihypyt, arpeggiot kolmessa iskussa, kävelevä blues), sävelet koottu itse
+  // Exercises: familiar basic movements (spider, octave jumps, arpeggios in three, walking blues), notes put together for this app
   { id: 'spider', drill: true, name: 'The Spider', by: 'Easy exercise', bpm: 100, beats: 8, train: 'one finger per fret, a new string on every beat, across the neck and back', notes: N('E5/0/.9 A6/1/.9 D7/2/.9 G8/3/.9 G5/4/.9 D6/5/.9 A7/6/.9 E8/7/.9') },
   { id: 'octaves', drill: true, name: 'Disco Octaves', by: 'Easy exercise', bpm: 104, beats: 8, train: 'one hand shape, skipping over a string, moving the shape down the neck', notes: N('E5/0/.45 D7/.5/.45 E5/1/.45 D7/1.5/.45 E3/2/.45 D5/2.5/.45 E3/3/.45 D5/3.5/.45 E1/4/.45 D3/4.5/.45 E1/5/.45 D3/5.5/.45 E3/6/.45 D5/6.5/.45 E3/7/.9') },
   { id: 'waltz', drill: true, name: 'Arpeggio Waltz', by: 'Harder exercise', bpm: 132, beats: 24, bar: 3, train: 'counting to three, chord notes up and down, four chords inside four frets', notes: N('A3/0/.9 D2/1/.9 D5/2/.9 G5/3/.9 D5/4/.9 D2/5/.9 A2/6/.9 A5/7/.9 D4/8/.9 G4/9/.9 D4/10/.9 A5/11/.9 E5/12/.9 A3/13/.9 D2/14/.9 G2/15/.9 D2/16/.9 A3/17/.9 E3/18/.9 A2/19/.9 A5/20/.9 D5/21/.9 A5/22/.9 A2/23/.9') },
   { id: 'walk', drill: true, name: 'Walking Blues', by: 'Harder exercise', bpm: 120, beats: 16, train: 'jazz walking, a steady quarter note, half steps that lead into the next chord', notes: N('E5/0/.9 A4/1/.9 A7/2/.9 A6/3/.9 A5/4/.9 D4/5/.9 D7/6/.9 D6/7/.9 D7/8/.9 D5/9/.9 A7/10/.9 A8/11/.9 A7/12/.9 A5/13/.9 E7/14/.9 E4/15/.9') },
 ];
-// Riffi monta kertaa putkeen. loop = kierron pituus iskuina, jos se on lyhyempi kuin beats: silloin riffin viimeinen sävel soi jo seuraavan kerran alussa ja korvaa sen ensimmäisen.
+// A riff many times in a row. loop = length of the cycle in beats, if shorter than beats: then the riff's last note already rings at the start of the next round and replaces its first note.
 const loopOf = r => r.loop || r.beats, seam = r => r.notes.findIndex(q => q.b + loopOf(r) > r.notes[r.notes.length - 1].b + .01);
 function repeat(r, n) {
   const out = r.notes.map((q, i) => ({ ...q, n: i })); for (let k = 1; k < n; k++) out.push(...r.notes.map((q, i) => ({ ...q, n: i, b: q.b + k * loopOf(r), again: k + 1 })).slice(seam(r)));
@@ -656,24 +656,24 @@ function repeat(r, n) {
 }
 const nm = m => noteName(m).replace(/-?\d+$/, '');
 
-// Soitetut sävelet tarkkoina korkeuksina; saman näppäyksen kahtia jakautunut havainto yhdistetään
-const fresh = n => !n.legato && !(n.rise < 4.5); // oikea uusi näppäys nostaa tasoa selvästi (oikeilla nauhoilla yli 12 dB), sormen kosketus tai jälkisointi ei
+// Played notes as exact pitches; one pluck that was detected in two halves is joined
+const fresh = n => !n.legato && !(n.rise < 4.5); // a real new pluck raises the level clearly (over 12 dB on real recordings), a finger touch or an after-ring does not
 function heard(engine, from, minGap) {
   const out = [];
-  const lvl = med(engine.notes.filter(n => n.t >= from && !n.legato).map(n => n.db)); // hiljaiset jälkisoinnit pois
+  const lvl = med(engine.notes.filter(n => n.t >= from && !n.legato).map(n => n.db)); // drop quiet after-rings
   for (const n of engine.notes) {
     if (n.t < from || n.db < lvl - (n.legato && n.end - n.t < .6 ? 12 : 16)) continue; const m = n.m ?? (n.p.length >= 3 ? med(n.p.map(q => q[1])) : null), age = (n.end ?? engine.time) - n.t;
-    if (m === null && (!n.done || n.db < lvl - 8)) continue; if (m > 58) continue; // metronomin napse, ei riffien alueella
+    if (m === null && (!n.done || n.db < lvl - 8)) continue; if (m > 58) continue; // a metronome tick, outside the range of the riffs
     const l = out[out.length - 1], same = l && m !== null && l.m !== null && Math.abs(((m - l.m) % 12 + 18) % 12 - 6) < .5;
     if (same && n.t - l.t < minGap) { l.end = n.end ?? engine.time; l.done = n.done; l.buzz = n.buzz && n.end - n.t > .3; continue; }
     out.push({ db: n.db, rise: n.rise, t: n.t, end: n.end ?? engine.time, m, done: n.done, buzz: n.buzz, legato: n.legato, poly: n.poly || [], age, alt: n.alt });
   }
   return out;
 }
-const AGAIN = 1.5; // dB: näin paljon soivan sävelen pitää voimistua, jotta heikko aluke on sama sävel uudelleen näpättynä
+const AGAIN = 1.5; // dB: how much a ringing note must get louder for a weak onset to be the same note plucked again
 const dist = (m, e, off) => { if (m === null) return 99; const d = m - off / 100 - e; return Math.min(Math.abs(d), Math.abs(d - 12), Math.abs(d + 12)); };
 
-// Mille kielelle kuultu sävel piirretään: ensin odotettu paikka, sitten vapaa kieli, sitten odotetun sävelen kieli
+// Which string a heard note is drawn on: first the expected place, then an open string, then the string of the expected note
 function spot(m, near) {
   const r = Math.round(m); for (const q of near) if ((r - q.midi) % 12 === 0 && Math.abs(r - q.midi) <= 12) return { s: q.s, f: q.f };
   for (const s of 'EADG') if (OPEN[s] === r) return { s, f: 0 };
@@ -681,9 +681,9 @@ function spot(m, near) {
   return { s: r < 33 ? 'E' : 'G', f: null };
 }
 
-// Kierros kiinteässä tempossa: iskun 0 aika t0 ja iskun kesto k sekunteina. Toimii myös kesken kierroksen.
+// A round at a fixed tempo: time t0 of beat 0 and beat length k in seconds. Also works in the middle of a round.
 function evalGrid(engine, exp, t0, k, now = engine.time, again = 0, cap = .35) {
-  const w = engine.warp || (t => t); // mikrofonin hukkaamat palat pois ajoista (ClickEar)
+  const w = engine.warp || (t => t); // takes the pieces lost by the microphone out of the times (ClickEar)
   const gaps = exp.slice(1).map((e, i) => e.b - exp[i].b), end = exp[exp.length - 1].b + exp[exp.length - 1].d, W = Math.min(1, Math.max(.6, .3 / k));
   const obs = heard(engine, t0 - .5 * k, Math.min(.24, .6 * Math.min(...gaps) * k)).filter(n => n.t < t0 + (end + .4) * k).map(n => ({ ...n, b: (w(n.t) - t0) / k, eb: (w(n.end) - t0) / k })), O = obs.length, E = exp.length;
   let best = null;
@@ -694,28 +694,28 @@ function evalGrid(engine, exp, t0, k, now = engine.time, again = 0, cap = .35) {
       const o = obs[i - 1], d = Math.abs(o.b - exp[j - 1].b), ok = dist(o.m, exp[j - 1].midi, off) <= .5 || o.alt !== undefined && dist(o.alt, exp[j - 1].midi, off) <= .5, a = S[i - 1][j - 1] + (d > W ? -9 : ok ? 1 - .5 * d / W : o.m !== null && d < .5 * W ? -.35 : -9), b = S[i][j - 1] - .3, c = S[i - 1][j] - .2;
       S[i][j] = Math.max(a, b, c); B[i][j] = S[i][j] === a ? 1 : S[i][j] === b ? 2 : 3;
     }
-    if (!best || S[O][E] > best.score + (Math.abs(off) >= 45 && off !== engine.offset ? 1.5 : .01)) /* puolikas askel vain, kun koko basso on selvästi siinä vireessä; muuten väärä nauha menisi oikeasta */ best = { score: S[O][E], S, B, off };
+    if (!best || S[O][E] > best.score + (Math.abs(off) >= 45 && off !== engine.offset ? 1.5 : .01)) /* half a step only when the whole bass is clearly tuned that way; otherwise a wrong fret would pass as right */ best = { score: S[O][E], S, B, off };
   }
   const map = Array(E).fill(null), extra = []; let i = O, j = E;
   while (i > 0 || j > 0) { const b = best.B[i][j]; if (b === 1) { map[j - 1] = i - 1; i--; j--; } else if (b === 2) j--; else { extra.push(i - 1); i--; } }
-  map.forEach((o, i) => { const n = obs[o]; if (n?.alt !== undefined && dist(n.m, exp[i].midi, best.off) > .5 && dist(n.alt, exp[i].midi, best.off) <= .5) n.m = n.alt; }); // vanha sävel soi alla, ja uusi on juuri odotettu
-  for (const o of [...extra].sort((a, b) => a - b)) { const n = obs[o], q = obs[o - 1]; if (q && q.m !== null && (n.m === null ? n.db < q.db : !fresh(n) && Math.abs(n.m - q.m) < .6) && n.t - q.end < .06) { q.end = n.end; q.eb = n.eb; q.done = n.done; n.tail = true; } } // sama näppäys soi edelleen
+  map.forEach((o, i) => { const n = obs[o]; if (n?.alt !== undefined && dist(n.m, exp[i].midi, best.off) > .5 && dist(n.alt, exp[i].midi, best.off) <= .5) n.m = n.alt; }); // the old note rings underneath, and the new one is exactly the expected note
+  for (const o of [...extra].sort((a, b) => a - b)) { const n = obs[o], q = obs[o - 1]; if (q && q.m !== null && (n.m === null ? n.db < q.db : !fresh(n) && Math.abs(n.m - q.m) < .6) && n.t - q.end < .06) { q.end = n.end; q.eb = n.eb; q.done = n.done; n.tail = true; } } // the same pluck is still ringing
   for (const o of extra.filter(o => obs[o].tail).sort((a, b) => a - b)) { let i = o - 1; while (i >= 0 && obs[i].tail) i--; if (i >= 0) { obs[i].eb = Math.max(obs[i].eb, obs[o].eb); obs[i].end = Math.max(obs[i].end, obs[o].end); obs[i].done = obs[o].done; } }
-  map.forEach((o, i) => { // alle 0,16 s:n sävel osui kohdalleen, mutta korkeus ei ehtinyt kuulua: ei soittajan virhe
+  map.forEach((o, i) => { // a note shorter than 0.16 s was in place, but there was no time to hear its pitch: not the player's mistake
     const e = exp[i]; if (o !== null || e.d * k >= .16) return; const at = t => Math.abs((w(t) - t0) / k - e.b) * k < .07;
     const q = extra.findIndex(j => !obs[j].tail && obs[j].m === null && at(obs[j].t)), z = q < 0 && engine.noises.find(n => at(n.t) && n.db > med(obs.map(o => o.db)) - 12); if (q < 0 && !z) return;
     if (z) obs.push({ db: z.db, t: z.t, end: z.t + e.d * k, done: true, legato: false, poly: [], b: e.b, eb: e.b + e.d }); map[i] = z ? obs.length - 1 : extra.splice(q, 1)[0]; obs[map[i]].m = e.midi + best.off / 100;
   });
-  exp.forEach((e, i) => { // sama sävel toistamiseen: kieli soi vielä, joten hiljainen näppäys ei näy omana sävelenään, mutta taso nousee juuri oikealla hetkellä
+  exp.forEach((e, i) => { // the same note again: the string still rings, so a quiet pluck does not show as its own note, but the level rises at exactly the right moment
     const p = i && map[i] === null && exp[i - 1].midi === e.midi && map[i - 1] !== null ? obs[map[i - 1]] : null; if (!p || dist(p.m, e.midi, best.off) > .5) return;
     const s = engine.soft?.filter(s => s.up >= AGAIN && s.t - p.t > .12 && s.t < p.end + .05 && Math.abs(w(s.t) - t0 - e.b * k) < .12).sort((a, b) => b.up - a.up)[0]; if (!s) return;
     const b = (w(s.t) - t0) / k; map[i] = obs.push({ ...p, t: s.t, b, poly: [], buzz: false, tail: false }) - 1; p.end = s.t; p.eb = b; p.done = true;
   });
   const nowB = (now - t0) / k, R = { exp, faults: [], marks: [], state: Array(E).fill(''), hits: 0, bpm: 60 / k, spread: 0 }, name = m => nm(Math.round(m - best.off / 100)), dev = [];
   map.forEach((o, i) => { if (o !== null && dist(obs[o].m, exp[i].midi, best.off) <= .5) dev.push(obs[o].b - exp[i].b); });
-  const mid = dev.length >= 3 ? med(dev) : 0, shift = Math.sign(mid) * Math.min(Math.abs(mid), (again ? .3 * cap : cap) / k); // pieni tasainen viive on laitteen, ei soittajan
-  if (!again && Math.abs(shift) * k > .06) { const q = evalGrid(engine, exp, t0 + shift * k, k, now, 1, cap); q.shift += shift * k; q.applied += shift * k; return q; } // tasainen viive pois ja kohdistus uudestaan
-  R.shift = mid * k; R.applied = shift * k; R.synced = cap < .2; /* metronomin viive mitattu: loppu viive on soittajan */ const near = b => [...exp].sort((x, y) => Math.abs(x.b - b) - Math.abs(y.b - b)).slice(0, 2), idx = b => exp.reduce((a, e, i) => e.b <= b + .1 ? i : a, 0), used = [], loud = med(obs.filter(o => o.m !== null).map(o => o.db));
+  const mid = dev.length >= 3 ? med(dev) : 0, shift = Math.sign(mid) * Math.min(Math.abs(mid), (again ? .3 * cap : cap) / k); // a small steady delay comes from the device, not from the player
+  if (!again && Math.abs(shift) * k > .06) { const q = evalGrid(engine, exp, t0 + shift * k, k, now, 1, cap); q.shift += shift * k; q.applied += shift * k; return q; } // remove the steady delay and align again
+  R.shift = mid * k; R.applied = shift * k; R.synced = cap < .2; /* the metronome's delay has been measured: the remaining delay is the player's */ const near = b => [...exp].sort((x, y) => Math.abs(x.b - b) - Math.abs(y.b - b)).slice(0, 2), idx = b => exp.reduce((a, e, i) => e.b <= b + .1 ? i : a, 0), used = [], loud = med(obs.filter(o => o.m !== null).map(o => o.db));
   map.forEach((o, i) => {
     const e = exp[i]; if (o === null) { if (nowB > e.b + W + .15 / k) { R.state[i] = 'miss'; R.faults.push({ i, type: 'miss' }); R.marks.push({ i, kind: 'miss', s: e.s, f: e.f, b: e.b, d: e.d }); } return; }
     const n = obs[o], b = n.b - shift, len = Math.max(.1, n.eb - n.b);
@@ -725,20 +725,20 @@ function evalGrid(engine, exp, t0, k, now = engine.time, again = 0, cap = .35) {
     R.marks.push({ i, kind, s: e.s, f: e.f, b, d: Math.min(len, 4), db: n.db, end: n.done ? b + len : null, cents: (((n.m - e.midi + 6) % 12 + 12) % 12 - 6) * 100 - best.off });
     const next = exp[i + 1]?.b ?? Infinity, stop = e.b + e.d, gap = next - stop, over = Math.min(b + len, next) - stop, held = `held ${len.toFixed(1)} of ${e.d.toFixed(1)} beats`;
     if (e.d >= .8 && n.done && len < .5 * e.d && len * k < 1.2) { R.faults.push({ i, type: 'short', held }); R.marks.push({ i, kind: 'short', held, s: e.s, f: e.f, b: b + len, d: Math.max(.2, stop - b - len) }); }
-    if (gap >= .4 && gap < 99 && over > .6 * gap && over * k > .15) { R.faults.push({ i, type: 'long', held }); R.marks.push({ i, kind: 'long', held, s: e.s, f: e.f, b: stop, d: over }); } // soi tauon päälle
+    if (gap >= .4 && gap < 99 && over > .6 * gap && over * k > .15) { R.faults.push({ i, type: 'long', held }); R.marks.push({ i, kind: 'long', held, s: e.s, f: e.f, b: stop, d: over }); } // rang over the rest
     if (n.buzz) { R.faults.push({ i, type: 'buzz' }); R.marks.push({ i, kind: 'buzz', s: e.s, f: e.f, b, d: len }); }
     if (n.db < loud - 8) { R.faults.push({ i, type: 'soft' }); R.marks.push({ i, kind: 'soft', s: e.s, f: e.f, b, d: len }); }
     for (const p of n.poly.slice(0, 1)) { const q = spot(p - best.off / 100, []); R.faults.push({ i, type: 'ring', got: q.f === 0 ? q.s : name(p) }); R.marks.push({ i, kind: 'ring', got: q.f === 0 ? q.s : name(p), ...q, b: b + .2, d: Math.min(len, 1) }); }
   });
   for (const o of extra) { const n = obs[o]; if (n.tail) continue; const b = n.b - shift; if (n.m === null) { if (n.done) R.marks.push({ i: idx(b), kind: 'noise', b, d: 0 }), R.faults.push({ i: idx(b), type: 'noise' }); } else { R.faults.push({ i: idx(b), type: 'extra', got: name(n.m) }); R.marks.push({ i: idx(b), kind: 'extra', ...spot(n.m - best.off / 100, near(b)), b, d: Math.max(.1, n.eb - n.b), got: name(n.m) }); } }
-  for (const n of engine.noises) { if (!(n.db > loud - 12)) continue; /* hiljaisempi häly ei kuulu soitossa */ const b = (w(n.t) - t0) / k - shift; if (b > -.4 && b < end + .2 && !obs.some(o => Math.abs(o.t - n.t) < .1)) { R.marks.push({ i: idx(b), kind: 'noise', b, d: 0 }); R.faults.push({ i: idx(b), type: 'noise' }); } }
+  for (const n of engine.noises) { if (!(n.db > loud - 12)) continue; /* quieter noise is not heard in the playing */ const b = (w(n.t) - t0) / k - shift; if (b > -.4 && b < end + .2 && !obs.some(o => Math.abs(o.t - n.t) < .1)) { R.marks.push({ i: idx(b), kind: 'noise', b, d: 0 }); R.faults.push({ i: idx(b), type: 'noise' }); } }
   R.spread = Math.sqrt(R.spread / Math.max(1, R.hits)); R.complete = R.hits >= .6 * E; R.offset = best.off; return R;
 }
 
-// Jälkitarkastus: vedon ääni käydään uudestaan läpi puhtaalta pöydältä kahdesti. Hurina tunnetaan jo eikä suodatin enää muutu, ja aikajako on hieman eri, joten hetken häiriö ei peitä samaa näppäystä joka kerralla.
-// Jos jokin läpikäynti selittää soiton selvästi paremmin, se jää voimaan. Nuotti, jota ei soitettu, ei löydy millään kerralla.
+// Second check: the sound of the take is gone through twice more from a clean start. The hum is already known and the filter no longer changes, and the time grid is slightly different, so a momentary disturbance does not hide the same pluck every time.
+// If one of the passes explains the playing clearly better, it stands. A note that was not played is not found on any pass.
 const doubt = R => R.faults.filter(f => ['miss', 'wrong', 'extra', 'noise'].includes(f.type)).reduce((s, f) => s + (f.type === 'noise' ? .3 : 1), 0);
-async function recheck(engine, R, args, rest = () => {}) { // args: samat kuin evalGridille moottorin jälkeen; rest: tauko, jotta näkymä ei jähmety
+async function recheck(engine, R, args, rest = () => {}) { // args: the same as for evalGrid after the engine; rest: a pause, so that the view does not freeze
   const [exp, t0, k] = args, o = engine.rec0 || 0, fs = engine.fs; if (!engine.rec || !doubt(R)) return R;
   const from = Math.max(o, Math.round((t0 - 4 * k - 3) * fs)), tape = Float64Array.from(engine.rec.slice(from - o)), { clicks, warp, offset, bg, scale, root: key, a4 } = engine, hfSus = engine.hfSus.slice(0, 30), hum = engine.hum.map(h => ({ ...h })); let best = R;
   for (const skip of [0, .8037]) {
@@ -750,30 +750,30 @@ async function recheck(engine, R, args, rest = () => {}) { // args: samat kuin e
   return best;
 }
 
-// Vaihe 1: linja odottaa jokaisen sävelen kohdalla, kunnes oikea sävel kuuluu
+// Stage 1: the line waits at every note until the right note is heard
 class Wait {
   constructor(engine, exp, from) { Object.assign(this, { e: engine, exp, from, i: 0, pos: -1, marks: [], seen: new Set(), wrong: 0, at: [], last: null, lastT: -9, badT: -9, run: [], weak: [], sure: [], skipped: 0, ahead: new Map(), lost: new Map(), heardAt: [], dev: [], ears: new Map() }); }
-  fits(m, e) { // kun muutama sävel on löytynyt, basson oma vire tunnetaan eikä viereinen nauha enää kelpaa
+  fits(m, e) { // once a few notes are found, the bass's own tuning is known and the neighbouring fret is no longer accepted
     if (this.dev.length >= 3) return dist(m, e.midi, 100 * Math.max(-.6, Math.min(.35, med(this.dev)))) < .6; return [this.e.offset, 0, -50].some(o => dist(m, e.midi, o) < (o === -50 ? .2 : .5)); }
   hit(j, t, m) { const e = this.exp[j]; if (this.ahead.has(j)) { t = this.ahead.get(j).t; this.ahead.delete(j); } else this.marks.push({ kind: 'ok', s: e.s, f: e.f, b: e.b, d: e.d * .9 }); this.at[j] = t; if (t === undefined) return; if (m !== undefined) this.dev.push(((m - e.midi) % 12 + 18) % 12 - 6); this.heardAt.push([t, m ?? e.midi + this.e.offset / 100]); this.lastT = t; this.last = null; if (!j || e.midi !== this.exp[j - 1].midi) this.weak = []; }
-  fill(j) { // saman sävelen toistot, joista osa erottui heikosti: ajat soittojärjestykseen
+  fill(j) { // repeats of the same note, some of them heard only weakly: times into playing order
     let a = this.i; while (a > 0 && this.exp[a - 1].midi === this.exp[this.i - 1].midi) a--; const W = this.weak; for (let k = this.i; k < j; k++) this.hit(k, W[k - this.i]); this.at.slice(a, j).sort((x, y) => x - y).forEach((t, k) => this.at[a + k] = t); this.i = j; this.weak = []; }
   skip(j) { const e = this.exp[j]; if (this.ahead.has(j)) return this.hit(j); const mark = { kind: 'miss', s: e.s, f: e.f, b: e.b, d: e.d }; this.marks.push(mark); this.skipped++; this.lost.set(j, { mark, t: this.e.time }); }
-  // Etsinnässä tärkeintä on löytää sävelet, ei niiden järjestys: linja kuuntelee myös kahta seuraavaa säveltä ja muistaa ne, jos ne soivat ennen odotettua
-  early(m, t, clear) { // palauttaa true, jos sävel oli jokin lähellä olevista
-    const near = this.e.notes.slice(-8), db = near.findLast(n => Math.abs(n.t - t) < .1)?.db; if (db < Math.max(...near.map(n => n.db)) - 16) return false; // vaimea hipaisu ei ole soitettu sävel
+  // In the search it matters most to find the notes, not their order: the line also listens for the next two notes and remembers them if they sound before the expected one
+  early(m, t, clear) { // returns true if the note was one of those nearby
+    const near = this.e.notes.slice(-8), db = near.findLast(n => Math.abs(n.t - t) < .1)?.db; if (db < Math.max(...near.map(n => n.db)) - 16) return false; // a faint brush is not a played note
     if (this.heardAt.some(h => Math.abs(h[0] - t) < .2 && dist(m, h[1], 0) < .5)) return true;
     for (const [j, l] of this.lost) if (this.e.time - l.t < 1.2 && this.at[j] === undefined && this.fits(m, this.exp[j]) && !(this.i < this.exp.length && this.fits(m, this.exp[this.i]))) { l.mark.kind = 'ok'; this.skipped--; this.at[j] = t; this.heardAt.push([t, m]); this.lost.delete(j); return true; }
-    for (let j = this.i + 1; j < Math.min(this.exp.length, this.i + 3); j++) if (!this.ahead.has(j) && this.fits(m, this.exp[j]) && Math.abs(m - this.exp[j].midi) < 6 && /* oktaavia ylempi on sormen kosketus */ (clear || !(this.i && dist(m, this.heard, 0) < .5))) { const e = this.exp[j], mark = { kind: 'ok', s: e.s, f: e.f, b: e.b, d: e.d * .9 }; this.marks.push(mark); this.ahead.set(j, { t, mark, m }); this.heardAt.push([t, m]);
-      if (j === this.i + 1 && this.i && this.exp[this.i].midi === this.exp[this.i - 1].midi) { this.hit(this.i, undefined); this.i++; this.jump(); } // yksi vaimeaksi jäänyt toisto: sävel on jo löytynyt, joten seuraava sävel riittää
+    for (let j = this.i + 1; j < Math.min(this.exp.length, this.i + 3); j++) if (!this.ahead.has(j) && this.fits(m, this.exp[j]) && Math.abs(m - this.exp[j].midi) < 6 && /* an octave higher is a finger touch */ (clear || !(this.i && dist(m, this.heard, 0) < .5))) { const e = this.exp[j], mark = { kind: 'ok', s: e.s, f: e.f, b: e.b, d: e.d * .9 }; this.marks.push(mark); this.ahead.set(j, { t, mark, m }); this.heardAt.push([t, m]);
+      if (j === this.i + 1 && this.i && this.exp[this.i].midi === this.exp[this.i - 1].midi) { this.hit(this.i, undefined); this.i++; this.jump(); } // one repeat that stayed faint: the note has already been found, so the next note is enough
       return true; }
     return false;
   }
-  jump() { // odotettu löytyi: ennakkoon kuullut ohitetaan samalla
+  jump() { // the expected note was found: notes heard ahead of time are passed at the same time
     while (this.ahead.has(this.i)) { const q = this.ahead.get(this.i); this.hit(this.i, q.t, q.m); if (q.t >= this.lastT) this.heard = q.m; this.i++; }
     for (const [j, q] of this.ahead) if (this.e.time - q.t > 3) { this.ahead.delete(j); const k = this.marks.indexOf(q.mark); if (k >= 0) this.marks.splice(k, 1); }
   }
-  sniff() { // jokaisen alukkeen ääni verrataan juuri niihin säveliin, joita odotetaan: lyhyt, peittyvä tai lähes yhtä aikaa soitettu sävel ei jää kuulematta
+  sniff() { // the sound of every onset is compared with exactly the notes that are expected: a short, covered or almost simultaneous note is not missed
     const T = [...this.e.notes.filter(n => !n.legato).slice(-8).map(n => n.t), ...(this.e.soft || []).slice(-8).filter(s => s.up > 0).map(s => s.t)].filter(t => t >= this.from).sort((a, b) => a - b);
     T.forEach((t, k) => {
       if (this.ears.has(t) || this.e.time < t + .21) return; this.ears.set(t, 1); const R = [this.e.born(t)]; if (k && t - T[k - 1] < .3) R.push(this.e.born(t, .17, T[k - 1]));
@@ -790,16 +790,16 @@ class Wait {
       if (n.t < this.from || this.seen.has(n) || this.i >= N) continue; let m = n.m ?? (n.p.length >= 4 ? med(n.p.map(q => q[1])) : null);
       if (m > 58) { this.seen.add(n); continue; } if (m === null) { if (n.done) { this.seen.add(n); if (n.db > lvl - 10) this.marks.push({ kind: 'noise', b: this.pos + .15, d: 0 }); } continue; }
       const e = this.exp[this.i], prev = this.exp[this.i - 1];
-      if (!this.fits(m, e)) { // vanha soiva sävel vetää korkeutta sivuun: ennen kuin sävel on väärä, katsotaan mitä näppäyksestä itsestään syntyi
+      if (!this.fits(m, e)) { // the old ringing note pulls the pitch aside: before a note is called wrong, see what the pluck itself started
         if (!n.legato && this.e.time < n.t + .23) break; const C = n.alt === undefined ? [] : [n.alt], near = this.exp.slice(this.i, this.i + 3);
         const c = C.find(v => this.fits(v, e)) ?? (near.some(q => this.fits(m, q)) ? undefined : C.find(v => near.some(q => this.fits(v, q)))); if (c !== undefined) m = c;
       }
       this.seen.add(n); const ok = this.fits(m, e);
-      if (n.db < lvl - 10 && !(ok && n.db > lvl - 18 && n.rise >= 12)) continue; // hiljainenkin näppäys kelpaa, jos se on juuri odotettu sävel
-      const rings = prev && (ok ? Math.abs(m - this.heard) < .5 : dist(m, this.heard, 0) < .45); // verrataan kuultuun korkeuteen: puolisävel tai oktaavi vieressä on uusi sävel
-      if (rings && !ok && n.rise >= 9 && fresh(n) && n.t - this.lastT > .4 && this.early(m, n.t, true)) continue; // sama sävel selvästi uudelleen, vaikka väliin kuuluisi toinen
-      if (rings && (!ok || n.t - this.lastT < .15 || !fresh(n)) && !(n.t - this.lastT > .15 && (fresh(n) && this.run.length || ok && this.ahead.size))) { if (ok && n.t - (this.weak[this.weak.length - 1] ?? this.lastT) > .1) { this.weak.push(n.t); if (n.up >= AGAIN) this.sure.push(n.t); } if (this.weak.length >= N - this.i && this.exp.slice(this.i).every(q => q.midi === prev.midi)) { this.fill(N); return 'done'; } continue; } // edellinen sävel soi tai jakautui kahtia; toiston mahdollinen osuma muistiin
-      if ((!ok || Math.abs(m - e.midi) > 6) && this.weak.length) { let j = this.i; while (j < N && this.exp[j].midi === prev.midi) j++; if (j < N && j > this.i && this.weak.length >= j - this.i && this.fits(m, this.exp[j])) { this.fill(j); this.run = []; this.heard = m; this.hit(j, n.t); this.i = j + 1; if (this.i < N) continue; return 'done'; } } // nopeat toistot erottuvat heikosti: seuraava sävel vahvistaa, että ne soitettiin
+      if (n.db < lvl - 10 && !(ok && n.db > lvl - 18 && n.rise >= 12)) continue; // even a quiet pluck counts if it is exactly the expected note
+      const rings = prev && (ok ? Math.abs(m - this.heard) < .5 : dist(m, this.heard, 0) < .45); // compare with the heard pitch: a half step or an octave away is a new note
+      if (rings && !ok && n.rise >= 9 && fresh(n) && n.t - this.lastT > .4 && this.early(m, n.t, true)) continue; // the same note clearly again, even if another one is heard in between
+      if (rings && (!ok || n.t - this.lastT < .15 || !fresh(n)) && !(n.t - this.lastT > .15 && (fresh(n) && this.run.length || ok && this.ahead.size))) { if (ok && n.t - (this.weak[this.weak.length - 1] ?? this.lastT) > .1) { this.weak.push(n.t); if (n.up >= AGAIN) this.sure.push(n.t); } if (this.weak.length >= N - this.i && this.exp.slice(this.i).every(q => q.midi === prev.midi)) { this.fill(N); return 'done'; } continue; } // the previous note rings or was split in two; remember a possible hit for the repeat
+      if ((!ok || Math.abs(m - e.midi) > 6) && this.weak.length) { let j = this.i; while (j < N && this.exp[j].midi === prev.midi) j++; if (j < N && j > this.i && this.weak.length >= j - this.i && this.fits(m, this.exp[j])) { this.fill(j); this.run = []; this.heard = m; this.hit(j, n.t); this.i = j + 1; if (this.i < N) continue; return 'done'; } } // fast repeats are heard only weakly: the next note confirms that they were played
       if (ok && !this.heardAt.some(h => Math.abs(h[0] - n.t) < .1 && dist(m, h[1], 0) < .5)) { this.run = []; this.heard = m; this.hit(this.i, n.t, m); this.i++; this.jump(); if (this.i < N) continue; return 'done'; }
       const known = this.early(m, n.t);
       const l = this.run[this.run.length - 1]; if (l && n.t - l.t < .2 && Math.abs(l.m - m) < .6) continue; const q = { m, t: n.t, mark: null }; this.run.push(q);
@@ -809,24 +809,24 @@ class Wait {
     }
     if (this.i < N) this.sniff(); this.jump(); return this.i >= N || this.again() ? 'done' : null;
   }
-  again() { // sama sävel uudelleen, kun kieli vielä soi: taso nousi, eikä 0,3 s:n sisällä tullut selvempää näppäystä (sormen kosketus ennen näppäystä ei saa viedä linjaa eteenpäin)
+  again() { // the same note again while the string still rings: the level rose, and no clearer pluck came within 0.3 s (a finger touch before the pluck must not move the line forward)
     const e = this.exp[this.i], prev = this.exp[this.i - 1]; if (!prev || e.midi !== prev.midi) return false;
     for (const s of this.e.soft || []) if (s.t > this.lastT + .15 && s.up >= AGAIN && !this.seen.has(s)) { this.seen.add(s); const n = this.e.notes.findLast(n => n.t < s.t), m = n && (n.m ?? (n.p.length >= 4 ? med(n.p.map(q => q[1])) : null)); if (m && s.t < (n.end ?? 1e9) + .05 && this.fits(m, e)) { this.weak.push(s.t); this.sure.push(s.t); } }
     this.sure = this.sure.filter(t => t > this.lastT + .1 && this.weak.includes(t)).sort((a, b) => a - b); const t = this.sure[0]; if (t === undefined || this.e.time - t < .3) return false;
     this.weak = this.weak.filter(q => q !== t); this.hit(this.i, t); this.i++; return this.i >= this.exp.length;
   }
-  follow() { // yksi kuulematta jäänyt sävel ei saa pysäyttää linjaa: jos soitto jatkuu riffin mukaan, linja hyppää perään
+  follow() { // one missed note must not stop the line: if the playing goes on along the riff, the line jumps after it
     const R = this.run, N = this.exp.length, len = j => { let k = 0; while (k < R.length && j - k >= 0 && this.fits(R[R.length - 1 - k].m, this.exp[j - k])) k++; return k; };
     const take = (j, k) => { for (let a = 0; a < k; a++) { const q = R[R.length - 1 - a]; if (q.mark) { this.marks.splice(this.marks.indexOf(q.mark), 1); this.wrong--; } } for (let a = k - 1; a >= 0; a--) this.hit(j - a, R[R.length - 1 - a].t); this.heard = R[R.length - 1].m; this.i = j + 1; this.run = []; return true; };
     for (let j = this.i + 2; j < Math.min(N, this.i + 5); j++) { const k = Math.min(len(j), j - this.i); if (k >= 2 && j - k + 1 - this.i <= 2) { for (let a = this.i; a <= j - k; a++) this.skip(a); return take(j, k); } }
-    if (this.i > 3 && len(3) >= 4) { // riffi alkoi alusta
+    if (this.i > 3 && len(3) >= 4) { // the riff was started from the beginning
       if (this.i >= .6 * N) { for (let a = this.i; a < N; a++) this.skip(a); this.i = N; return true; }
       this.marks.length = 0; this.ahead.clear(); this.lost.clear(); R.forEach(q => q.mark = null); this.at = []; this.wrong = 0; this.skipped = 0; return take(3, 4);
     }
-    for (let j = this.i + 5; j < N; j++) if (len(j) >= 5) { for (let a = this.i; a <= j - 5; a++) this.skip(a); return take(j, 5); } // linja jäi kauas: viisi oikeaa säveltä peräkkäin kertoo paikan
+    for (let j = this.i + 5; j < N; j++) if (len(j) >= 5) { for (let a = this.i; a <= j - 5; a++) this.skip(a); return take(j, 5); } // the line was left far behind: five right notes in a row tell the place
     return false;
   }
-  pace() { // tempo, jolla sävelet löytyivät: mediaani ei välitä yksittäisistä etsintätauoista
+  pace() { // the tempo at which the notes were found: the median ignores single pauses for searching
     const v = []; for (let j = 1; j < this.at.length; j++) if (this.at[j] > this.at[j - 1]) v.push(60 * (this.exp[j].b - this.exp[j - 1].b) / (this.at[j] - this.at[j - 1])); return v.length ? med(v) : NaN;
   }
 }
@@ -837,96 +837,96 @@ const WEIGHT = { wrong: 10, miss: 10, extra: 6, late: 4, early: 4, short: 3, lon
 const place = (exp, i) => `Note ${(exp[i].n ?? i) + 1} (${nm(exp[i].midi)}${exp[i].again ? ', second time' : ''})`;
 
 function points(R) { let p = 100; for (const f of R.faults) p -= WEIGHT[f.type] * 14 / Math.max(7, R.exp.length); p -= Math.max(0, R.spread - .08) * 60; return Math.max(0, Math.round(p * 10) / 10); }
-// alarajat pisteinä; S++ annetaan erikseen vain virheettömästä vedosta täydellä tempolla
+// lower limits in points; S++ is given separately, only for a faultless take at full tempo
 const SCALE = [['S+', 97], ['S', 94], ['S-', 92], ['A+', 89], ['A', 86], ['A-', 83], ['B+', 80], ['B', 76], ['B-', 73], ['C+', 69], ['C', 64], ['C-', 60], ['D+', 55], ['D', 50], ['D-', 45], ['F+', 35], ['F', 22], ['F-', 8], ['F--', 0]];
 const letter = q => SCALE.find(x => q >= x[1])[0];
-function grade(R, ratio) { // pisteet = tarkkuus × tempon osuus alkuperäisestä: puhdas veto puolella tempolla on 50 pistettä
+function grade(R, ratio) { // points = accuracy × share of the original tempo: a clean take at half the tempo is 50 points
   const p = points(R), q = Math.round(p * Math.min(1, ratio) * 10) / 10;
   const g = q >= 99 && R.faults.every(f => f.type === 'noise' || f.type === 'buzz' || f.type === 'soft') ? 'S++' : letter(q);
   return { grade: g, points: q };
 }
-// Loppuarviointi: asiat, joita yksittäiset virhemerkit eivät kerro. Uusi arvio = uusi rivi tähän; pct 0–100 tai null, jos ei voi arvioida.
+// Final review: things that single mistake marks do not tell. A new measure is a new row here; pct is 0–100, or null if it cannot be judged.
 const REVIEW = [{ id: 'volume', name: 'Volume consistency', from: 95, cost: .4, low: 'Uneven volume', check(R) {
   const v = R.marks.filter(m => m.db !== undefined); if (v.length < 4) return null; const mid = med(v.map(m => m.db)), notes = v.map(m => ({ i: m.i, off: m.db - mid })).sort((a, b) => a.i - b.i);
-  const pct = one(100 * notes.reduce((s, n) => s + Math.max(0, Math.min(1, 1 - (Math.abs(n.off) - 3) / 9)), 0) / notes.length); // 3 dB on tasaista, 12 dB täysin eri tasoa
+  const pct = one(100 * notes.reduce((s, n) => s + Math.max(0, Math.min(1, 1 - (Math.abs(n.off) - 3) / 9)), 0) / notes.length); // 3 dB is even, 12 dB is a completely different level
   const w = notes.reduce((a, n) => Math.abs(n.off) > Math.abs(a.off) ? n : a), out = Math.abs(w.off) > 3;
   return { pct, notes: notes.map(n => ({ i: n.i, h: 50 + n.off * 4, off: Math.abs(n.off) > 3 })), tip: out ? `${place(R.exp, w.i)} stood out most, it was ${one(Math.abs(w.off))} dB ${w.off > 0 ? 'louder' : 'quieter'} than the others. ${w.off > 0 ? 'Pluck it as lightly as the rest.' : 'Give it the same push as the rest.'}` : 'Every note was about equally loud.' };
 } }, { id: 'start', name: 'Note start timing', from: 90, cost: .4, low: 'Loose note starts', check(R) {
   const add = R.synced ? R.applied * 1000 : 0; return timing(R, 500, 40, R.marks.filter(m => m.db !== undefined).map(m => ({ i: m.i, ms: (m.b - R.exp[m.i].b) * 60000 / R.bpm + add })), 'started');
 } }, { id: 'end', name: 'Note end timing', from: 85, cost: .3, low: 'Loose note endings', check(R) {
-  return timing(R, 1000, 80, R.marks.filter(m => m.db !== undefined && m.end !== null && m.end !== undefined).map(m => { // oikea lopetus on lohkon lopun ja heti seuraavan sävelen alun välissä; viimeinen saa jäädä soimaan
+  return timing(R, 1000, 80, R.marks.filter(m => m.db !== undefined && m.end !== null && m.end !== undefined).map(m => { // the right place to stop is between the end of the block and the start of the next note; the last one may keep ringing
     const e = R.exp[m.i], stop = e.b + e.d, next = R.exp[m.i + 1]?.b ?? Infinity, hi = next === Infinity || next - stop < .3 ? next : stop; return { i: m.i, ms: (m.end < stop ? m.end - stop : m.end > hi ? m.end - hi : 0) * 60000 / R.bpm }; }), 'ended');
-} }, { id: 'drift', name: 'Tempo steadiness', from: 90, cost: .3, low: 'Drifting tempo', check(R) { // kiihtyykö vai hidastuuko soitto vedon aikana: poikkeamien kulmakerroin (mediaani kaikista pareista)
+} }, { id: 'drift', name: 'Tempo steadiness', from: 90, cost: .3, low: 'Drifting tempo', check(R) { // does the playing speed up or slow down during the take: slope of the deviations (median over all pairs)
   const v = R.marks.filter(m => m.db !== undefined).map(m => [R.exp[m.i].b, m.b - R.exp[m.i].b, m.i]).sort((a, b) => a[0] - b[0]), S = []; for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if (v[j][0] - v[i][0] >= 2) S.push((v[j][1] - v[i][1]) / (v[j][0] - v[i][0]));
   if (v.length < 6 || S.length < 6) return null; const k = med(S), p = Math.abs(100 * (1 / (1 + k) - 1)), base = med(v.map(q => q[1] - k * q[0])), mid = (v[0][0] + v[v.length - 1][0]) / 2;
   return { pct: one(Math.max(0, 100 - 5 * p)), notes: v.map(q => { const y = (base + k * q[0] - (base + k * mid)) * 60000 / R.bpm; return { i: q[2], h: 50 + y * .3, off: p > 2 }; }), tip: p < .3 ? 'You kept the same tempo from start to end.' : `You ${k < 0 ? 'sped up' : 'slowed down'} by ${two(p)}% during the take, from ${R.bpm.toFixed(0)} to about ${one(R.bpm / (1 + k))} bpm.${p > 1 ? ' Lean on the click.' : ''}` };
-} }, { id: 'pitch', name: 'Pitch steadiness', from: 90, cost: .3, low: 'Bent notes', check(R) { // painaako sormi kieltä vinoon: verrataan saman kielen muihin säveliin, joten kielen oma viritys ei vaikuta
-  const v = R.marks.filter(m => m.cents !== undefined), out = []; for (const s of new Set(v.map(m => m.s))) { const q = v.filter(m => m.s === s); if (q.length < 3) continue; const c = med(q.map(m => m.cents)); for (const m of q) if (Math.abs(m.cents - c) < 40) out.push({ i: m.i, c: m.cents - c }); /* yli 40 senttiä on eri nauha tai mittausvirhe */ }
+} }, { id: 'pitch', name: 'Pitch steadiness', from: 90, cost: .3, low: 'Bent notes', check(R) { // does the finger bend the string: compared with other notes on the same string, so the tuning of the string has no effect
+  const v = R.marks.filter(m => m.cents !== undefined), out = []; for (const s of new Set(v.map(m => m.s))) { const q = v.filter(m => m.s === s); if (q.length < 3) continue; const c = med(q.map(m => m.cents)); for (const m of q) if (Math.abs(m.cents - c) < 40) out.push({ i: m.i, c: m.cents - c }); /* over 40 cents is another fret or a measuring error */ }
   if (out.length < 4) return null; out.sort((a, b) => a.i - b.i); const avg = out.reduce((s, n) => s + Math.min(50, Math.abs(n.c)), 0) / out.length, w = out.reduce((a, n) => Math.abs(n.c) > Math.abs(a.c) ? n : a);
   return { pct: one(Math.max(0, 100 - 2.5 * avg)), notes: out.map(n => ({ i: n.i, h: 50 + n.c * 2, off: Math.abs(n.c) > 8 })), tip: `Off by ${one(avg)} cents on average.${Math.abs(w.c) > 8 ? ` ${place(R.exp, w.i)} was ${one(Math.abs(w.c))} cents ${w.c > 0 ? 'high. Press straight down, without bending the string.' : 'low.'}` : ' No bent notes.'}` };
 } }];
-// Kielten keskinäinen viritys: neuvo, ei vaikuta arvosanaan
+// Tuning between the strings: advice, does not affect the grade
 function strings(R) {
   const S = {}; for (const m of R.marks) if (m.cents !== undefined && Math.abs(m.cents) < 60) (S[m.s] ||= []).push(m.cents); const L = Object.entries(S).filter(q => q[1].length >= 3).map(q => [q[0], med(q[1])]).sort((a, b) => a[1] - b[1]);
   const d = L.length > 1 ? L[L.length - 1][1] - L[0][1] : 0; return d > 8 ? `Tuning tip, not graded: your ${L[0][0]} string is ${one(d)} cents lower than your ${L[L.length - 1][0]} string.` : '';
 }
 const two = x => Math.round(x * 100) / 100;
 const one = x => Math.round(x * 10) / 10;
-function timing(R, zero, fine, v, verb) { // zero ms = 0 %, fine ms = vielä huomaamaton heitto
+function timing(R, zero, fine, v, verb) { // zero ms = 0 %, fine ms = a deviation that is not yet noticeable
   if (v.length < 4) return null; v.sort((a, b) => a.i - b.i); const avg = v.reduce((s, n) => s + Math.abs(n.ms), 0) / v.length, lean = v.reduce((s, n) => s + n.ms, 0) / v.length, pct = one(100 * v.reduce((s, n) => s + Math.max(0, 1 - Math.abs(n.ms) / zero), 0) / v.length);
   const w = v.reduce((a, n) => Math.abs(n.ms) > Math.abs(a.ms) ? n : a), side = x => x > 0 ? 'late' : 'early';
   return { pct, avg: one(avg), notes: v.map(n => ({ i: n.i, h: 50 + n.ms / fine * 12, off: Math.abs(n.ms) > fine })), tip: `Off by ${one(avg)} ms on average${Math.abs(lean) > .5 * avg && avg > 5 ? `, mostly ${side(lean)}` : ''}.${Math.abs(w.ms) > fine ? ` ${place(R.exp, w.i)} ${verb} ${one(Math.abs(w.ms))} ms ${side(w.ms)}.` : ''}` };
 }
 const word = (p, id) => p >= 95 ? 'Very good' : p >= 88 ? 'Good' : p >= 78 ? 'OK' : { volume: 'Uneven', drift: 'Drifting', pitch: 'Bent' }[id] || 'Loose';
 function review(R) { return REVIEW.map(q => { const r = q.check(R); return r && { id: q.id, name: q.name, low: q.low, ...r, word: word(r.pct, q.id), minus: Math.min(15, one(Math.max(0, q.from - r.pct) * q.cost)) }; }).filter(Boolean); }
-function final(take) { // parhaan vedon arvosana, johon loppuarviointi vaikuttaa
+function final(take) { // the grade of the best take, adjusted by the final review
   const minus = Math.min(30, take.review.reduce((s, r) => s + r.minus, 0)), points = Math.max(0, one(take.points - minus - (minus ? .05 : 0))), g = letter(points); return { ...take, before: take.grade, points, grade: minus ? g : take.grade };
 }
 const ORDER = [...SCALE.map(x => x[0]).reverse(), 'S++'];
 
-const LONG = 40; // s: tätä pidempää vetoa ei soiteta kahdesti putkeen
-const SLOW = 25, LOW = .45; // hitain tempo ja hitain aloitus alkuperäisestä: sitä hitaampi kuulostaa jo eri biisiltä
-// Treenin kulku. Kierrosta ei koskaan keskeytetä: tulos annetaan vasta lopussa.
+const LONG = 40; // s: a take longer than this is not played twice in a row
+const SLOW = 25, LOW = .45; // slowest tempo and slowest start compared with the original: anything slower already sounds like another song
+// How the training goes. A round is never interrupted: the result comes only at the end.
 class Trainer {
-  constructor(riff) { this.riff = riff; this.stage = 1; this.tempo = Math.round(riff.bpm * .5); this.log = []; this.shift = 0; /* laitteen tasainen viive, s */ this.streak = {}; this.best = null; this.over = false; this.undo = null; this.ignored = new Set(); this.twice = false; /* edellinen veto meni hyvin: seuraava soitetaan kahdesti putkeen */ }
+  constructor(riff) { this.riff = riff; this.stage = 1; this.tempo = Math.round(riff.bpm * .5); this.log = []; this.shift = 0; /* the device's steady delay, s */ this.streak = {}; this.best = null; this.over = false; this.undo = null; this.ignored = new Set(); this.twice = false; /* the previous take went well: the next one is played twice in a row */ }
   get reps() { const r = this.riff; return this.twice && (loopOf(r) + r.beats) * 60 / this.tempo <= LONG ? 2 : 1; }
   exp() { return this.reps > 1 ? repeat(this.riff, this.reps) : this.riff.notes; }
-  key(f) { const N = this.riff.notes.length, a = seam(this.riff); return (f.i < N ? f.i : a + (f.i - N) % (N - a)) + f.type; } // sama sävel molemmilla kerroilla
+  key(f) { const N = this.riff.notes.length, a = seam(this.riff); return (f.i < N ? f.i : a + (f.i - N) % (N - a)) + f.type; } // the same note both times
   clean(R) { R.faults = R.faults.filter(f => !this.ignored.has(this.key(f))); return R; }
   describe(f, exp) { return `${place(exp, f.i)}: ${f.type === 'ring' && f.got ? `${f.got} string or note rang along` : WHAT[f.type]}${f.held ? ', ' + f.held : ''}${f.got && f.type !== 'ring' ? ', I heard ' + f.got : ''}`; }
   main(R) { return [...R.faults].sort((a, b) => WEIGHT[b.type] - WEIGHT[a.type] || (this.streak[this.key(b)] || 0) - (this.streak[this.key(a)] || 0) || a.i - b.i)[0] || null; }
   note(o) { this.log.push({ stage: this.stage, ...o }); }
-  found(w) { // huono etsintäkierros ei toistu, vaan toinen vaihe alkaa hitaammin
+  found(w) { // a poor search round is not repeated; the next stage just starts slower
     const N = this.riff.notes.length, pace = w.pace(), B = this.riff.bpm, bad = Math.min(1, w.wrong / N); if (pace > 0) this.tempo = Math.round(Math.min(.75 * B, Math.max(LOW * B, (.9 - .35 * bad) * pace)));
     this.note({ result: 'pass', wrong: w.wrong, pace: Math.round(pace) }); this.stage = 2; this.twice = false;
     return { type: 'pass', text: `You found the notes${w.wrong ? `, with ${w.wrong} wrong on the way` : ' without a mistake'}! Now the line moves by itself, at ${this.tempo} bpm${bad > .3 ? ', a bit slower to start with' : ''}. The tempo goes up after every take, and the run ends when your score drops.` };
   }
-  fresh() { // uusi yritys alkaa aina etsintäkierroksella eikä muista vanhaa tempoa
+  fresh() { // a new attempt always starts with the search round and does not remember the old tempo
     this.stage = 1; this.tempo = Math.round(this.riff.bpm * .5); this.best = null; this.over = false; this.reopened = false; this.streak = {}; this.undo = null; this.twice = false;
   }
-  redo(R) { // pelaaja kumosi virheen: sama veto arvioidaan uudelleen
+  redo(R) { // the player cancelled a mistake: the same take is graded again
     if (!this.undo) return null; const u = this.undo; Object.assign(this, { tempo: u.tempo, best: u.best, twice: u.twice, over: false, reopened: true, streak: { ...u.streak } }); const old = this.log.splice(u.log).find(l => l.bpm); const ev = this.judge(R), l = this.log.findLast(q => q.bpm); if (old && l) { l.t0 = old.t0; l.metronome = old.metronome; } return ev;
   }
-  judge(R) { // jokainen veto saa arvosanan; kun arvosana laskee parhaasta, yritys loppuu ja paras veto jää voimaan
+  judge(R) { // every take gets a grade; when the grade falls below the best, the attempt ends and the best take stands
     this.undo = { tempo: this.tempo, best: this.best, twice: this.twice, streak: { ...this.streak }, log: this.log.length };
     this.clean(R); const seen = new Set(R.faults.map(f => this.key(f))); for (const k of Object.keys(this.streak)) if (!seen.has(k)) delete this.streak[k]; seen.forEach(k => this.streak[k] = (this.streak[k] || 0) + 1);
     const f = this.main(R), T = this.tempo, B = this.riff.bpm, n = f ? this.streak[this.key(f)] : 0, tip = f ? `${this.describe(f, R.exp)}${n > 2 ? `, ${n} rounds in a row` : ''}. ${TIP[f.type]}` : '', base = { bpm: T, twice: R.exp.length > this.riff.notes.length, faults: R.faults.slice(0, 30).map(q => this.describe(q, R.exp)) };
     if (!R.hits && !R.marks.some(m => m.kind === 'wrong' || m.kind === 'extra')) { this.note({ ...base, result: 'none' }); return { type: 'none', points: 0, text: 'I did not hear the riff. Start playing when the line reaches the first note.', R, f: null }; }
     const p = points(R), g = grade(R, T / B), was = this.best, r = q => ORDER.indexOf(q.grade), take = { grade: g.grade, points: g.points, clean: p, bpm: T, hits: R.hits, of: R.exp.length, review: review(R), strings: strings(R) };
-    // tempo nousee joka vedon jälkeen, ja heti kun pisteet (tarkkuus × tempo) jäävät parhaasta, yritys loppuu. 3 pisteen vara kattaa mittauksen epävarmuuden
-    const lost = R.faults.filter(q => q.type === 'miss' || q.type === 'wrong').length > .4 * R.exp.length, /* kumotut virheet eivät ole mukana */ drop = !base.twice && (lost || (was && take.points < was.points - 3)) /* epäonnistunut tuplaveto ei lopeta yritystä, vaan palataan yhteen kertaan */, top = g.grade === 'S++';
+    // the tempo rises after every take, and as soon as the points (accuracy × tempo) fall behind the best, the attempt ends. A margin of 3 points covers the uncertainty of the measurement
+    const lost = R.faults.filter(q => q.type === 'miss' || q.type === 'wrong').length > .4 * R.exp.length, /* cancelled mistakes are not included */ drop = !base.twice && (lost || (was && take.points < was.points - 3)) /* a failed double take does not end the attempt; it goes back to playing once */, top = g.grade === 'S++';
     if (!was || r(take) > r(was) || (r(take) === r(was) && (take.points > was.points || (take.points === was.points && T > was.bpm)))) this.best = take;
     const b = this.best, ev = { points: p, grade: b.grade, take: take.grade, best: b, R, f };
     ev.final = final(b);
     if (drop || top) { const z = ev.final, cut = z.grade !== b.grade ? ` ${b.review.filter(q => q.minus).map(q => q.low).join(' and ')} lowered it from ${b.grade}.` : ''; this.over = true; this.final = z; this.note({ ...base, result: 'end', points: p, total: take.points, take: take.grade, before: b.grade, grade: z.grade, review: b.review.map(q => ({ id: q.id, pct: q.pct, avgMs: q.avg ?? null, tip: q.tip })) }); return { ...ev, grade: z.grade, type: 'end', text: top ? `Perfect take at full tempo! This run is done. Your grade is ${z.grade}.${cut}` : `This run is done. Your grade is ${z.grade}.${cut} ${b === take ? `You got ${b.hits} of ${b.of} notes at ${b.bpm} bpm.` : `Best take: ${b.hits} of ${b.of} notes at ${b.bpm} bpm. The last one slipped: ${tip}`}` }; }
-    // hyvä veto (enintään yksi väärä tai puuttuva kahtakymmentä säveltä kohti): seuraava kahdesti putkeen, muuten kerran
+    // a good take (at most one wrong or missing per twenty notes): the next one twice in a row, otherwise once
     const good = p >= 80, last = T >= B, slip = R.faults.filter(q => q.type === 'miss' || q.type === 'wrong').length, had = base.twice; this.twice = good && slip <= Math.floor(R.exp.length / 20);
     const how = () => this.reps > 1 ? had ? ' Twice in a row again.' : ' Good take, so now play it twice in a row.' : had ? ' Back to playing it once.' : ''; this.note({ ...base, result: last ? 'same' : 'up', points: p, total: take.points, take: take.grade, grade: b.grade });
     if (last) return { ...ev, type: good ? 'up' : 'same', text: `${tip || 'Clean round!'} You are at the original tempo. Now make it cleaner.${how()}` };
-    // 30 -> 50 on mitätön nousu, 100 -> 110 iso. Siksi noustaan osuus jäljellä olevasta matkasta: kaukaa hypätään, lähellä hiotaan. Ratkaisevaa on, menivätkö sävelet oikein; hitaan soiton pituus- ja päällekkäisyysvirheet eivät jarruta.
+    // 30 -> 50 is a tiny step, 100 -> 110 a big one. So the tempo rises by a share of the way that is left: big jumps from far away, fine steps near the goal. What counts is whether the notes were right; length and overlap mistakes in slow playing do not hold it back.
     const share = slip > 2 ? .2 : slip ? .35 : p >= 95 ? .6 : .5;
     const rise = q => { const t = Math.min(B, Math.max(T + 3, Math.round(T + q * (B - T)))); this.tempo = B - t < .07 * B ? B : t; };
-    if (this.twice) { rise(share * (had ? .6 : .3)); if (this.reps < 2) this.twice = false; } /* kahdesti putkeen on jo itsessään vaikeampi, joten tempo nousee silloin vain vähän */ if (!this.twice) rise(share);
+    if (this.twice) { rise(share * (had ? .6 : .3)); if (this.reps < 2) this.twice = false; } /* twice in a row is harder in itself, so the tempo rises only a little then */ if (!this.twice) rise(share);
     return { ...ev, type: good ? 'up' : 'same', text: `${tip || 'Clean round!'} Next ${this.tempo} bpm${this.tempo === B ? ', the original tempo' : `, the original is ${B}`}.${how()}` };
   }
 }
@@ -940,13 +940,13 @@ const SR_MAX = 20 * 60;
 let eng = null, rec = null, on = false, ctx = null, stream = null, node = null, busy = false, sid = null, player = null, pctx = null, shownEv = -1, dismissed = new Set();
 let db = null, sample = null, downloads = null;
 const store = { get: k => { try { return localStorage.getItem('basso-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('basso-' + k, v); } catch {} } };
-const msg = t => $('msg').textContent = $('tuM').textContent = t, tell = t => $('say').textContent = msg(t), /* tell näkyy myös sivun yläosassa: viat, joihin soittajan pitää tarttua */ mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const msg = t => $('msg').textContent = $('tuM').textContent = t, tell = t => $('say').textContent = msg(t), /* tell is also shown at the top of the page: problems the player has to act on */ mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
 for (const id of ['strings', 'a4', 'drop', 'metro', 'plug', 'mon']) { const v = store.get(id); if (v !== null) $(id).value = v; $(id).addEventListener('change', () => { store.set(id, $(id).value); if (id === 'strings') board(); }); }
 
 const pitch = () => $('a4').value * 2 ** (-$('drop').value / 12), tuned = () => `A4 = ${$('a4').value} Hz${+$('drop').value ? ', ' + $('drop').selectedOptions[0].text.toLowerCase() + ', notes named by fret as in E A D G' : ''}`;
 
-// Otelauta
+// Fretboard
 let dots = [], liveMidi = null;
 function board() {
   const s = $('board'), W = s.clientWidth || 600, H = s.clientHeight || 190, n = +$('strings').value, open = [43, 38, 33, 28, 23].slice(0, n), F = 12, L = 34, top = 8, bh = H - 30;
@@ -963,22 +963,22 @@ let aim = null;
 function light(m, a = aim) { if (m === liveMidi && a === aim) return; liveMidi = m; aim = a; for (const d of dots) { const t = d.dataset.p === a, h = +d.dataset.m === m; d.setAttribute('visibility', t || h ? 'visible' : 'hidden'); d.firstChild.setAttribute('fill', h ? TEXT : '#000'); d.firstChild.setAttribute('stroke', h && !t ? '#000' : TEXT); d.firstChild.setAttribute('stroke-width', t ? 3 : 2); d.lastChild.setAttribute('fill', h ? '#000' : TEXT); } }
 const ro = new ResizeObserver(board); ro.observe($('board'));
 
-// Riffitreeni
+// Riff trainer
 const TR = window.BassTrainer; let mode = 'train', T = null, riff = TR.RIFFS.find(x => x.id === store.get('riff')) || TR.RIFFS[0], hold = false, timer = 0, sounds = [], lag = 0, lags = [], lastF = null, best = {};
-// vanhat tulokset (pisteissä vain tempokatto) uudelle asteikolle, jossa pisteet = tarkkuus × tempo
+// old results (only a tempo cap in the points) to the new scale, where points = accuracy × tempo
 function scale2(id, v) { const x = TR.RIFFS.find(q => q.id === id); if (!v || v.scale === 2 || !x || !(v.bpm > 0)) return v; const k = v.bpm / x.bpm, cap = k >= .95 ? 100 : k >= .8 ? 91 : k >= .6 ? 82 : 72, p = Math.round(Math.min(100, (v.points || 0) + 100 - cap) * Math.min(1, k) * 10) / 10; return { ...v, points: p, grade: v.grade === 'S++' ? v.grade : TR.letter(p), scale: 2 }; }
 try { best = JSON.parse(store.get('best') || '{}'); for (const id in best) best[id] = scale2(id, best[id]); } catch {}
-// Viritys: soitettu kieli tunnistetaan lähimmästä vapaasta kielestä. Alle 5 sentin heitto on vireessä.
+// Tuning: the played string is recognized from the nearest open string. Less than 5 cents off is in tune.
 const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'], TWIN = { tStr: 'strings', tA4: 'a4', tDrop: 'drop' }; let ring = null, tuS = [];
-function tuner() { // rivit nykyisten valintojen mukaan
+function tuner() { // rows for the current choices
   for (const [a, b] of Object.entries(TWIN)) { if (!$(a).length) $(a).append(...[...$(b).options].map(o => new Option(o.text, o.value))); $(a).value = $(b).value; }
   tuS = [43, 38, 33, 28, 23].slice(0, +$('strings').value).map(m => { const li = document.createElement('li'), b = document.createElement('b'), d = document.createElement('div'), i = document.createElement('i'), t = document.createElement('span'); b.textContent = FLATS[(m - $('drop').value) % 12]; d.className = 'sc'; d.append(i); t.textContent = 'Not checked yet'; li.append(b, d, t); return { m, li, i, t }; }); ring = new Bass.Tuner(); if (eng) ring.at = eng.time;
   $('tuL').replaceChildren(...tuS.map(s => s.li));
 }
-function tuneTick() { // sävelen loputtua viimeinen luotettava lukema jää näkyviin
+function tuneTick() { // when the note ends, the last reliable reading stays visible
   let fresh = false; for (const f of eng.frames) if (f.t > ring.at) fresh = ring.push(f) || fresh;
   if (!ring.ring) for (const s of tuS) s.li.classList.remove('now2'); if (!fresh) return;
-  const m = 69 + 12 * Math.log2(ring.hz / pitch()), s = tuS.reduce((a, b) => Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a), c = Math.round((m - s.m) * 100), ok = Math.abs(c) < (s.li.classList.contains('good') ? 7 : 5); // vihreä ei vilku rajalla
+  const m = 69 + 12 * Math.log2(ring.hz / pitch()), s = tuS.reduce((a, b) => Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a), c = Math.round((m - s.m) * 100), ok = Math.abs(c) < (s.li.classList.contains('good') ? 7 : 5); // the green does not flicker at the limit
   for (const q of tuS) q.li.classList.toggle('now2', q === s); s.li.classList.toggle('good', ok); s.li.classList.toggle('off', !ok);
   s.i.style.left = 50 + Math.max(-50, Math.min(50, c)) + '%'; const text = ok ? 'In tune' : `${Math.abs(c)} cents too ${c < 0 ? 'low. Tighten it.' : 'high. Loosen it.'}`; if (s.t.textContent !== text) s.t.textContent = text;
   const all = tuS.every(q => q.li.classList.contains('good')); $('say').textContent = all ? 'Every string is in tune.' : TUSAY;
@@ -986,15 +986,15 @@ function tuneTick() { // sävelen loputtua viimeinen luotettava lukema jää nä
 const TUSAY = 'Play one open string at a time and let it ring.';
 async function go2(m) { if ($('rec').disabled || m === mode && on) return; if (on) await stop(); setMode(m); if (m === 'tune' && !on) start(); }
 function setMode(m) { if (on) return; mode = m; V = null; document.body.classList.toggle('tune', m === 'tune'); $('tuner').hidden = m !== 'tune'; $('mTune').setAttribute('aria-pressed', m === 'tune'); if (m === 'tune') tuner(); document.body.classList.toggle('train', m === 'train'); store.set('mode', m); $('mTrain').setAttribute('aria-pressed', m === 'train'); for (const n of document.querySelectorAll('.tr')) n.toggleAttribute('hidden', m !== 'train'); $('after').hidden = $('other').hidden = $('faults').hidden = true; hold = false; $('note').textContent = '–'; light(null, null); if (m === 'train') { $('say').textContent = `${riff.name}: hear the riff first, then start listening when you are ready.`; lane(); } else $('say').textContent = TUSAY; msg(m === 'tune' ? '' : 'End any call while you train, so speech does not confuse the detection.'); }
-const calmMove = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', toTop = () => scrollTo({ top: 0, behavior: calmMove() }); // riffin valinta vie takaisin soittonäkymään, puhelimessa lista on pitkä
+const calmMove = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', toTop = () => scrollTo({ top: 0, behavior: calmMove() }); // choosing a riff leads back to the playing view; on a phone the list is long
 function pick(x) { if (on && !T?.over) return; riff = x; store.set('riff', x.id); if (on) { T = null; trainStart(); toTop(); $('say').textContent = `${x.name} is next. Get ready.`; return; } still(); riffs(); setMode('train'); toTop(); }
 function riffs() {
   for (const id of ['drills', 'riffs']) $(id).replaceChildren(...TR.RIFFS.filter(x => !!x.drill === (id === 'drills')).map(x => { const b = document.createElement('button'), n = document.createElement('b'), i = document.createElement('i'), s = document.createElement('span'); n.textContent = x.name; i.textContent = best[x.id]?.grade || ''; i.title = best[x.id] ? 'Best grade' : ''; s.textContent = `${x.by}, ${x.bpm} bpm. Trains: ${x.train}.`; b.append(n, i, s); b.setAttribute('aria-pressed', x === riff); b.disabled = on && !T?.over; b.onclick = () => pick(x); return b; }));
 }
-// Aikajana: ylhäällä tavoite, alhaalla oma soitto. Linja kulkee vasemmalta oikealle.
-let V = null; // { kind: 'grid' | 'wait' | 'demo' | 'done', exp, p0 (iskun 0 hetki, ms), k (iskun kesto, s), marks, state, pos }
+// Timeline: the target above, your own playing below. The line moves from left to right.
+let V = null; // { kind: 'grid' | 'wait' | 'demo' | 'done', exp, p0 (moment of beat 0, ms), k (length of a beat, s), marks, state, pos }
 const BADGE = { noise: 1, buzz: 1, soft: 1, ring: 1, short: 1, long: 1 };
-function sign(g, kind, x, y) { // oma symboli jokaiselle virhelajille
+function sign(g, kind, x, y) { // a symbol of its own for every kind of mistake
   g.save(); g.translate(x, y); g.setLineDash([]); g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fillStyle = { soft: TEXT, buzz: '#ff9d5c', noise: TEXT }[kind] || '#ffc63d'; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
   if (kind === 'buzz') [-6, -3, 0, 3, 6].forEach((a, i) => g.lineTo(a, i % 2 ? -4 : 3));
   else if (kind === 'soft') { g.moveTo(-4, -2); g.lineTo(0, 3); g.lineTo(4, -2); }
@@ -1016,7 +1016,7 @@ function lane() {
   if (v.kind === 'grid') { g.fillStyle = TEXT; for (let y = 24; y < H - 10; y += 12) g.fillRect(X(0) - 2, y, 4, 7); }
   for (const top of [y0, y1]) for (const q of 'GDAE') { g.fillStyle = '#5a574f'; g.fillRect(L, Y(top, q), width, 1.5); }
   const cur = v.kind === 'wait' ? v.i : moving ? exp.findIndex(e => pos >= e.b - .05 && pos < e.b + e.d) : -1;
-  exp.forEach((e, i) => { // tavoite ylös, sama haamuna alas
+  exp.forEach((e, i) => { // the target above, the same as a ghost below
     const x = X(e.b), w = e.d * u - 3, st = v.state[i], full = i === cur || st, fill = i !== cur && (st === 'wrong' || st === 'miss') ? '#ff5a48' : full ? TEXT : '#000'; if (i === cur) bar(x - 3, Y(y0, e.s), w + 6, 33, INK, TEXT); bar(x + (full ? 0 : 1), Y(y0, e.s), w - (full ? 0 : 2), full ? 25 : 23, fill, full ? INK : TEXT);
     font(w < 16 ? Math.min(S1, 13) : S1, 800); g.fillStyle = full ? INK : TEXT; g.textAlign = 'left'; g.fillText(e.f, x + Math.max(2, Math.min(7, (w - g.measureText(e.f).width) / 2)), Y(y0, e.s) + 1); if (st !== 'miss') bar(x + 1, Y(y1, e.s), w - 2, 21, '#000', '#5a574f');
   });
@@ -1042,45 +1042,45 @@ function lane() {
 }
 const ro2 = new ResizeObserver(() => lane()); ro2.observe($('roll')); document.fonts?.ready.then(() => lane());
 const LAMP = ['Riff loaded', 'Stage 1: find the notes, the line waits for you', 'Stage 2: play along, the tempo goes up every take', 'The run is over and the grade is locked'];
-function steps() { const mine = T?.riff === riff, over = mine && T.over, n = over ? 3 : mine && on ? T.stage : 0, l = $('lamp'); if (l.title === LAMP[n]) return; l.title = LAMP[n]; l.setAttribute('aria-label', LAMP[n]); l.classList.toggle('over', over); [...l.children].forEach((e, i) => { e.classList.toggle('on', 2 - i <= Math.min(n, 2)); e.classList.toggle('now1', 2 - i === n); }); } // alin viiva: riffi ladattu, keskimmäinen: vaihe 1, ylin: vaihe 2, oranssi: yritys ohi
+function steps() { const mine = T?.riff === riff, over = mine && T.over, n = over ? 3 : mine && on ? T.stage : 0, l = $('lamp'); if (l.title === LAMP[n]) return; l.title = LAMP[n]; l.setAttribute('aria-label', LAMP[n]); l.classList.toggle('over', over); [...l.children].forEach((e, i) => { e.classList.toggle('on', 2 - i <= Math.min(n, 2)); e.classList.toggle('now1', 2 - i === n); }); } // bottom line: riff loaded, middle: stage 1, top: stage 2, orange: the attempt is over
 const quiet = () => { sounds.forEach(o => { try { o.stop(); } catch {} }); sounds = []; };
 function blip(at, hz, len, vol, type = 'sine', lp = 0) { const o = pctx.createOscillator(), g = pctx.createGain(); o.type = type; o.frequency.value = hz; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .005); g.gain.setTargetAtTime(vol * .35, at + .01, .25); g.gain.setTargetAtTime(0, at + len - .02, .015); let n = o; if (lp) { const f = pctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(lp * 3, at); f.frequency.setTargetAtTime(lp, at, .12); o.connect(f); n = f; } n.connect(g); g.connect(pctx.destination); o.start(at); o.stop(at + len + .1); sounds.push(o); }
-function tock(at, beat, vol) { // puinen klik (parillinen isku) ja klok (pariton); moottori suodattaa juuri nämä taajuudet pois basson analyysistä
+function tock(at, beat, vol) { // a wooden click (even beat) and clock (odd beat); the engine filters exactly these frequencies out of the bass analysis
   const o = pctx.createOscillator(), g = pctx.createGain(), k = beat % 2, v = vol * (beat ? .45 : .6); o.frequency.value = Bass.CLICK[k];
   g.gain.value = 0; g.gain.setValueCurveAtTime(Float32Array.from({ length: 200 }, (_, i) => v * Bass.clickShape(k, i / 199 * .08)), at, .08); o.connect(g); g.connect(pctx.destination); o.start(at); o.stop(at + .12); sounds.push(o);
 }
 const beatOf = (i, bar) => ((i < 0 ? i + 4 : i) % (i < 0 ? 4 : bar));
-function heardAt(t) { // milloin äänikellon hetki t kuuluu kaiuttimesta, performance-kellossa (ms)
+function heardAt(t) { // when moment t of the audio clock is heard from the speaker, on the performance clock (ms)
   const plain = performance.now() + (t - pctx.currentTime) * 1000 + latency(); let s = null; try { s = pctx.getOutputTimestamp?.(); } catch {}
   if (!s || !(s.contextTime > 0) || !(s.performanceTime > 0)) return plain; const p = s.performanceTime + (t - s.contextTime) * 1000; return Math.abs(p - plain) < 400 ? p : plain;
 }
-function syncCheck() { // kuuluivatko naksut mikrofoniin tasavälein ja millä viiveellä
+function syncCheck() { // did the ticks reach the microphone at even intervals, and with what delay
   if ($('plug').value === '1') return; const v = V, now = (performance.now() - v.p0) / 1000 / v.k; v.e0 ??= v.p0 / 1000 - lag; const B = v.clicks.filter(b => b < now - .85), T0 = B.map(b => v.e0 + b * v.k); if (T0.length < 3 || T0.length === v.checked) return; v.checked = T0.length;
-  const c = ear.check(T0, v.k, B.map(b => beatOf(b, riff.bar || 4) % 2)); if (!c || cable() && !c.ok) return; if (c.ok && cable()) { wire = false; T.learned = false; bass = { ...bass, card: false }; store.set('bass', JSON.stringify(bass)); plugged(); } /* metronomi kuuluu, joten äänikortissa on mikrofoni eikä basso */ if (c.ok) { v.sync = c; v.t0 = v.e0 + c.delay; eng.warp = c.warp; }
+  const c = ear.check(T0, v.k, B.map(b => beatOf(b, riff.bar || 4) % 2)); if (!c || cable() && !c.ok) return; if (c.ok && cable()) { wire = false; T.learned = false; bass = { ...bass, card: false }; store.set('bass', JSON.stringify(bass)); plugged(); } /* the metronome is heard, so the audio interface has a microphone and not a bass */ if (c.ok) { v.sync = c; v.t0 = v.e0 + c.delay; eng.warp = c.warp; }
   $('sync').className = 'tr ' + (c.ok ? c.spread < .012 ? 'good' : 'warn' : 'mute');
   $('sync').textContent = c.ok ? c.spread < .012 ? `Metronome in time: ${c.heard} of ${c.of} clicks landed within ${(c.spread * 1000).toFixed(2)} ms. Sound delay of ${(c.delay * 1000).toFixed(1)} ms is corrected.${c.skipped ? ` The browser's sound jumped ${(c.skipped * 1000).toFixed(1)} ms along the way, and that is corrected too.` : ''}` : `Metronome is uneven, about ${Math.round(c.spread * 1000)} ms off. Close other programs or use wired audio.` : 'I cannot hear the metronome through the microphone, for example because of headphones. It still runs on the sound card clock, so the beat does not drift.';
 }
-// Puhelin: iPhone voi jättää Web Audion mykäksi mikrofonin käytön jälkeen tai äänettömällä. Siksi toisto valmistellaan heti napautuksessa: uusi äänilaite, toistotila ja äänisoitin, joka kuuluu myös äänettömällä.
+// Phone: an iPhone may leave Web Audio muted after microphone use or in silent mode. So playback is prepared right in the tap: a new audio device, the playback mode and an audio player that is heard in silent mode too.
 const phone = matchMedia('(pointer: coarse)').matches, spare = new Audio(), session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
 function wavUrl(x, sr) { const b = new DataView(new ArrayBuffer(44 + 2 * x.length)), s = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0))); s(0, 'RIFF'); b.setUint32(4, 36 + 2 * x.length, true); s(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, sr, true); b.setUint32(28, 2 * sr, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); s(36, 'data'); b.setUint32(40, 2 * x.length, true); for (let i = 0; i < x.length; i++) b.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, x[i])) * 32767, true); return URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' })); }
 function cue(url, loop) { if (spare.url) URL.revokeObjectURL(spare.url); spare.url = url; spare.loop = loop; spare.src = url; return spare.play(); }
-function arm() { // kutsutaan suoraan napautuksesta, ennen yhtäkään odotusta
+function arm() { // called directly from the tap, before any waiting
   if (on) return; session('playback'); if (pctx && (pctx.stale || pctx.state === 'interrupted')) { pctx.close().catch(() => {}); pctx = null; } if (!pctx || pctx.state === 'closed') pctx = new AudioContext(); pctx.resume().catch(() => {});
   if (phone) cue(wavUrl(new Float32Array(4000), 8000), true).catch(() => {});
 }
-function sound(y, sr, tag) { // soittaa ja tarkistaa, että ääni lähti oikeasti liikkeelle; muuten sama ääni tavallisella soittimella
+function sound(y, sr, tag) { // plays and checks that the sound really started moving; otherwise the same sound with an ordinary player
   const buf = pctx.createBuffer(1, y.length, sr); buf.copyToChannel(y, 0); const p = player = pctx.createBufferSource(); p.clip = tag; p.buffer = buf; p.connect(pctx.destination); p.onended = stopPlay; p.start(); const c = pctx, at = c.currentTime;
   setTimeout(() => { if (player !== p || c.currentTime > at) return; p.onended = null; try { p.stop(); } catch {} const q = player = { clip: tag, stop: () => spare.pause() }; spare.onended = () => { if (player === q) stopPlay(); }; cue(wavUrl(y, sr), false).catch(() => { if (player === q) { stopPlay(); msg('The browser blocked the sound. Tap the button again.'); } }); }, 500);
 }
-const wake = async () => { if (!pctx || pctx.state === 'closed') pctx = new AudioContext(); await Promise.race([pctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 600))]); }; // äänilaite ei saa jumittaa treeniä
-// Aikajanan reuna: valkoinen, hetken keltainen pikkuvirheestä ja punainen virheestä
+const wake = async () => { if (!pctx || pctx.state === 'closed') pctx = new AudioContext(); await Promise.race([pctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 600))]); }; // the audio device must not freeze the training
+// Edge of the timeline: white, yellow for a moment after a small mistake and red after a mistake
 let glowT = 0; const HUE = { ok: '#f4eddd', minor: '#ffc63d', bad: '#ff5a48' }, setGlow = c => $('roll').style.setProperty('--glow', c);
 const calm = () => setGlow(HUE.ok);
 function pulse(kind) { clearTimeout(glowT); setGlow(HUE[kind]); glowT = setTimeout(calm, 900); }
 const grave = k => k === 'ok' ? 0 : ['wrong', 'miss', 'extra'].includes(k) ? 2 : 1;
 function glowMarks(v) { v.lit ||= new Set(); let w = -1; for (const m of v.marks) { const id = v.kind === 'wait' ? v.marks.indexOf(m) : m.i + m.kind; if (!v.lit.has(id)) { v.lit.add(id); w = Math.max(w, grave(m.kind)); } } if (w >= 0) pulse(['ok', 'minor', 'bad'][w]); }
-const latency = () => (pctx?.outputLatency || pctx?.baseLatency || 0) * 1000; // kuulokkeen tai kaiuttimen viive, ms
-let round = null; // viimeisin veto: alku- ja loppuaika nauhalla
+const latency = () => (pctx?.outputLatency || pctx?.baseLatency || 0) * 1000; // delay of the headphones or the speaker, ms
+let round = null; // the latest take: start and end time on the recording
 const still = () => { clearTimeout(timer); quiet(); stopPlay(); $('go').hidden = $('hear').hidden = $('faults').hidden = true; };
 for (const [kinds, text] of [['ok', 'hit'], ['wrong', 'wrong or extra'], ['miss', 'missing'], ['short', 'cut off too soon'], ['long', 'rang too long'], ['ring', 'other string rings'], ['early', 'too early'], ['late', 'too late'], ['buzz', 'fret buzz'], ['soft', 'too quiet'], ['noise', 'scrape or thump']]) {
   const e = document.createElement('span'), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 44; g.scale(2, 2); c.setAttribute('aria-hidden', 'true');
@@ -1088,7 +1088,7 @@ for (const [kinds, text] of [['ok', 'hit'], ['wrong', 'wrong or extra'], ['miss'
   e.append(c, text); $('key').append(e);
 }
 const choose = i => { V.sel = i; lane(); [...$('faults').children].forEach(li => li.firstChild.setAttribute('aria-pressed', +li.dataset.i === i)); if (V.X) $('roll').scrollLeft = V.X(V.marks[i].b) - $('roll').clientWidth / 2; };
-function faults() { // kaikki vedon virheet soittojärjestyksessä
+function faults() { // all mistakes of the take in playing order
   const v = V, L = v.marks.map((m, i) => [m, i]).filter(q => q[0].kind !== 'ok').sort((a, b) => a[0].b - b[0].b); $('faults').hidden = !L.length || !T;
   $('faults').replaceChildren(...L.map(([m, i]) => { const li = document.createElement('li'), a = document.createElement('button'), b = document.createElement('b'), x = document.createElement('button'), f = { i: m.i, type: m.kind, got: m.got, held: m.held }; li.dataset.i = i; b.textContent = T.describe(f, v.exp); a.append(b, TR.TIP[m.kind] || ''); a.onclick = () => choose(i); x.textContent = 'Not a mistake'; x.onclick = () => { T.ignored.add(T.key(f)); v.marks = v.marks.filter(q => q === m ? false : !(T.key({ i: q.i, type: q.kind }) === T.key(f))); v.sel = -1; if (v.R) { v.R.faults = v.sig; const ev = T.redo(v.R); if (ev) { v.sig = v.R.faults; $('rounds').firstChild?.remove(); result(ev); } } faults(); lane(); }; li.append(a, x); return li; }));
 }
@@ -1102,7 +1102,7 @@ async function demo() {
 function learnt() { $('sync').className = 'tr ' + (T.learned ? 'good' : ''); $('sync').textContent = (auto() ? `Your bass comes from ${input}. ` + (hearable() ? '' : 'To hear it in your headphones, turn on Hear your bass in the settings. ') : '') + (T.learned ? `Sound delay of ${(T.shift * 1000).toFixed(0)} ms is learned from your playing and corrected.` : 'The sound delay is learned from your first take, so play it as evenly as you can.'); }
 function trainStart() { still(); $('note').textContent = '–'; $('cents').textContent = ''; const old = T; T = new TR.Trainer(riff); if (cable()) { const s = store.get(lagKey()); T.shift = s === null ? stream?.getAudioTracks()[0].getSettings().latency || .01 : +s; T.learned = s !== null; learnt(); } else if (old && old.riff === riff) T.shift = old.shift; if (old && old.riff === riff) { T.ignored = old.ignored; if (old.reopened && !old.over) { T.stage = 2; T.tempo = old.tempo; T.best = old.best; T.twice = old.twice; } } hold = false; lastF = null; V = null; $('rounds').replaceChildren(); gradeNow(); riffs(); steps(); lane(); timer = setTimeout(next, 1900); }
 function trainStop(over) { if (over) { clearTimeout(timer); quiet(); } else still(); if (V && V.kind !== 'done') V = null; for (const i of ['again', 'skip', 'reset', 'slower', 'faster']) $(i).disabled = true; $('beat').style.opacity = .2;  riffs(); lane(); }
-async function next() { // uusi kierros; vaiheissa 2 ja 3 neljän iskun aloitus
+async function next() { // a new round; in stages 2 and 3 a count-in of four beats
   if (!on || !T) return; still(); hold = false; if (T.over) { T.fresh(); riffs(); $('rounds').replaceChildren(); $('review').textContent = ''; } $('note').textContent = '–'; $('cents').textContent = ''; gradeNow(); steps(); for (const i of ['again', 'skip', 'reset', 'slower', 'faster']) $(i).disabled = false; $('skip').disabled = T.stage === 2; $('reset').disabled = T.stage === 1; $('slower').disabled = $('faster').disabled = T.stage === 1; $('again').textContent = 'Restart round';
   if (T.stage === 1) { const w = new TR.Wait(eng, riff.notes, Math.max(0, eng.time - .5)); V = { kind: 'wait', exp: riff.notes, w, marks: w.marks, state: [], i: 0, pos: -.6 }; $('say').textContent = 'Play the note at the line. The line waits until you find it.'; return; }
   await wake(); if (!on) return; const k = 60 / T.tempo, exp = T.exp(), end = exp[exp.length - 1].b + exp[exp.length - 1].d, wait = .25 + 4 * k, t0 = pctx.currentTime + wait;
@@ -1120,7 +1120,7 @@ function trainTick() {
     if (now > (V.end + .3) * V.k + .5) { R = TR.evalGrid(eng, V.exp, t0, V.k, 1e9, 0, cap); const sy = V.sync; if (!V.t0 && R.hits >= 4) T.shift = Math.max(-.1, Math.min(.4, T.shift + R.shift)); if (cable() && !V.t0 && R.hits >= .6 * V.exp.length && R.hits >= 4) { store.set(lagKey(), T.shift.toFixed(4)); T.learned = true; learnt(); } round = [Math.max(0, t0 - .3), eng.time]; verify(R, [V.exp, t0, V.k, 1e9, 0, cap], sy); }
   }
 }
-async function verify(R, args, sy) { // jälkitarkastus ennen arvosanaa: epäselvän vedon ääni käydään uudestaan läpi
+async function verify(R, args, sy) { // second check before the grade: the sound of an unclear take is gone through again
   const exp = args[0], t = T, look = R => ({ kind: 'done', exp, marks: R.marks.filter(m => !t.ignored.has(t.key({ i: m.i, type: m.kind }))), state: R.state, R, sig: R.faults }), mine = V = look(R); lane(); if (R.faults.length) $('say').textContent = 'Checking your take once more…';
   try { R = await TR.recheck(eng, R, args, () => new Promise(r => setTimeout(r))); } catch {} if (V !== mine || T !== t || mode !== 'train') return; V = look(R);
   const ev = T.judge(R); Object.assign(T.log.findLast(l => l.bpm), { t0: +args[1].toFixed(2), metronome: sy ? { heard: sy.heard, of: sy.of, delayMs: Math.round(sy.delay * 1000), spreadMs: +(sy.spread * 1000).toFixed(2), rawMs: +(sy.raw * 1000).toFixed(1), skippedMs: +(sy.skipped * 1000).toFixed(1) } : null }); result(ev);
@@ -1136,27 +1136,27 @@ function result(ev) { eng.clicks = false;
   if (ev.type === 'pass') { let n = 5; const count = () => { $('go').textContent = `Start now (${n})`; if (n-- <= 0) next(); else timer = setTimeout(count, 1000); }; count(); }
   $('hear').hidden = !round || !ev.R; hearText(); if (ev.R) faults(); if (ev.type === 'end' && on) stop();
 }
-// Paras veto talteen: ääni heti kuunneltavaksi täydellä laadulla (x) ja pakattavaksi moottorin 12 kHz:n nauhalta (y)
+// Keep the best take: the sound to listen to at once in full quality (x), and to be packed from the engine's 12 kHz recording (y)
 function keep() { const b = T?.best; if (!b || b.clip || !round || !rec) return; const f = eng.fs, o = eng.rec0 || 0; b.clip = { sr: rec.sr, x: rec.slice(round[0], round[1]), fs: f, y: eng.rec ? Float32Array.from(eng.rec.slice(Math.max(0, Math.round(round[0] * f) - o), Math.max(0, Math.round(round[1] * f) - o))) : null, run: sid }; }
 const hearText = () => $('hear').textContent = prep === 'hear' ? 'Preparing…' : player?.clip === 'hear' ? 'Stop' : T?.over && T.best?.clip ? 'Hear best take' : 'Hear your take';
-async function playClip(x, sr, tag) { // oma voimakkuus, koska vedon taso ei riipu nyt avoimesta nauhasta
+async function playClip(x, sr, tag) { // its own volume, because the level of a take does not depend on the recording that is open now
   stopPlay(); const j = job; prep = tag; arm(); hearText(); hallText(); await wake(); try { ({ x, sr } = await tidy(x, sr)); } catch { msg('The sound could not be cleaned, so this is the original.'); } finally { if (j === job) prep = ''; } if (j !== job) return;
   const cut = (a, b) => x.subarray(Math.max(0, Math.floor(a * sr)), Math.max(1, Math.floor(b * sr))), y = Bass.boost(cut, sr, 0, x.length / sr, manual ?? Bass.autoGain(cut, [], x.length / sr)); if (!y.length) return stopPlay();
   sound(y, sr, tag); playing = null; hearText(); hallText();
 }
-// Hall of Fame: jokaisen riffin paras veto jokaisella arvosanakirjaimella. Luettelo: progress/fame, äänet: progress/<riffi>/takes/<kirjain>
+// Hall of Fame: the best take of every riff for every grade letter. Index: progress/fame, sounds: progress/<riff>/takes/<letter>
 let hall = {}, hallOk = false;
 const hallText = () => { for (const b of $('hall').querySelectorAll('button')) b.textContent = prep === b.dataset.id ? 'Preparing…' : player?.clip === b.dataset.id ? 'Stop' : 'Listen'; };
 function hallDraw() {
-  const L = Object.entries(hall).map(([id, v]) => ({ ...v, id })); for (const x of TR.RIFFS) { const o = best[x.id]; if (o && !L.some(q => q.riff === x.id && q.points >= o.points)) L.push({ ...o, riff: x.id, id: '' }); } // vanhat ennätykset ilman ääntä
+  const L = Object.entries(hall).map(([id, v]) => ({ ...v, id })); for (const x of TR.RIFFS) { const o = best[x.id]; if (o && !L.some(q => q.riff === x.id && q.points >= o.points)) L.push({ ...o, riff: x.id, id: '' }); } // old records without sound
   const name = id => TR.RIFFS.find(q => q.id === id), rows = L.filter(q => name(q.riff) && rank(q.grade) >= 0).sort((a, b) => rank(b.grade) - rank(a.grade) || b.points - a.points); $('hallE').hidden = !!rows.length;
   $('hall').replaceChildren(...rows.map(q => { const li = document.createElement('li'), g = document.createElement('b'), s = document.createElement('span'), n = document.createElement('strong'), d = document.createElement('span'), x = name(q.riff); g.className = 'hg'; g.textContent = q.grade; n.textContent = x.name; d.className = 'mut'; d.textContent = `${(+q.points).toFixed(1)} points, ${q.bpm} of ${x.bpm} bpm${q.at ? ', ' + new Date(q.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}${q.sound ? '' : '. No recording'}`; s.append(n, d); li.append(g, s);
     if (q.sound) { const b = document.createElement('button'); b.dataset.id = q.id; b.setAttribute('aria-label', `Listen to ${x.name}, grade ${q.grade}`); b.onclick = async () => { if (player?.clip === q.id || prep === q.id) return stopPlay(); if (on) return msg('Stop the recording first.'); arm(); b.disabled = true; try { let c = clips[q.id]; if (!c) { const z = await db.doc(`progress/${q.riff}/takes/${q.id.split('-')[1]}`).get(); if (!z.exists) throw 0; c = { x: Bass.unpack(z.data()), sr: z.data().fs }; clips[q.id] = c; } await playClip(c.x, c.sr, q.id); } catch { msg('The take could not be opened.'); } b.disabled = false; }; li.append(b); } return li; })); hallText();
 }
 const clips = {}; let fameQ = Promise.resolve();
 const fame = () => fameQ = fameQ.then(fameSave).catch(() => {});
-async function fameSave() { // yrityksen paras veto luetteloon, jos se on riffin ja kirjaimen paras; saman yrityksen uusi arvosana korvaa edellisen
-  const t = T, b = t?.best, c = b?.clip; if (!c?.y?.length || mode !== 'train') return; if (db && !hallOk) await loadBest(); /* luetteloa ei kirjoiteta lukematta, etteivät vanhat vedot katoa */ const z = TR.final(b), id = `${t.riff.id}-${z.grade[0]}`, o = hall[id]; if (o && o.run !== c.run && o.points >= z.points && o.sound) return; if (o && o.run === c.run && o.points === z.points && o.sound) return;
+async function fameSave() { // the best take of the attempt goes into the index if it is the best for its riff and letter; a new grade of the same attempt replaces the previous one
+  const t = T, b = t?.best, c = b?.clip; if (!c?.y?.length || mode !== 'train') return; if (db && !hallOk) await loadBest(); /* the index is not written without reading it first, so that old takes are not lost */ const z = TR.final(b), id = `${t.riff.id}-${z.grade[0]}`, o = hall[id]; if (o && o.run !== c.run && o.points >= z.points && o.sound) return; if (o && o.run === c.run && o.points === z.points && o.sound) return;
   const v = { riff: t.riff.id, grade: z.grade, points: z.points, bpm: z.bpm, at: new Date().toISOString(), run: c.run, sound: false }; clips[id] = { x: c.y, sr: c.fs };
   if (db) try { await db.doc(`progress/${t.riff.id}/takes/${z.grade[0]}`).set({ ...v, fs: c.fs, ...Bass.pack(c.y) }); v.sound = true; } catch (x) { if (isFull(x)) full = true; }
   if (!v.sound && o?.sound) return; for (const k in hall) if (k !== id && hall[k].run === c.run && hall[k].riff === t.riff.id) { delete hall[k]; delete clips[k]; if (db) db.doc(`progress/${t.riff.id}/takes/${k.split('-')[1]}`).delete().catch(() => {}); }
@@ -1179,7 +1179,7 @@ $('skip').onclick = () => jump(2); $('reset').onclick = () => jump(1); $('slower
 $('hear').onclick = () => { if (player || prep) return stopPlay(); const c = T?.over && T.best?.clip; if (c) playClip(c.x, c.sr, 'hear'); else if (round) playClip(rec.slice(round[0], round[1]), rec.sr, 'hear'); };
 addEventListener('keydown', e => { if (e.code === 'Space' && mode === 'train' && on && !$('go').hidden && !e.target.closest('button,input,select,a')) { e.preventDefault(); next(); } });
 
-// Nauhoitus: yhden sekunnin palat 16-bittisenä
+// Recording: pieces of one second in 16 bits
 class Rec {
   constructor(sr) { this.sr = sr; this.parts = []; this.cur = new Int16Array(sr); this.k = 0; this.len = 0; }
   add(x) { for (let i = 0; i < x.length; i++) { this.cur[this.k++] = Math.max(-1, Math.min(1, x[i])) * 32767; if (this.k === this.sr) { this.parts.push(this.cur); this.cur = new Int16Array(this.sr); this.k = 0; } } this.len += x.length; }
@@ -1200,33 +1200,33 @@ function reset(sr) {
   $('review').textContent = ''; $('ev').replaceChildren(); $('log').textContent = ''; $('saved').textContent = '';
 }
 let ear = null;
-// Basso johdolla: ääni tulee äänikortilta, soittaja kuulee itsensä ja metronomin kuulokkeista, eikä metronomi kuulu nauhalla. Äänen viive opitaan soittajan omista osumista.
+// Bass by cable: the sound comes from the audio interface, the player hears the bass and the metronome in the headphones, and the metronome is not on the recording. The delay of the sound is learned from the player's own hits.
 const BUILT = /macbook|imac|built-?in|internal|iphone|ipad|webcam|camera|airpods|buds|bluetooth|headphone|headset|earpiece|speakerphone|hands-?free|microphone array|microphone.*(realtek|high definition|conexant|intel)/i, VIRTUAL = /blackhole|virtual|loopback|soundflower|stereo mix|zoom|teams|aggregate/i;
-let input = '', monitor = null, loudest = 0, clipT = -9, quietSaid = false, wire = false, bass = null; try { bass = JSON.parse(store.get('bass')); } catch {} /* tunnistettu tulo: { label, card } */ const auto = () => $('plug').value === 'auto', cable = () => auto() ? wire : $('plug').value === '1', lagKey = () => 'shift-' + input;
-const hearable = () => cable() && !BUILT.test(input) && (!auto() || store.get('heard') === input); // koneen omasta mikrofonista ei soiteta mitään ulos, ettei ääni ala kiertää. Automaattisesti löytynyt tulo voi olla äänikortin mikrofoni, joten sitä kuunnellaan vasta, kun soittaja valitsee sen itse.
+let input = '', monitor = null, loudest = 0, clipT = -9, quietSaid = false, wire = false, bass = null; try { bass = JSON.parse(store.get('bass')); } catch {} /* the recognized input: { label, card } */ const auto = () => $('plug').value === 'auto', cable = () => auto() ? wire : $('plug').value === '1', lagKey = () => 'shift-' + input;
+const hearable = () => cable() && !BUILT.test(input) && (!auto() || store.get('heard') === input); // nothing is played out from the computer's own microphone, so that the sound does not start to feed back. An input found automatically can be the interface's microphone, so it is monitored only when the player chooses it.
 function plugged() { $('recogT').textContent = !auto() ? '' : bass ? `Your bass comes from ${from(bass)}.` : 'Not recognized yet.'; $('monL').hidden = $('plugT').hidden = !cable(); $('mon').value = auto() && store.get('heard') !== input ? '0' : store.get('mon') ?? '1'; if (monitor) monitor.gain.value = hearable() ? +$('mon').value : 0; if (!on || !V) { $('sync').className = 'tr'; $('sync').textContent = cable() ? 'With a cable, the sound delay is learned from your own playing.' : 'The metronome is checked through your microphone when a round starts.'; } }
 $('plug').addEventListener('change', plugged); $('mon').addEventListener('change', () => { if (input) store.set('heard', input); plugged(); }); $('dev').addEventListener('change', () => { const l = $('dev').selectedOptions[0]?.text || ''; store.set('dev', l); if (auto()) { $('plug').value = BUILT.test(l) ? '' : '1'; store.set('plug', $('plug').value); plugged(); } if (on) msg('The new input is used the next time you press Start.'); });
-function signal(x) { // tavalliset viat: mykkä mikrofoni, johdosta ei signaalia tai liian kova taso
+function signal(x) { // common problems: a muted microphone, no signal from the cable or too hot a level
   let m = 0, c = 0; for (const v of x) { const a = Math.abs(v); if (a > m) m = a; if (a > .985) c++; } loudest = Math.max(loudest, m);
   if (!cable()) { if (!quietSaid && eng.time > 4 && loudest < 1e-6) { quietSaid = true; tell('The microphone is silent. Check that it is not muted and that the browser may use it in the system settings.'); } return; }
   if (c > 3 && eng.time > clipT + 6) { clipT = eng.time; msg('The bass signal is too loud and distorts. Turn down the gain of your audio interface.'); }
   if (!quietSaid && eng.time > 6 && loudest < .003) { quietSaid = true; if (auto()) return tell(`No sound from ${input} yet. If your bass is somewhere else now, press Recognize bass.`); tell('No sound from the bass yet. Check the cable, the volume knob of the bass and the Input setting.'); }
 }
-// Mistä basso tulee? Kaikkia tuloja kuunnellaan yhtä aikaa, kunnes jossakin soi yksi vakaa matala sävel. Kytkemätön äänikortti on hiljaa, mutta mikrofoni kuulee basson aina hieman, joten äänikortti voittaa, jos sävel kuuluu siinäkin.
-function hears(node, need) { // palauttaa funktion: soiko tässä tulossa juuri nyt vakaa bassosävel. Tasainen hurina ei nouse pohjastaan, ja puheen korkeus liukuu.
+// Where does the bass come from? All inputs are listened to at the same time until one steady low note rings in some of them. An unplugged interface is silent, but the microphone always hears the bass a little, so the interface wins if the note is heard there too.
+function hears(node, need) { // returns a function: does a steady bass note ring in this input right now. Steady hum does not rise from its floor, and the pitch of speech glides.
   const buf = new Float32Array(8192), an = node.context.createAnalyser(), q = Math.round(node.context.sampleRate / 6000), y = new Float32Array(Math.floor(8192 / q)); an.fftSize = 8192; node.connect(an); let floor = 1, last = 0, k = 0, t0 = 0;
   const f = () => {
     an.getFloatTimeDomainData(buf); let e = 0, m = 0; for (let i = 0; i < y.length; i++) { let s = 0; for (let j = 0; j < q; j++) s += buf[i * q + j]; y[i] = s / q; m += y[i]; } m /= y.length; for (let i = 0; i < y.length; i++) { y[i] -= m; e += y[i] * y[i]; }
     const rms = f.rms = Math.sqrt(e / y.length); t0 ||= performance.now(); if (rms > 0 && performance.now() - t0 > 250) floor = Math.min(floor, rms); f.floor = floor; if (floor === 1 || rms < Math.max(.0008, 4 * floor)) return k = 0, f.ok;
     let best = 0, lag = 0; const c = []; for (let L = 28; L <= 175; L++) { let a = 0, b = 0, d = 0; for (let i = 0; i + L < y.length; i++) { a += y[i] * y[i + L]; b += y[i] * y[i]; d += y[i + L] * y[i + L]; } c[L] = a / Math.sqrt(b * d || 1); best = Math.max(best, c[L]); }
     for (let L = 29; L < 175; L++) if (c[L] > .95 * best && c[L] >= c[L - 1] && c[L] >= c[L + 1]) { lag = L; break; }
-    if (best > .85 && lag && Math.abs(lag / last - 1) < .03) k++; else { k = 0; last = lag; } return f.ok ||= k >= need; // sävel pysyy samana alusta asti
+    if (best > .85 && lag && Math.abs(lag / last - 1) < .03) k++; else { k = 0; last = lag; } return f.ok ||= k >= need; // the note stays the same from the start
   };
   f.ok = false; f.off = () => node.disconnect(an); return f;
 }
 const from = b => b.card ? b.label : b.label ? `the microphone (${b.label})` : 'the microphone', shut = s => s.getTracks().forEach(t => t.stop());
 const SU = { say: (h, p, ok, no) => { $('suH').textContent = h; $('suP').textContent = p; $('suOk').textContent = ok; $('suOk').hidden = !ok; $('suNo').textContent = no; }, run: 0, busy: false, got: null, then: null };
-// Tunnistus tehdään kerran: soittaja soittaa sävelen, sovellus kertoo, mistä se kuului, ja OK jää muistiin. then: mitä tehdään sen jälkeen.
+// Recognition is done once: the player plays a note, the app tells where it was heard, and OK is remembered. then: what is done after that.
 async function setup(then = null) {
   if (on) await stop(); stopPlay(); SU.then = then; SU.got = null; SU.busy = false; $('setup').hidden = false; document.body.classList.add('setup'); scrollTo(0, 0);
   SU.say("Let's find your bass", 'Press the button and play any note. I will find out if your bass comes from the microphone or from a cable, and remember it.', 'Find my bass', bass ? 'Cancel' : then ? 'Just use the microphone' : 'Skip for now');
@@ -1236,7 +1236,7 @@ const adopt = b => { bass = b; store.set('bass', JSON.stringify(b)); $('plug').v
 $('suOk').onclick = () => SU.got ? adopt(SU.got) : seek();
 $('suNo').onclick = () => { if (SU.got) return seek(); if (SU.busy) { SU.run++; return setup(SU.then); } if (!bass && SU.then) return adopt({ label: '', card: false }); setupEnd(false); };
 $('recog').onclick = () => setup(); $('tuRec').onclick = () => setup(start);
-async function seek() { // kuuntelee kaikkia tuloja, kunnes jossakin soi basso
+async function seek() { // listens to all inputs until the bass rings in one of them
   const me = ++SU.run, over = () => me !== SU.run, got = [], pause = ms => new Promise(r => setTimeout(r, ms)); let c = null; SU.got = null; SU.busy = true; session('play-and-record'); SU.say('Allow the microphone', 'Your browser asks for permission to listen.', '', 'Cancel');
   const close = () => { for (const g of got) shut(g.stream); c?.close().catch(() => {}); if (!over()) SU.busy = false; }, fail = t => { close(); if (!over()) SU.say('No sound input', t, 'Try again', SU.then && !bass ? 'Just use the microphone' : 'Back'); };
   if (!navigator.mediaDevices?.getUserMedia) return fail('This view does not allow the microphone. Open the page in a computer browser.');
@@ -1252,13 +1252,13 @@ async function seek() { // kuuntelee kaikkia tuloja, kunnes jossakin soi basso
       await pause(50); if (over()) return close(); for (const o of got) o.hears(); g = got.find(o => o.card && o.hears.ok); if (g) break;
       const m = got.find(o => !o.card && o.hears.ok), now = performance.now(); if (m) { heard ||= now; if (now - heard > 500) g = m; continue; }
       if (now - hint > 12000) { hint = 1e12; $('suP').textContent = 'I do not hear a bass yet. Turn up the volume knob of the bass, check the cable, or move closer to the microphone. Play one long note.'; }
-      if (now - t0 > 5000) { t0 = now; const D = got.filter(dead); if (D.length) { const o = D[turn++ % D.length]; try { shut(o.stream); o.stream = await micFor(o.d.deviceId, o.card); tap(o); } catch {} } } // osa selaimista kuuntelee vain yhtä tuloa kerrallaan, joten niitä vuorotellaan
+      if (now - t0 > 5000) { t0 = now; const D = got.filter(dead); if (D.length) { const o = D[turn++ % D.length]; try { shut(o.stream); o.stream = await micFor(o.d.deviceId, o.card); tap(o); } catch {} } } // some browsers listen to only one input at a time, so they take turns
     }
     close(); SU.got = { label: g.d.label || '', card: g.card }; SU.say(`Found it. Your bass comes from ${from(SU.got)}.`, 'Is this right? I will remember it. You can change it later with the Recognize bass button.', 'OK', 'No, try again'); $('suOk').focus();
   } catch (e) { fail(e.name === 'NotFoundError' ? 'No microphone or audio interface was found. Plug one in and try again.' : 'The microphone could not be used. Allow it in the browser and try again. It does not work on this page inside the Claude app: open the page in a browser.'); }
 }
 const micFor = (id, two = cable()) => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: two ? { ideal: 2 } : 1, ...(id ? { deviceId: { exact: id } } : {}) } });
-function feed(x) { eng.push(x); if (on) signal(x); ear?.push(x); rec.add(x); lags.push(performance.now() / 1000 - eng.time); if (lags.length > 60) lags.shift(); lag = Math.min(...lags); } // lag: seinäkellon ja äänen ajan ero
+function feed(x) { eng.push(x); if (on) signal(x); ear?.push(x); rec.add(x); lags.push(performance.now() / 1000 - eng.time); if (lags.length > 60) lags.shift(); lag = Math.min(...lags); } // lag: difference between the wall clock and the audio time
 
 async function start() {
   if (auto() && !bass && navigator.mediaDevices?.getUserMedia) return setup(start);
@@ -1274,12 +1274,12 @@ async function start() {
   let lost = false;
   try {
     const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'), T0 = () => stream.getAudioTracks()[0]; let cur = T0().getSettings().deviceId; input = T0().label || '';
-    if (auto()) { // muistettu tulo avataan suoraan
+    if (auto()) { // the remembered input is opened directly
       wire = false; const d = bass?.label && devs.find(d => d.label === bass.label && d.deviceId !== 'default') || bass?.label && devs.find(d => d.label === bass.label);
       if (d && (d.deviceId !== cur || bass.card)) { shut(stream); stream = await micFor(d.deviceId, bass.card); cur = d.deviceId; input = d.label; }
       wire = !!(d && bass.card); lost = !!(bass?.card && !d);
     }
-    const last = store.get('dev'), pick = !auto() && !$('dev').value && (devs.find(d => last && d.label === last) || cable() && BUILT.test(input) && devs.find(d => d.label && d.deviceId !== 'default' && !BUILT.test(d.label) && !VIRTUAL.test(d.label))); // ensimmäisellä kerralla laitteiden nimet näkyvät vasta luvan jälkeen
+    const last = store.get('dev'), pick = !auto() && !$('dev').value && (devs.find(d => last && d.label === last) || cable() && BUILT.test(input) && devs.find(d => d.label && d.deviceId !== 'default' && !BUILT.test(d.label) && !VIRTUAL.test(d.label))); // the first time, device names are visible only after permission is given
     if (pick && pick.deviceId !== cur) { const was = stream; try { stream = await micFor(pick.deviceId); was.getTracks().forEach(t => t.stop()); cur = pick.deviceId; input = pick.label; } catch {} }
     $('dev').replaceChildren(...devs.map((d, i) => new Option(d.label || 'Input ' + (i + 1), d.deviceId))); if (cur) $('dev').value = cur; $('devL').hidden = devs.length < 2;
   } catch { if (stream.getAudioTracks()[0].readyState === 'ended') lost = true; }
@@ -1292,7 +1292,7 @@ async function start() {
     const u = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u);
     node = new AudioWorkletNode(ctx, 'cap'); node.port.onmessage = e => { if (on) feed(e.data); };
   } catch { monitor = null; node = ctx.createScriptProcessor(2048, 1, 1); node.onaudioprocess = e => { if (on) feed(new Float32Array(e.inputBuffer.getChannelData(0))); }; }
-  if (sample && mode === 'train' && !store.get('ok')) { // lupakysymys ennen soittoa, ei kesken sen
+  if (sample && mode === 'train' && !store.get('ok')) { // ask for permission before the playing, not in the middle of it
     $('say').textContent = 'Allow Claude feedback and we can start.';
     try { await sample('Answer with one word: ready', { modelTier: 'quick' }); store.set('ok', '1'); } catch (e) { if (e.code === 'not_granted') sample = null; }
   }
@@ -1308,8 +1308,8 @@ async function stop() {
 $('wipe').onclick = wipe; $('rec').onclick = () => on ? stop() : start();
 function buttons() { const has = rec && rec.len > 0 && !on; $('play').disabled = !has; $('save').disabled = !has || !downloads; $('ask').disabled = !has || !sample || busy; $('a4').disabled = $('drop').disabled = on; for (const b of $('ev').querySelectorAll('button')) b.disabled = on; }
 
-// Näyttö
-const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }; // samaa tekstiä ei piirretä joka kuvassa uudestaan
+// Display
+const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }; // the same text is not drawn again in every frame
 function tick() {
   if (on) {
     const hz = eng.live;
@@ -1344,7 +1344,7 @@ setInterval(() => { if (on) trim(); }, 5000);
 
 // Claude
 const TB = 'https://www.talkingbass.net/top-5-bass-riffs-for-beginners/';
-const LESSON = { seven: 'https://www.talkingbass.net/how-to-play-seven-nation-army-on-bass/', dust: TB, billie: TB, feel: 'https://playelectricbass.com/bass-tabs-for-feel-good-inc/', comeas: TB, stand: TB, sunshine: TB, without: 'https://www.gear4music.com/blog/easy-bass-riffs' }; // riffit itse ovat trainer.js:ssä
+const LESSON = { seven: 'https://www.talkingbass.net/how-to-play-seven-nation-army-on-bass/', dust: TB, billie: TB, feel: 'https://playelectricbass.com/bass-tabs-for-feel-good-inc/', comeas: TB, stand: TB, sunshine: TB, without: 'https://www.gear4music.com/blog/easy-bass-riffs' }; // the riffs themselves are in trainer.js
 const RULES = 'You are an encouraging but precise bass teacher. Answer in English. You get an automatic analysis of the playing, not the audio itself. Lines: time, then note @start length volume tuning, and [finding] or (noise). Detection can be wrong: the microphone, speech in the room and background hum create false marks. If many sounds are unclear, say that you could not hear well, and do not blame the player. Never present a single finding as certain. If the whole bass is out of tune, suggest tuning once and do not criticise the tuning of single notes. Do not invent anything that is not in the data. You do not know which finger or string the player used. ';
 const info = () => `Bass tuning, chosen on purpose: ${tuned()}\nThe player chose this riff in the app: ${riff.name}, ${riff.by}\n`;
 const waved = () => dismissed.size ? `The player dismissed ${dismissed.size} findings as wrong.\n` : '';
@@ -1352,7 +1352,7 @@ async function review() {
   while (busy) await new Promise(r => setTimeout(r, 200)); if (!sample || on) return;
   busy = true; buttons(); const e = eng; $('review').textContent = 'Claude is going through your playing…';
   try {
-    const r = await sample(RULES + 'The playing ended. Give clear, everyday feedback to a beginner. Suggest only riffs and short exercises from the list below, never scales or repeating one note. If you are certain which known riff was played, name it and give a tip for it. Answer with JSON only: {"hyvaa":"what was good, 1 sentence","parannukset":[{"asia":"what was heard, with the time mm:ss","tee":"one concrete piece of advice"}],"riffit":[{"id":"from the list","miksi":"which weakness this trains","tee":"starting tempo and what to listen for"}]}. At most 2 improvements and 2 riffs.\nRiffs: ' + JSON.stringify(TR.RIFFS.map(({ id, name, by, bpm, train }) => ({ id, name, by, bpm, train }))) + '\n' + info() + waved() + e.summary() + '\n' + e.text().slice(-24000), { cache: false });
+    const r = await sample(RULES + 'The playing ended. Give clear, everyday feedback to a beginner. Suggest only riffs and short exercises from the list below, never scales or repeating one note. If you are certain which known riff was played, name it and give a tip for it. Answer with JSON only: {"good":"what was good, 1 sentence","improvements":[{"what":"what was heard, with the time mm:ss","advice":"one concrete piece of advice"}],"riffs":[{"id":"from the list","why":"which weakness this trains","advice":"starting tempo and what to listen for"}]}. At most 2 improvements and 2 riffs.\nRiffs: ' + JSON.stringify(TR.RIFFS.map(({ id, name, by, bpm, train }) => ({ id, name, by, bpm, train }))) + '\n' + info() + waved() + e.summary() + '\n' + e.text().slice(-24000), { cache: false });
     const v = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1));
     if (e === eng) showReview(v);
   } catch (x) { if (e === eng) $('review').textContent = 'No feedback this time. Try again in a moment.'; }
@@ -1360,28 +1360,28 @@ async function review() {
 }
 function showReview(v) {
   const box = $('review'), add = (tag, t) => { const n = document.createElement(tag); n.textContent = t; box.append(n); return n; }; box.replaceChildren();
-  add('p', String(v.hyvaa || ''));
-  if (v.parannukset?.length) { add('h3', 'Improve this'); for (const q of v.parannukset.slice(0, 2)) add('p', `${q.asia} ${q.tee}`); }
-  const R = (v.riffit || []).map(q => [TR.RIFFS.find(z => z.id === q.id), q]).filter(q => q[0]).slice(0, 2);
+  add('p', String(v.good || ''));
+  if (v.improvements?.length) { add('h3', 'Improve this'); for (const q of v.improvements.slice(0, 2)) add('p', `${q.what} ${q.advice}`); }
+  const R = (v.riffs || []).map(q => [TR.RIFFS.find(z => z.id === q.id), q]).filter(q => q[0]).slice(0, 2);
   if (R.length) add('h3', 'Practise with these riffs');
-  for (const [z, q] of R) { const p = add('p', `${z.name}, ${z.by} (${z.bpm} bpm). ${q.miksi} ${q.tee} `), b = document.createElement('button'); if (LESSON[z.id]) { const a = document.createElement('a'); a.href = LESSON[z.id]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open lesson'; p.append(a); } b.textContent = 'Train it here'; b.style.cssText = 'display:block;margin-top:6px'; b.onclick = () => { if (!on) pick(z); }; p.append(b); }
+  for (const [z, q] of R) { const p = add('p', `${z.name}, ${z.by} (${z.bpm} bpm). ${q.why} ${q.advice} `), b = document.createElement('button'); if (LESSON[z.id]) { const a = document.createElement('a'); a.href = LESSON[z.id]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open lesson'; p.append(a); } b.textContent = 'Train it here'; b.style.cssText = 'display:block;margin-top:6px'; b.onclick = () => { if (!on) pick(z); }; p.append(b); }
 }
 $('ask').onclick = review;
 
-// Tallennus: ääni 5 s paloina (12 kHz, 16 bittiä), analyysi 30 s paloina
-// verkkoon tallentuu vain Hall of Fame. Vanhat nauhoitukset voi poistaa kerralla; poisto alkaa vasta toisesta painalluksesta.
+// Saving: sound in pieces of 5 s (12 kHz, 16 bits), analysis in pieces of 30 s
+// only the Hall of Fame is saved online. Old recordings can be deleted all at once; deleting starts only at the second press.
 let full = false, armed = 0; const isFull = x => x?.code === 'quota_exceeded', WIPE = 'Delete all old recordings';
 async function wipe() {
   if (!db) return; if (on) return msg('Stop the recording first.'); const b = $('wipe'); if (Date.now() - armed > 6000) { armed = Date.now(); b.textContent = 'Press again to delete them for good'; setTimeout(() => { if (!b.disabled) b.textContent = WIPE; }, 6000); return; }
   armed = 0; b.disabled = true;
   try {
     const q = await db.collection('sessions').orderBy('createdAt', 'desc').limit(500).get(); let n = 0;
-    for (const d of q.docs) { b.textContent = `Deleting ${++n} of ${q.docs.length}…`; const v = d.data(), L = []; for (let i = 0; i < (v.audioParts || 0) + 2; i++) L.push(`audio/${i}`); for (let i = 0; i < Math.ceil((v.seconds || 0) / 30) + 2; i++) L.push(`text/${i}`); while (L.length) await Promise.all(L.splice(0, 4).map(p => db.doc(`sessions/${d.id}/${p}`).delete())); await db.doc('sessions/' + d.id).delete(); } // luettelorivi viimeisenä: keskeytynyt poisto jatkuu samasta kohdasta
+    for (const d of q.docs) { b.textContent = `Deleting ${++n} of ${q.docs.length}…`; const v = d.data(), L = []; for (let i = 0; i < (v.audioParts || 0) + 2; i++) L.push(`audio/${i}`); for (let i = 0; i < Math.ceil((v.seconds || 0) / 30) + 2; i++) L.push(`text/${i}`); while (L.length) await Promise.all(L.splice(0, 4).map(p => db.doc(`sessions/${d.id}/${p}`).delete())); await db.doc('sessions/' + d.id).delete(); } // the index row last: an interrupted deletion continues from the same place
     full = false; msg('Old recordings are deleted. There is room for your best takes.'); fame();
   } catch { msg('Deleting stopped halfway. Press the button again to continue.'); }
   b.disabled = false; b.textContent = WIPE; sessions();
 }
-function trim() { const e = eng, cut = (e?.rec?.length || 0) - 60 * Math.round(e?.fs || 0); if (cut > 0) { e.rec.splice(0, cut); e.rec0 = (e.rec0 || 0) + cut; } } // moottorin nauhasta pidetään minuutti: siitä otetaan paras veto
+function trim() { const e = eng, cut = (e?.rec?.length || 0) - 60 * Math.round(e?.fs || 0); if (cut > 0) { e.rec.splice(0, cut); e.rec0 = (e.rec0 || 0) + cut; } } // a minute of the engine's recording is kept: the best take is cut from it
 function savedNote() { $('saved').textContent = full ? 'Online storage is full, so your best take was not saved. Delete old recordings below to make room.' : mode === 'train' ? 'Only your best takes are saved, in the Hall of Fame. The whole recording stays on this page until you start a new one, so download it if you want to keep it.' : 'This recording is not saved online. Download it if you want to keep it.'; }
 async function sessions() {
   if (!db) return; let q; try { q = await db.collection('sessions').orderBy('createdAt', 'desc').limit(50).get(); } catch { return; }
@@ -1408,15 +1408,15 @@ async function analyse(x, sr) {
   setMode('train'); stopPlay(); reset(sr); for (let i = 0; i < x.length; i += 16384) { feed(x.subarray(i, i + 16384)); if (i % (16384 * 20) === 0) { $('clock').textContent = mmss(i / sr); await new Promise(r => setTimeout(r)); } }
   eng.finish(); volume(); $('clock').textContent = mmss(eng.time); draw(true); buttons(); $('say').textContent = `${eng.notes.length} notes, ${eng.events().length} findings.`;
 }
-// Voimakkuus: automaattinen, kunnes säädintä siirretään. Sama arvo koskee kuuntelua ja ladattavaa tiedostoa.
-// Puhdas ääni kuunteluun ja ladattavaan tiedostoon. Puhdistus lasketaan paloissa, jotta sivu ei jumitu, ja muistetaan nauhoitusta kohden.
+// Volume: automatic until the slider is moved. The same value applies to playback and to the downloaded file.
+// Clean sound for playback and for the downloaded file. The cleaning is computed in pieces so that the page does not freeze, and it is remembered for each recording.
 let cleanOn = store.get('cleaning') === '1', neat = null, noise = Math.max(0, Math.min(100, +(store.get('noise') ?? 35) || 0)), prep = '', job = 0; const tidied = new WeakMap();
 async function tidy(x, sr, tell) {
   if (x.length < sr * .3) return { x, sr }; if (tidied.has(x)) return mixed(tidied.get(x)); const S = 20 * sr, M = sr, out = [], raw = [], dry = []; let fs = sr;
   for (let a = 0; a < x.length; a += S) { tell?.(Math.round(100 * a / x.length)); await new Promise(r => setTimeout(r, 20)); const s = Math.max(0, a - M), c = Bass.clean(x.subarray(s, Math.min(x.length, a + S + M)), sr); fs = c.fs; const u = Math.round((a - s) / sr * fs), v = Math.round((Math.min(x.length, a + S) - s) / sr * fs); out.push(c.x.subarray(u, v)); raw.push(c.live.subarray(u, v)); dry.push(c.dry.subarray(u, v)); }
   const join = L => { const y = new Float32Array(L.reduce((n, q) => n + q.length, 0)); let k = 0; for (const q of L) { y.set(q, k); k += q.length; } return y; }, v = { x: join(out), live: join(raw), dry: join(dry), sr: fs }; tidied.set(x, v); return mixed(v);
 }
-const mixed = c => { if (!cleanOn) return { x: c.dry, sr: c.sr }; const q = noise / 100, x = new Float32Array(c.x.length); for (let i = 0; i < x.length; i++) x[i] = c.x[i] * (1 - q) + c.live[i] * q; return { x, sr: c.sr }; }; // sävelet + valittu määrä soiton omia ääniä
+const mixed = c => { if (!cleanOn) return { x: c.dry, sr: c.sr }; const q = noise / 100, x = new Float32Array(c.x.length); for (let i = 0; i < x.length; i++) x[i] = c.x[i] * (1 - q) + c.live[i] * q; return { x, sr: c.sr }; }; // the notes + the chosen amount of the playing's own noises
 async function neatRec(tell) { if (neat?.of !== rec || neat.len !== rec.len) neat = { of: rec, len: rec.len, x: rec.slice(0, rec.len / rec.sr) }; const n = neat, q = cleanOn ? noise : -1; if (n.R && n.q === q) return n.R; const c = await tidy(n.x, n.of.sr, tell), R = new Rec(c.sr); R.add(c.x); n.R = R; n.q = q; return R; }
 const cleanText = () => { $('cln').setAttribute('aria-pressed', cleanOn); for (const n of $('cln').parentNode.children) n.hidden = n !== $('cln') && !cleanOn; $('noise').value = noise; $('noisev').textContent = noise + ' %'; }; $('noise').oninput = () => { noise = +$('noise').value; store.set('noise', noise); cleanText(); if (playing) volChanged(); }; $('cln').onclick = () => { cleanOn = !cleanOn; store.set('cleaning', cleanOn ? '1' : '0'); cleanText(); stopPlay(); }; cleanText();
 let manual = (store.get('vol') ?? '') === '' ? null : Math.max(0, Math.min(40, +store.get('vol') || 0)), playing = null, volT = 0;

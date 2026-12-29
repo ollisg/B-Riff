@@ -21,7 +21,7 @@ Find the shortest way for a new tab before you add it to `src/trainer.js`:
 node route.js "A7 A7 A10 A7 A5 A3 A2"
 ```
 
-Then add a line to the table below. `node route.js` checks every riff in the app, and the test `node test/trainer.test.js reitti` fails if a song riff takes a longer way than it needs.
+Then add a line to the table below. `node route.js` checks every riff in the app, and the test `node test/trainer.test.js route` fails if a song riff takes a longer way than it needs.
 
 ## Findings
 
