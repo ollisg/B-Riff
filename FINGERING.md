@@ -1,0 +1,58 @@
+# Fingering rule
+
+Every song riff in B-Riff is written so that the fretting hand travels as little as possible. The exercises are left out, because there the movement itself is the exercise.
+
+## The rule
+
+1. The first note of the riff stays where the original tab has it.
+2. Every other note may move to another string, as long as the pitch stays the same.
+3. Moving to a fretted note costs its real distance in millimetres from the last fretted note, on a standard 34 inch bass.
+4. An open string costs half a fret. The hand stays where it was while the string rings.
+5. Playing the same spot again costs nothing.
+6. The way back to the first note counts too, because the riffs are played in a loop.
+7. No note goes above fret 12.
+8. The route with the shortest whole trip wins. If two are equally long, the one closer to the original tab wins.
+
+## A new riff
+
+Find the shortest way for a new tab before you add it to `src/trainer.js`:
+
+```
+node route.js "A7 A7 A10 A7 A5 A3 A2"
+```
+
+Then add a line to the table below. `node route.js` checks every riff in the app, and the test `node test/trainer.test.js reitti` fails if a song riff takes a longer way than it needs.
+
+## Findings
+
+The hand used to travel 20.4 metres when every riff was played once. Now it travels 12.5 metres. ×3 means that the note is played three times in a row.
+
+| Riff | Before, mm | Now, mm | Original tab | Shortest way |
+|---|---|---|---|---|
+| Seven Nation Army | 586 | 116 | A7×2 A10 A7 A5 A3 A2 | A7×2 G0 A7 D0 E8 E7 |
+| Another One Bites the Dust | 204 | 65 | E0×6 E3 E0 E5 | E0×6 E3 E0 A0 |
+| Smoke on the Water | 842 | 813 | E3 A1 A3 E3 A1 A4 A3 E3 A1 A3 A1 E3 | E3 A1 A3 E3 E6 A4 A3 E3 A1 A3 A1 E3 |
+| Under Pressure | 24 | 19 | A5×6 E5 | A5×6 A0 |
+| Billie Jean | 694 | 660 | E2 A4 D2 D4 D2 A4 A2 A4 | E2 A4 A7 A9 A7 E9 E7 A4 |
+| With or Without You | 321 | 267 | A5×8 E5×8 E7×8 E3×8 | A5×8 E5×8 A2×8 E3×8 |
+| Sunshine of Your Love | 551 | 337 | A5×2 A3 A5 E5 E4 E3 A5 A8 A5 | A5×2 A3 D0 A0 E4 E3 D0 D3 A5 |
+| Come Together | 469 | 379 | E10×2 A12 G10 D12 E10×2 A12 G10 D12 | E10×2 A12 G10 D12 D0×2 A12 G10 D12 |
+| Chameleon | 783 | 615 | E3 E4 E5 E6 D6 D8 A3 A4 A5 A6 D8 G6 | E3 E4 E5 E6 D6 D8 E8 E9 E10 E11 D8 G6 |
+| Hysteria | 2464 | 1028 | A0×2 A12 A0 A10 A12 A0 A10 A0 A7 A0 A8×2 A7 A5 A7 E0×2 A7 E0 A5 A7 E0 A10 E0 A7 E0 A10×2 E12 A10 A12 D0×2 D12 D0 D10 D12 D0 D10 D0 D10 D9 D0 D9 D8 D0 D8 D7 A0 D5 A0 A10 A12 A0 A10 A0 A7 A0 A8×2 A7 A5 A7 | A0×2 D7 A0 G0 D7 A0 G0 A0 A7 A0 A8×2 E12 D0 E12 E0×2 E12 E0 D0 E12 E0 G0 E0 E12 E0 G0×2 E12 G0 A12 D0×2 D12 D0 D10 D12 D0 D10 D0 D10 D9 D0 D9 D8 D0 D8 D7 A0 G0 A0 G0 D7 A0 G0 A0 A7 A0 A8×2 A7 D0 A7 |
+| Good Times | 796 | 737 | E0×5 E2 E3 A0 A2 A4 D0 D2 A0×5 D4 A0 D5 D4 A0 E0 A0 E0 E2 E3 | E0×5 E2 E3 A0 A2 A4 D0 D2 A0×5 D4 A0 G0 D4 A0 E0 A0 E0 E2 E3 |
+| Enter Sandman | 1150 | 767 | E0 A7 D5 E6 E5 A7 E0 A7 D5 E6 E5 A7 E0 A7 D5 E6 E5 E0 E3 E0 E2 E0 E2 E3 E2 E0 | E0 D2 G0 A1 A0 D2 E0 D2 G0 A1 A0 D2 E0 D2 G0 A1 A0 E0 E3 E0 E2 E0 E2 E3 E2 E0 |
+| Three Little Birds | 1120 | 753 | E5×3 A7 E9 A7 E5×4 A7 E9 A7 A5×3 D7 A9 D7 E5×4 A7 E9 A7 | E5×3 A7 E9 A7 A0×4 A7 E9 A7 D0×3 D7 A9 D7 A0×4 A7 E9 A7 |
+| Stand By Me | 982 | 806 | D7×2 A7 D6 D7×3 D6 D4×2 D2 D4×3 D2 A5×3 D4 A7×3 D6 D7×2 A7 D6 D7×2 A7 D6 | D7×2 A7 D6 D7×3 D6 A9×2 A7 A9×3 A7 D0×3 A9 A7×3 D6 D7×2 A7 D6 D7×2 A7 D6 |
+| Psycho Killer | 1351 | 533 | E5×7 E0 E3 D3 A5 A3 D3 A5 A3 D5 A7 A5 D5 A7 A5 E5×2 E3 E5×2 E3 E5×2 E3 E5×2 | E5×7 E0 E3 D3 D0 A3 D3 D0 A3 G0 D2 D0 G0 D2 D0 A0×2 E3 A0×2 E3 A0×2 E3 E5×2 |
+| Zombie | 570 | 287 | E0×7 E3 E0 A3×7 A5 A3 E3×7 E5 E3 E2×6 E3 E2 E3 | E0×7 E3 E0 A3×7 D0 A3 E3×7 A0 E3 E2×6 E3 E2 E3 |
+| Walking on the Moon | 254 | 123 | A3×2 A5 D3 D2 A3 | A3×2 D0 D3 D2 A3 |
+| Back in Black | 1130 | 505 | E0 A5×3 A4×3 E0 A5×3 A4×3 A2 E4 A2 E5 A2 E6 A2×2 | E0 D0×3 E9×3 E0 D0×3 E9×3 E7 E4 E7 A0 E7 E6 E7×2 |
+| My Girl | 330 | 43 | A3×2 D5 A3×2 D5 | A3×2 G0 A3×2 G0 |
+| Down Under | 786 | 482 | E7×2 E5×2 E7×2 E3 E5 A5×2 E5×2 E7×2 E3 E5 | E7×2 A0×2 E7×2 E3 A0 D0×2 A0×2 A2×2 E3 E5 |
+| A Forest | 1049 | 502 | E5×2 E3 E5×3 A3×2 E5 A3×2 E0 E1×2 E0 E1×2 A3 A5×2 A3 A5×2 E3 | E5×2 E3 A0×3 A3×2 A0 A3×2 E0 E1×2 E0 E1×2 A3 D0×2 A3 D0×2 E3 |
+| Owner of a Lonely Heart | 276 | 145 | A0 A2 A3 A5×2 E3×2 | A0 A2 A3 D0×2 E3×2 |
+| Let's Groove | 723 | 168 | E0 E3 E5 E3 E2 E7 E5 E7 | E0 E3 A0 E3 E2 A2 A0 A2 |
+| Head Over Heels | 735 | 280 | A0 A2 A0 A4 A0×3 D5 D4 D2 D0 D2 D5 D7 | A0 E7 A0 E9 A0×3 G0 A9 A7 D0 A7 G0 D7 |
+| La Grange | 185 | 32 | A0×12 A3 A5 A3 | A0×12 E8 D0 E8 |
+
+These were already as short as possible: Feel Good Inc. (324 mm), Money (255 mm), Come As You Are (306 mm), All Blues (277 mm), Smells Like Teen Spirit (291 mm), I Love Rock 'n' Roll (135 mm), The Chain (292 mm), Dreams (183 mm).

@@ -118,3 +118,5 @@ if(only==='isku'){ // metronomin isku kuuluu mikrofoniin samalla hetkellä kuin 
  for(const vol of [0,.1,.2,.4])for(const rise of [.004,.006,.008]){const g=rig(),x=g.quiet(10);g.e.clicks=true;N.forEach(n=>{const off=n.b%1;tone(x,T0+n.b*k-(off?.12:0),n.midi,off?.45:.37,off?.1:.12,off?rise:.004)});
   for(let b=0;b<8;b++)for(let i=0;i<.35*sr;i++)x[Math.round((T0+b*k)*sr)+i]+=vol*.25*Math.exp(-i/sr/.07)*Math.sin(2*Math.PI*Bass.CLICK[b%2]*i/sr+rnd());
   const t0=g.e.time+T0;g.feed(x);const R=evalGrid(g.e,N,t0,k),m=R.faults.filter(f=>f.type==='miss').length;miss+=m;console.log(vol,rise,R.hits+'/'+N.length,F(R))}console.log('puuttuu',miss);assert(miss===0)}
+if(only==='reitti'){const {length,shortest,text}=require('../route.js'); // kappaleiden tabit kulkevat kaulalla lyhintä reittiä (FINGERING.md)
+ for(const r of RIFFS.filter(r=>!r.drill)){const w=shortest(r.notes),now=length(r.notes);console.log(r.name.padEnd(27),Math.round(now)+' mm');assert(now<=w.sum+.01,`${r.name}: shorter way ${text(w.notes)}`)}}
