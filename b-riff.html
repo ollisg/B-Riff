@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>B-Riff</title>
-<meta name="claude:search" content="Live listener for bass guitar practice. Records from the microphone, shows the ringing note on a fretboard and marks wrong notes, scrapes, fret buzz and strings ringing by accident. The riff trainer teaches famous riffs on a karaoke-style tab timeline in two stages and grades the best take from F-- to S++. Matte black theme with cream white controls. B-Riff, Bass Listener.">
+<meta name="claude:search" content="Live listener for bass guitar practice. Records from the microphone, marks wrong notes, scrapes, fret buzz and strings ringing by accident. The riff trainer teaches famous riffs on a karaoke-style tab timeline in two stages and grades the best take from F-- to S++. Matte black theme with cream white controls. B-Riff, Bass Listener.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
 <style>
@@ -45,7 +45,7 @@ pre{border:var(--b) solid var(--ink);box-shadow:var(--edge);margin:0;font:var(--
 h3{font-size:var(--s1);margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{font-weight:600;color:var(--hot);margin:0 0 8px}
 #review p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}small,.mut{color:var(--soft);font-size:var(--s1)}
 #tuL{margin-top:calc(18px*var(--sp))}#tuL li{display:grid;grid-template-columns:64px minmax(0,1fr) 190px;gap:16px;padding:14px 0}#tuL b{font-size:var(--s2);line-height:1;font-weight:800;margin:0;color:var(--ink)}#tuL .sc{position:relative;border:var(--b) solid var(--ink);box-shadow:var(--edge);height:34px;border-radius:var(--r);background:linear-gradient(#58c79533,#58c79533) 50%/10% 100% no-repeat,linear-gradient(var(--soft),var(--soft)) 50%/2px 100% no-repeat,var(--card)}#tuL .sc i{position:absolute;top:-4px;bottom:-4px;left:50%;width:8px;margin-left:-4px;border-radius:4px;background:var(--soft);opacity:0;transition:left .12s}#tuL span{font-weight:600;font-variant-numeric:tabular-nums;line-height:1.55}#tuL .good b,#tuL .good span{color:#58c795}#tuL .off b,#tuL .off span{color:#ff5a48}#tuL .good i{background:#58c795;opacity:1}#tuL .off i{background:#ff5a48;opacity:1}#tuL li.now2{box-shadow:inset 4px 0 0 var(--accent);padding-left:12px}
-body.tune .band:not(header),body.tune header>:not(.top,#setup,#tuner,.now,.meter),body.tune .now>div{display:none!important}body.tune .now{display:block;min-height:0}
+body.tune .band:not(header),body.tune header>:not(.top,#setup,#tuner,#board,.now,.meter),body.tune .now>div{display:none!important}body.tune .now{display:block;min-height:0}body:not(.tune) #board{display:none}
 body.setup .band:not(header),body.setup header>:not(.top,#setup),body.setup nav,body.setup .top .acts{display:none!important}#setup{padding:14vh 0;text-align:center}#setup h2{font-size:var(--s2);margin:0 auto 14px;max-width:18em;overflow-wrap:anywhere}#setup p{color:var(--soft);font-size:var(--s1);margin:0 auto 26px;max-width:34em;overflow-wrap:anywhere}#setup .acts{justify-content:center}#suOk{background:var(--accent);color:var(--accent-ink);border:0;padding:12px 30px;font-size:var(--s1);font-weight:700}
 #ctl label{display:flex;align-items:center;gap:calc(var(--o) + 8px);margin-left:auto}#ctl select{width:auto}
 summary{cursor:pointer;color:var(--soft);padding:10px 0}
@@ -78,12 +78,12 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
   <div class="top"><h1>B-Riff</h1><nav aria-label="Mode"><button id="mTrain">Riff trainer</button><button id="mTune">Tune</button></nav><div class="acts tr" id="act"><button id="other" hidden>Other riffs</button><button id="hear" hidden>Hear your take</button><button id="go" hidden>Next round</button></div><div class="acts" id="main"><span id="beat" class="tr" aria-hidden="true"></span><span id="clock">0:00</span><button id="rec">Start listening</button></div></div>
   <div id="setup" hidden><h2 id="suH" aria-live="polite"></h2><p id="suP" aria-live="polite"></p><div class="acts"><button id="suOk"></button><button id="suNo"></button></div></div>
   <div id="tuner" hidden><div class="set"><label>Bass<select id="tStr"></select></label><label>Tuning (A4)<select id="tA4"></select></label><label>Strings<select id="tDrop"></select></label></div><ul id="tuL"></ul><p class="mut" id="tuM" aria-live="polite"></p><button id="tuRec">Recognize bass</button></div>
+  <svg id="board" role="img" aria-label="Fretboard showing the note that is ringing"></svg>
   <div id="roll" class="tr"><canvas id="lane" role="img" aria-label="Riff tab on top and your own playing below on the same timeline"></canvas></div>
   <div class="key tr" id="key"></div>
   <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite"></p><div id="lamp" class="tr" role="img"><i></i><i></i><i></i></div></div>
   <div class="acts tr" id="ctl"><button id="demo">Hear the riff</button><button id="again" disabled>Restart round</button><button id="skip" disabled>Skip to stage 2</button><button id="reset" disabled>Back to stage 1</button><button id="slower" disabled>Slower</button><button id="faster" disabled>Faster</button><label>Metronome<select id="metro"><option value=".5">Normal</option><option value=".18">Quiet</option><option value="1">Loud</option><option value="0">Only the count-in</option></select></label></div>
   <p id="sync" class="tr" aria-live="polite">The metronome is checked through your microphone when a round starts.</p>
-  <svg id="board" role="img" aria-label="Fretboard showing the note that is ringing"></svg>
   <div class="meter"><i id="lvl"></i></div>
   <div id="after" class="tr" hidden></div>
   <ol id="faults" class="tr" hidden></ol>
@@ -973,21 +973,20 @@ for (const id of ['strings', 'a4', 'drop', 'metro', 'plug', 'mon']) { const v = 
 
 const pitch = () => $('a4').value * 2 ** (-$('drop').value / 12), tuned = () => `A4 = ${$('a4').value} Hz${+$('drop').value ? ', ' + $('drop').selectedOptions[0].text.toLowerCase() + ', notes named by fret as in E A D G' : ''}`;
 
-// Fretboard
+// Fretboard of the Tune tab: shows every place where the ringing note can be played
 let dots = [], liveMidi = null;
 function board() {
-  const s = $('board'), W = s.clientWidth || 600, H = s.clientHeight || 190, n = +$('strings').value, open = [43, 38, 33, 28, 23].slice(0, n), F = 12, L = 34, top = 8, bh = H - 30;
+  const s = $('board'), W = s.clientWidth || 600, H = s.clientHeight || 190, n = +$('strings').value, open = [43, 38, 33, 28, 23].slice(0, n), F = 12, L = 34, top = 8, bh = H - 30, low = +$('drop').value, name = m => low ? FLATS[(m - low) % 12] : noteName(m).replace(/-?\d/, '');
   const x = f => L + (W - L - 6) * (1 - 2 ** (-f / 12)) / (1 - 2 ** (-F / 12)), y = i => top + bh * (i + .5) / n;
   let h = `<rect x="${L - 12}" y="${top - 7}" width="${W - L + 19}" height="${bh + 14}" rx="10" fill="#000"/><rect x="${L}" y="${top}" width="${W - L}" height="${bh}" fill="#000"/><rect x="${L}" y="${top + bh}" width="${W - L}" height="5" fill="#0004"/><rect x="${L - 5}" y="${top}" width="6" height="${bh}" fill="#f4eddd"/>`;
   for (let f = 1; f <= F; f++) h += `<rect x="${x(f) - 1.5}" y="${top}" width="3" height="${bh}" fill="#5a574f"/><text x="${(x(f) + x(f - 1)) / 2}" y="${H - 4}" fill="#f4eddd" font-size="13" text-anchor="middle">${f}</text>`;
   for (const f of [3, 5, 7, 9]) h += `<circle cx="${(x(f) + x(f - 1)) / 2}" cy="${top + bh / 2}" r="6" fill="#5a574f"/>`;
   for (const q of [.27, .73]) h += `<circle cx="${(x(12) + x(11)) / 2}" cy="${top + bh * q}" r="6" fill="#5a574f"/>`;
-  open.forEach((m, i) => { h += `<rect x="${L - 5}" y="${y(i) - 1 - i * .4}" width="${W - L + 5}" height="${2 + i * .8}" fill="#f4eddd"/><text x="4" y="${y(i) + 5}" fill="#f4eddd" font-size="15" font-weight="700">${noteName(m).replace(/-?\d/, '')}</text>`; });
-  open.forEach((m, i) => { for (let f = 0; f <= F; f++) h += `<g data-m="${m + f}" data-p="${'GDAEB'[i]}${f}" visibility="hidden"><circle cx="${f ? (x(f) + x(f - 1)) / 2 : L - 2}" cy="${y(i)}" r="13" fill="#f4eddd" stroke="#000" stroke-width="2"/><text x="${f ? (x(f) + x(f - 1)) / 2 : L - 2}" y="${y(i) + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#000">${noteName(m + f).replace(/-?\d/, '')}</text></g>`; });
+  open.forEach((m, i) => { h += `<rect x="${L - 5}" y="${y(i) - 1 - i * .4}" width="${W - L + 5}" height="${2 + i * .8}" fill="#f4eddd"/><text x="4" y="${y(i) + 5}" fill="#f4eddd" font-size="15" font-weight="700">${name(m)}</text>`; });
+  open.forEach((m, i) => { for (let f = 0; f <= F; f++) h += `<g data-m="${m + f}" visibility="hidden"><circle cx="${f ? (x(f) + x(f - 1)) / 2 : L - 2}" cy="${y(i)}" r="13" fill="#f4eddd" stroke="#000" stroke-width="2"/><text x="${f ? (x(f) + x(f - 1)) / 2 : L - 2}" y="${y(i) + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#000">${name(m + f)}</text></g>`; });
   s.innerHTML = h; dots = [...s.querySelectorAll('g')]; const m = liveMidi; liveMidi = undefined; light(m);
 }
-let aim = null;
-function light(m, a = aim) { if (m === liveMidi && a === aim) return; liveMidi = m; aim = a; for (const d of dots) { const t = d.dataset.p === a, h = +d.dataset.m === m; d.setAttribute('visibility', t || h ? 'visible' : 'hidden'); d.firstChild.setAttribute('fill', h ? TEXT : '#000'); d.firstChild.setAttribute('stroke', h && !t ? '#000' : TEXT); d.firstChild.setAttribute('stroke-width', t ? 3 : 2); d.lastChild.setAttribute('fill', h ? '#000' : TEXT); } }
+function light(m) { if (m === liveMidi) return; liveMidi = m; for (const d of dots) d.setAttribute('visibility', +d.dataset.m === m ? 'visible' : 'hidden'); }
 const ro = new ResizeObserver(board); ro.observe($('board'));
 
 // Riff trainer
@@ -1000,7 +999,7 @@ const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'],
 function tuner() { // rows for the current choices
   for (const [a, b] of Object.entries(TWIN)) { if (!$(a).length) $(a).append(...[...$(b).options].map(o => new Option(o.text, o.value))); $(a).value = $(b).value; }
   tuS = [43, 38, 33, 28, 23].slice(0, +$('strings').value).map(m => { const li = document.createElement('li'), b = document.createElement('b'), d = document.createElement('div'), i = document.createElement('i'), t = document.createElement('span'); b.textContent = FLATS[(m - $('drop').value) % 12]; d.className = 'sc'; d.append(i); t.textContent = 'Not checked yet'; li.append(b, d, t); return { m, li, i, t }; }); ring = new Bass.Tuner(); if (eng) ring.at = eng.time;
-  $('tuL').replaceChildren(...tuS.map(s => s.li));
+  $('tuL').replaceChildren(...tuS.map(s => s.li)); board();
 }
 function tuneTick() { // when the note ends, the last reliable reading stays visible
   let fresh = false; for (const f of eng.frames) if (f.t > ring.at) fresh = ring.push(f) || fresh;
@@ -1012,7 +1011,7 @@ function tuneTick() { // when the note ends, the last reliable reading stays vis
 }
 const TUSAY = 'Play one open string at a time and let it ring.';
 async function go2(m) { if ($('rec').disabled || m === mode && on) return; if (on) await stop(); setMode(m); if (m === 'tune' && !on) start(); }
-function setMode(m) { if (on) return; mode = m; V = null; document.body.classList.toggle('tune', m === 'tune'); $('tuner').hidden = m !== 'tune'; $('mTune').setAttribute('aria-pressed', m === 'tune'); if (m === 'tune') tuner(); document.body.classList.toggle('train', m === 'train'); store.set('mode', m); $('mTrain').setAttribute('aria-pressed', m === 'train'); for (const n of document.querySelectorAll('.tr')) n.toggleAttribute('hidden', m !== 'train'); $('after').hidden = $('other').hidden = $('faults').hidden = true; hold = false; $('note').textContent = '–'; light(null, null); if (m === 'train') { $('say').textContent = `${riff.name}: hear the riff first, then start listening when you are ready.`; lane(); } else $('say').textContent = TUSAY; msg(m === 'tune' ? '' : 'End any call while you train, so speech does not confuse the detection.'); }
+function setMode(m) { if (on) return; mode = m; V = null; document.body.classList.toggle('tune', m === 'tune'); $('tuner').hidden = m !== 'tune'; $('mTune').setAttribute('aria-pressed', m === 'tune'); if (m === 'tune') tuner(); document.body.classList.toggle('train', m === 'train'); store.set('mode', m); $('mTrain').setAttribute('aria-pressed', m === 'train'); for (const n of document.querySelectorAll('.tr')) n.toggleAttribute('hidden', m !== 'train'); $('after').hidden = $('other').hidden = $('faults').hidden = true; hold = false; $('note').textContent = '–'; light(null); if (m === 'train') { $('say').textContent = `${riff.name}: hear the riff first, then start listening when you are ready.`; lane(); } else $('say').textContent = TUSAY; msg(m === 'tune' ? '' : 'End any call while you train, so speech does not confuse the detection.'); }
 const calmMove = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', toTop = () => scrollTo({ top: 0, behavior: calmMove() }); // choosing a riff leads back to the playing view; on a phone the list is long
 function pick(x) { if (on && !T?.over) return; riff = x; store.set('riff', x.id); if (on) { T = null; trainStart(); toTop(); $('say').textContent = `${x.name} is next. Get ready.`; return; } still(); riffs(); setMode('train'); toTop(); }
 function riffs() {
@@ -1163,7 +1162,7 @@ function gradeNow() { const b = T?.stage === 2 && T.best; $('gr').textContent = 
     $('after').replaceChildren(h, ...z.review.map(r => { const d = document.createElement('div'), n = document.createElement('b'), c = document.createElement('span'), l = document.createElement('div'), t = document.createElement('p'); d.className = 'rv'; c.className = 'pc'; l.className = 'lv'; n.textContent = r.name; c.textContent = `${r.pct.toFixed(1)}% ${r.word}`; t.textContent = r.tip; l.setAttribute('role', 'img'); l.setAttribute('aria-label', `${r.name}, each note in your best take`); l.append(...(r.notes || []).map(q => { const x = document.createElement('i'); x.style.height = Math.max(8, Math.min(100, q.h)) + '%'; if (q.off) x.className = 'off'; return x; })); d.append(n, c, l, t); return d; }), e); if (z.strings) { const q = document.createElement('p'); q.className = 'mut'; q.textContent = z.strings; $('after').append(q); } }
   if (b && hold) $('cents').textContent = T.over ? `notes hit, grade ${T.final.grade} locked` : `notes hit, grade right now ${b.grade}`; }
 function result(ev, redone) { eng.clicks = false;
-  hold = true; light(null, null); lane(); pulse(!ev.R || ev.type === 'up' || ev.type === 'pass' || (ev.type === 'end' && ev.take === 'S++') || ev.points >= 83 ? 'ok' : ev.points >= 60 ? 'minor' : 'bad'); $('roll').scrollLeft = 0; $('say').textContent = ev.text; steps(); lastF = ev.f || null; row(ev);
+  hold = true; light(null); lane(); pulse(!ev.R || ev.type === 'up' || ev.type === 'pass' || (ev.type === 'end' && ev.take === 'S++') || ev.points >= 83 ? 'ok' : ev.points >= 60 ? 'minor' : 'bad'); $('roll').scrollLeft = 0; $('say').textContent = ev.text; steps(); lastF = ev.f || null; row(ev);
   clearTimeout(timer); $('note').textContent = ev.R ? ev.R.hits + '/' + ev.R.exp.length : riff.notes.length + '/' + riff.notes.length; $('cents').textContent = 'notes hit'; gradeNow(); $('go').hidden = false; $('go').textContent = ev.type === 'none' ? 'Try again' : ev.type === 'end' ? 'Play it again' : 'Next round';
   const b = T.best; if (V?.kind === 'done') { T.last = V; if (b && !b.view) b.view = V; if (ev.type === 'end' && b.view !== V && !redone) show(b.view); else lane(); } // after the run the tab shows the best take, the one that gave the grade
   keep(); if (ev.final) saveBest(ev.final); if (!on) fame(); if (ev.type === 'end') { riffs(); advise(ev); }
@@ -1336,7 +1335,7 @@ async function start() {
 }
 async function stop() {
   if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); if (pctx) pctx.stale = true; eng.finish(); volume();
-  $('rec').classList.remove('stop'); $('rec').textContent = mode === 'tune' ? 'Start listening' : 'Start new'; msg(mode === 'tune' ? 'The tuner is off. Press Start listening to go on.' : over ? 'The run ended, so the recording stopped by itself.' : 'Recording stopped. Listen to each spot from the Findings list.'); if (!hold) $('note').textContent = '–'; if (!over) $('cents').textContent = ''; light(null, null); $('lvl').style.width = 0;
+  $('rec').classList.remove('stop'); $('rec').textContent = mode === 'tune' ? 'Start listening' : 'Start new'; msg(mode === 'tune' ? 'The tuner is off. Press Start listening to go on.' : over ? 'The run ended, so the recording stopped by itself.' : 'Recording stopped. Listen to each spot from the Findings list.'); if (!hold) $('note').textContent = '–'; if (!over) $('cents').textContent = ''; light(null); $('lvl').style.width = 0;
   draw(true); buttons(); await fame(); savedNote(); sessions();
 }
 $('wipe').onclick = wipe; $('rec').onclick = () => on ? stop() : start();
@@ -1347,12 +1346,12 @@ const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }; 
 function tick() {
   if (on) {
     const hz = eng.live;
-    if (mode === 'tune') tuneTick(); if (hold || mode === 'tune' || (mode === 'train' && (!V || hz > 240))) light(null, null); else if (hz) { const m = eng.toMidi(hz), r = Math.round(m - eng.offset / 100), c = Math.round((m - r) * 100); put('note', noteName(r)); put('cents', Math.abs(c) <= 6 ? 'in tune' : `${c > 0 ? '+' : '−'}${Math.abs(c)} cents`); light(r); } else { light(null); put('cents', ''); }
+    if (mode === 'tune') { tuneTick(); light(hz ? Math.round(69 + 12 * Math.log2(hz / pitch())) : null); } else if (hold || !V || hz > 240); else if (hz) { const m = eng.toMidi(hz), r = Math.round(m - eng.offset / 100), c = Math.round((m - r) * 100); put('note', noteName(r)); put('cents', Math.abs(c) <= 6 ? 'in tune' : `${c > 0 ? '+' : '−'}${Math.abs(c)} cents`); } else put('cents', '');
     $('lvl').style.width = Math.max(0, Math.min(100, (eng.level + 70) * 1.6)) + '%'; put('clock', mmss(eng.time));
     if (eng.time > SR_MAX) stop();
   }
   if (mode === 'train' && V && V.kind !== 'done') {
-    if (V.kind === 'wait') { const q = V.exp[Math.min(V.i, V.exp.length - 1)]; V.pos += (q.b + .02 - V.pos) * .15; light(liveMidi, q.s + q.f); }
+    if (V.kind === 'wait') { const q = V.exp[Math.min(V.i, V.exp.length - 1)]; V.pos += (q.b + .02 - V.pos) * .15; }
     else if (V.kind === 'grid') { V.p0 += (heardAt(V.a0) - V.p0) * .05; const b = (performance.now() - V.p0) / 1000 / V.k; $('beat').style.opacity = (b + 8) % 1 < .2 ? 1 : .2; }
     lane();
   }
