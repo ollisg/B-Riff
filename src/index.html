@@ -480,16 +480,7 @@ setInterval(() => { if (on) trim(); }, 5000);
 
 // Claude
 const TB = 'https://www.talkingbass.net/top-5-bass-riffs-for-beginners/';
-const RIFFS = [ // tempot ja oppitunnit tarkistettu lähteistä 28.12.2026
-  { id: 'seven', name: 'Seven Nation Army', by: 'The White Stripes', bpm: 124, train: 'tight rhythm, full length on long notes, shifts along one string', url: 'https://www.talkingbass.net/how-to-play-seven-nation-army-on-bass/' },
-  { id: 'dust', name: 'Another One Bites the Dust', by: 'Queen', bpm: 110, train: 'rests, muting, short clean notes', url: TB },
-  { id: 'billie', name: 'Billie Jean', by: 'Michael Jackson', bpm: 117, train: 'steady pulse, even volume, stamina', url: TB },
-  { id: 'feel', name: 'Feel Good Inc.', by: 'Gorillaz', bpm: 139, train: 'syncopation, long held notes', url: 'https://playelectricbass.com/bass-tabs-for-feel-good-inc/' },
-  { id: 'comeas', name: 'Come As You Are', by: 'Nirvana', bpm: 120, train: 'clean note changes, control across two strings', url: TB },
-  { id: 'standby', name: 'Stand By Me', by: 'Ben E. King', bpm: 118, train: 'finger stretch, rests, a melodic line', url: TB },
-  { id: 'sunshine', name: 'Sunshine of Your Love', by: 'Cream', bpm: 116, train: 'heavy groove, timing, the blues scale', url: TB },
-  { id: 'without', name: 'With or Without You', by: 'U2', bpm: 110, train: 'even eighth notes, quiet position shifts', url: 'https://www.gear4music.com/blog/easy-bass-riffs' }
-];
+const LESSON = { seven: 'https://www.talkingbass.net/how-to-play-seven-nation-army-on-bass/', dust: TB, billie: TB, feel: 'https://playelectricbass.com/bass-tabs-for-feel-good-inc/', comeas: TB, stand: TB, sunshine: TB, without: 'https://www.gear4music.com/blog/easy-bass-riffs' }; // riffit itse ovat trainer.js:ssä
 const RULES = 'You are an encouraging but precise bass teacher. Answer in English. You get an automatic analysis of the playing, not the audio itself. Lines: time, then note @start length volume tuning, and [finding] or (noise). Detection can be wrong: the microphone, speech in the room and background hum create false marks. If many sounds are unclear, say that you could not hear well, and do not blame the player. Never present a single finding as certain. If the whole bass is out of tune, suggest tuning once and do not criticise the tuning of single notes. Do not invent anything that is not in the data. You do not know which finger or string the player used. ';
 const info = () => `Bass tuning, chosen on purpose: ${tuned()}\nThe player says they are playing: ${$('goal').value || 'not told'}\nScale: ${$('scale').value === 'vapaa' ? 'not limited' : NAMES[$('root').value] + ' ' + SCALE[$('scale').value]}\n`;
 const waved = () => dismissed.size ? `The player dismissed ${dismissed.size} findings as wrong.\n` : '';
@@ -507,7 +498,7 @@ async function review() {
   while (busy) await new Promise(r => setTimeout(r, 200)); if (!sample || on) return;
   busy = true; buttons(); const e = eng; const say = t => { if (mode === 'free' && !on) $('say').textContent = t; }; $('review').textContent = 'Claude is going through your playing…'; say('Claude is going through your playing…');
   try {
-    const r = await sample(RULES + 'The playing ended. Give clear, everyday feedback to a beginner. Exercises are always riffs of well-known songs from the list below, never scales or repeating one note. If you are certain which known riff was played, name it and give a tip for it. Answer with JSON only: {"hyvaa":"what was good, 1 sentence","parannukset":[{"asia":"what was heard, with the time mm:ss","tee":"one concrete piece of advice"}],"riffit":[{"id":"from the list","miksi":"which weakness this trains","tee":"starting tempo and what to listen for"}]}. At most 2 improvements and 2 riffs.\nRiffs: ' + JSON.stringify(RIFFS.map(({ url, ...q }) => q)) + '\n' + info() + waved() + e.summary() + '\n' + e.text().slice(-24000), { cache: false });
+    const r = await sample(RULES + 'The playing ended. Give clear, everyday feedback to a beginner. Exercises are always riffs of well-known songs from the list below, never scales or repeating one note. If you are certain which known riff was played, name it and give a tip for it. Answer with JSON only: {"hyvaa":"what was good, 1 sentence","parannukset":[{"asia":"what was heard, with the time mm:ss","tee":"one concrete piece of advice"}],"riffit":[{"id":"from the list","miksi":"which weakness this trains","tee":"starting tempo and what to listen for"}]}. At most 2 improvements and 2 riffs.\nRiffs: ' + JSON.stringify(TR.RIFFS.map(({ id, name, by, bpm, train }) => ({ id, name, by, bpm, train }))) + '\n' + info() + waved() + e.summary() + '\n' + e.text().slice(-24000), { cache: false });
     const v = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1));
     if (e === eng) { said.push('FINAL FEEDBACK: ' + showReview(v)); say('Your feedback and practice riffs are ready below.'); }
   } catch (x) { if (e === eng) { $('review').textContent = 'No feedback this time. Try again in a moment.'; say('Recording stopped.'); } }
@@ -517,9 +508,9 @@ function showReview(v) {
   const box = $('review'), out = [], add = (tag, t) => { const n = document.createElement(tag); n.textContent = t; box.append(n); out.push(t); return n; }; box.replaceChildren();
   add('p', String(v.hyvaa || ''));
   if (v.parannukset?.length) { add('h3', 'Improve this'); for (const q of v.parannukset.slice(0, 2)) add('p', `${q.asia} ${q.tee}`); }
-  const R = (v.riffit || []).map(q => [RIFFS.find(z => z.id === q.id), q]).filter(q => q[0]).slice(0, 2);
+  const R = (v.riffit || []).map(q => [TR.RIFFS.find(z => z.id === q.id), q]).filter(q => q[0]).slice(0, 2);
   if (R.length) add('h3', 'Practise with these riffs');
-  for (const [z, q] of R) { const p = add('p', `${z.name}, ${z.by} (${z.bpm} bpm). ${q.miksi} ${q.tee} `), a = document.createElement('a'); a.href = z.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open lesson'; p.append(a); const t = TR.RIFFS.find(x => x.id === z.id); if (t) { const b = document.createElement('button'); b.textContent = 'Train it here'; b.style.cssText = 'display:block;margin-top:6px'; b.onclick = () => { if (on) return; pick(t); setMode('train'); scrollTo({ top: 0 }); }; p.append(b); } }
+  for (const [z, q] of R) { const p = add('p', `${z.name}, ${z.by} (${z.bpm} bpm). ${q.miksi} ${q.tee} `), b = document.createElement('button'); if (LESSON[z.id]) { const a = document.createElement('a'); a.href = LESSON[z.id]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open lesson'; p.append(a); } b.textContent = 'Train it here'; b.style.cssText = 'display:block;margin-top:6px'; b.onclick = () => { if (!on) pick(z); }; p.append(b); }
   return out.join('\n');
 }
 $('ask').onclick = review;
