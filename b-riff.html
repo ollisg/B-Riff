@@ -55,6 +55,8 @@ summary{cursor:pointer;color:var(--soft);padding:10px 0}
 h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:center}.acts,.key,.vol{justify-content:center}.vol input{flex:0 1 420px}.vol output{text-align:center}#after .lv{justify-content:center}#after p{text-align:center}#ctl label{margin-left:0}
 .riffs{--n:4;--g:max(18px*var(--sp),var(--o)*2 + 5px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g)}.riffs button{flex:0 0 calc((100% - (var(--n) - 1)*var(--g))/var(--n))}@media(max-width:1174px){.riffs{--n:3}}@media(max-width:877px){.riffs{--n:2}}@media(max-width:599px){.riffs{--n:1}}
 #hall,#rounds,#ev,#sess{max-width:760px;margin-inline:auto}li.mut{justify-content:center;text-align:center}#tuRec,#tuneGo,#ask,#wipe{display:block;margin-inline:auto}#tuL li{grid-template-columns:170px minmax(0,1fr) 170px}#tuL b{text-align:right}body.tune #say{text-align:center}
+/* Logo on yhtä korkea kuin ylärivin napit: ison kirjaimen korkeus on 0,686 kirjasinkoosta */
+.top h1{font-size:min(64px,5vw);line-height:.7;white-space:nowrap}@media(max-width:560px){.top h1{font-size:min(56px,9.4vw)}}
 [hidden]{display:none!important}
 @media(max-width:560px){.top{grid-template-columns:auto auto}#main{grid-column:1/-1;justify-content:center}#act{gap:12px;grid-row:3}#act button{padding-inline:5px}.top nav{justify-self:end}.train .now{min-height:0}.train #say{min-height:9em}#sync{min-height:6.4em}#tuL li{grid-template-columns:48px minmax(0,1fr);gap:8px 12px}#tuL b{text-align:left}#tuL span{grid-column:2;text-align:center}}
 @media(max-width:380px){#act{gap:10px}#other:not([hidden])~#go::before{display:none}}
