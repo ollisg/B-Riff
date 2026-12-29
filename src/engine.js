@@ -419,5 +419,24 @@ function clean(x, sr, notes) {
   }
   return { x: out, live, dry, fs };
 }
-root.Bass = { pack, unpack, autoGain, boost, clean, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
+// Viritysmittarin lukema otetaan vain sävelen tasaisesta keskikohdasta. Lukemat odottavat 0,3 s, ja jos kieli sammutetaan sinä aikana, ne hylätään, joten sammutus ei heitä mittaria.
+class Tuner {
+  constructor() { this.at = -1; this.ring = false; this.lo = 0; this.peak = -99; this.L = []; this.wait = []; this.good = []; this.hz = null; }
+  start(t, l) { this.ring = true; this.t0 = t; this.peak = l; this.wait = []; this.good = []; this.odd = 0; }
+  end(l) { this.ring = false; this.lo = l; this.wait = []; }
+  push(f) { // palauttaa true, kun this.hz on uusi luotettava lukema
+    this.at = f.t; const L = this.L; L.push({ t: f.t, db: f.db }); while (L[0].t < f.t - .45) L.shift();
+    const top = (a, b) => { let m = -120; for (const q of L) if (q.t > a && q.t <= b) m = Math.max(m, q.db); return m; }, now = top(f.t - .08, f.t), was = top(f.t - .38, f.t - .3);
+    if (!this.ring) { this.lo = Math.min(this.lo, now); if (f.on && now > this.lo + 8) this.start(f.t, now); return false; }
+    if (now > was + 6 && f.t > this.t0 + .4) this.start(f.t, now); // uusi näppäys päälle
+    this.peak = Math.max(this.peak, now); if (!f.on || now < this.peak - 22 || f.t > this.t0 + .55 && now < was - 7) { this.end(now); return false; }
+    if (f.hz && f.clar > .9 && f.t > this.t0 + .15) this.wait.push({ t: f.t, hz: f.hz }); let fresh = false;
+    while (this.wait.length && this.wait[0].t < f.t - .3) {
+      const { hz } = this.wait.shift(), g = this.good; if (g.length && Math.abs(Math.log2(hz / g[g.length - 1])) > .06) { if (++this.odd < 5) continue; g.length = 0; } // yksittäinen harha ei siirrä mittaria, uusi sävel siirtää
+      this.odd = 0; g.push(hz); if (g.length > 17) g.shift(); if (g.length > 5) { const s = [...g].sort((a, b) => a - b), k = s.length >> 2; this.hz = s.slice(k, s.length - k).reduce((a, b) => a + b) / (s.length - 2 * k); fresh = true; }
+    }
+    return fresh;
+  }
+}
+root.Bass = { Tuner, pack, unpack, autoGain, boost, clean, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
 })(typeof window === 'undefined' ? globalThis : window);

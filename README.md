@@ -31,7 +31,7 @@ If B-Riff picks the wrong input, choose the right one from **Input** and start a
 
 The default tuning is A4 = 440 Hz, the most common one. You can change it from the **Tuning** menu, and B-Riff remembers your choice in this browser.
 
-The **Tune** tab at the top is a tuner. Play one open string at a time. B-Riff finds the string by itself, shows green when it is in tune and red when it is too low or too high, and tells you which way to turn. It works for 4 and 5 strings.
+The **Tune** tab at the top is a tuner. Play one open string at a time. B-Riff finds the string by itself, shows green when it is in tune and red when it is too low or too high, and tells you which way to turn. The reading is taken while the string rings, so muting it does not move the needle. It works for 4 and 5 strings.
 
 ## Feedback and your data
 

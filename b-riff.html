@@ -558,7 +558,26 @@ function clean(x, sr, notes) {
   }
   return { x: out, live, dry, fs };
 }
-root.Bass = { pack, unpack, autoGain, boost, clean, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
+// Viritysmittarin lukema otetaan vain sävelen tasaisesta keskikohdasta. Lukemat odottavat 0,3 s, ja jos kieli sammutetaan sinä aikana, ne hylätään, joten sammutus ei heitä mittaria.
+class Tuner {
+  constructor() { this.at = -1; this.ring = false; this.lo = 0; this.peak = -99; this.L = []; this.wait = []; this.good = []; this.hz = null; }
+  start(t, l) { this.ring = true; this.t0 = t; this.peak = l; this.wait = []; this.good = []; this.odd = 0; }
+  end(l) { this.ring = false; this.lo = l; this.wait = []; }
+  push(f) { // palauttaa true, kun this.hz on uusi luotettava lukema
+    this.at = f.t; const L = this.L; L.push({ t: f.t, db: f.db }); while (L[0].t < f.t - .45) L.shift();
+    const top = (a, b) => { let m = -120; for (const q of L) if (q.t > a && q.t <= b) m = Math.max(m, q.db); return m; }, now = top(f.t - .08, f.t), was = top(f.t - .38, f.t - .3);
+    if (!this.ring) { this.lo = Math.min(this.lo, now); if (f.on && now > this.lo + 8) this.start(f.t, now); return false; }
+    if (now > was + 6 && f.t > this.t0 + .4) this.start(f.t, now); // uusi näppäys päälle
+    this.peak = Math.max(this.peak, now); if (!f.on || now < this.peak - 22 || f.t > this.t0 + .55 && now < was - 7) { this.end(now); return false; }
+    if (f.hz && f.clar > .9 && f.t > this.t0 + .15) this.wait.push({ t: f.t, hz: f.hz }); let fresh = false;
+    while (this.wait.length && this.wait[0].t < f.t - .3) {
+      const { hz } = this.wait.shift(), g = this.good; if (g.length && Math.abs(Math.log2(hz / g[g.length - 1])) > .06) { if (++this.odd < 5) continue; g.length = 0; } // yksittäinen harha ei siirrä mittaria, uusi sävel siirtää
+      this.odd = 0; g.push(hz); if (g.length > 17) g.shift(); if (g.length > 5) { const s = [...g].sort((a, b) => a - b), k = s.length >> 2; this.hz = s.slice(k, s.length - k).reduce((a, b) => a + b) / (s.length - 2 * k); fresh = true; }
+    }
+    return fresh;
+  }
+}
+root.Bass = { Tuner, pack, unpack, autoGain, boost, clean, CLICK, clickShape, ClickEar, Engine, NAMES, SCALES, noteName, toHz, toMidi };
 })(typeof window === 'undefined' ? globalThis : window);
 </script>
 <script>
@@ -913,16 +932,17 @@ const TR = window.BassTrainer; let mode = 'train', T = null, riff = TR.RIFFS.fin
 function scale2(id, v) { const x = TR.RIFFS.find(q => q.id === id); if (!v || v.scale === 2 || !x || !(v.bpm > 0)) return v; const k = v.bpm / x.bpm, cap = k >= .95 ? 100 : k >= .8 ? 91 : k >= .6 ? 82 : 72, p = Math.round(Math.min(100, (v.points || 0) + 100 - cap) * Math.min(1, k) * 10) / 10; return { ...v, points: p, grade: v.grade === 'S++' ? v.grade : TR.letter(p), scale: 2 }; }
 try { best = JSON.parse(store.get('best') || '{}'); for (const id in best) best[id] = scale2(id, best[id]); } catch {}
 // Viritys: soitettu kieli tunnistetaan lähimmästä vapaasta kielestä. Alle 5 sentin heitto on vireessä.
-const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'], TWIN = { tStr: 'strings', tA4: 'a4', tDrop: 'drop' }; let near = [], nearT = 0, tuS = [];
+const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'], TWIN = { tStr: 'strings', tA4: 'a4', tDrop: 'drop' }; let ring = null, tuS = [];
 function tuner() { // rivit nykyisten valintojen mukaan
   for (const [a, b] of Object.entries(TWIN)) { if (!$(a).length) $(a).append(...[...$(b).options].map(o => new Option(o.text, o.value))); $(a).value = $(b).value; }
-  tuS = [43, 38, 33, 28, 23].slice(0, +$('strings').value).map(m => { const li = document.createElement('li'), b = document.createElement('b'), d = document.createElement('div'), i = document.createElement('i'), t = document.createElement('span'); b.textContent = FLATS[(m - $('drop').value) % 12]; d.className = 'sc'; d.append(i); t.textContent = 'Not checked yet'; li.append(b, d, t); return { m, li, i, t }; }); near = [];
+  tuS = [43, 38, 33, 28, 23].slice(0, +$('strings').value).map(m => { const li = document.createElement('li'), b = document.createElement('b'), d = document.createElement('div'), i = document.createElement('i'), t = document.createElement('span'); b.textContent = FLATS[(m - $('drop').value) % 12]; d.className = 'sc'; d.append(i); t.textContent = 'Not checked yet'; li.append(b, d, t); return { m, li, i, t }; }); ring = new Bass.Tuner(); if (eng) ring.at = eng.time;
   $('tuL').replaceChildren(...tuS.map(s => s.li));
 }
-function tuneTick(hz) {
-  if (!hz) { if (performance.now() - nearT > 400) { near = []; for (const s of tuS) s.li.classList.remove('now2'); } return; }
-  const m = 69 + 12 * Math.log2(hz / pitch()), s = tuS.reduce((a, b) => Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a); if (near.length && near[0].s !== s) near = []; nearT = performance.now(); if (near.at(-1)?.t !== eng.time) near.push({ s, t: eng.time, c: (m - s.m) * 100 }); if (near.length > 9) near.shift(); if (near.length < 6) return;
-  const c = Math.round(near.map(n => n.c).sort((a, b) => a - b)[near.length >> 1]), ok = Math.abs(c) < 5; for (const q of tuS) q.li.classList.toggle('now2', q === s); s.li.classList.toggle('good', ok); s.li.classList.toggle('off', !ok);
+function tuneTick() { // sävelen loputtua viimeinen luotettava lukema jää näkyviin
+  let fresh = false; for (const f of eng.frames) if (f.t > ring.at) fresh = ring.push(f) || fresh;
+  if (!ring.ring) for (const s of tuS) s.li.classList.remove('now2'); if (!fresh) return;
+  const m = 69 + 12 * Math.log2(ring.hz / pitch()), s = tuS.reduce((a, b) => Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a), c = Math.round((m - s.m) * 100), ok = Math.abs(c) < (s.li.classList.contains('good') ? 7 : 5); // vihreä ei vilku rajalla
+  for (const q of tuS) q.li.classList.toggle('now2', q === s); s.li.classList.toggle('good', ok); s.li.classList.toggle('off', !ok);
   s.i.style.left = 50 + Math.max(-50, Math.min(50, c)) + '%'; const text = ok ? 'In tune' : `${Math.abs(c)} cents too ${c < 0 ? 'low. Tighten it.' : 'high. Loosen it.'}`; if (s.t.textContent !== text) s.t.textContent = text;
   const all = tuS.every(q => q.li.classList.contains('good')); $('say').textContent = all ? 'Every string is in tune.' : TUSAY;
 }
@@ -1227,7 +1247,7 @@ function buttons() { const has = rec && rec.len > 0 && !on; $('play').disabled =
 function tick() {
   if (on) {
     const hz = eng.live;
-    if (mode === 'tune') tuneTick(hz); if (hold || mode === 'tune' || (mode === 'train' && (!V || hz > 240))) light(null, null); else if (hz) { const m = eng.toMidi(hz), r = Math.round(m - eng.offset / 100), c = Math.round((m - r) * 100); $('note').textContent = noteName(r); $('cents').textContent = Math.abs(c) <= 6 ? 'in tune' : `${c > 0 ? '+' : '−'}${Math.abs(c)} cents`; light(r); } else { light(null); $('cents').textContent = ''; }
+    if (mode === 'tune') tuneTick(); if (hold || mode === 'tune' || (mode === 'train' && (!V || hz > 240))) light(null, null); else if (hz) { const m = eng.toMidi(hz), r = Math.round(m - eng.offset / 100), c = Math.round((m - r) * 100); $('note').textContent = noteName(r); $('cents').textContent = Math.abs(c) <= 6 ? 'in tune' : `${c > 0 ? '+' : '−'}${Math.abs(c)} cents`; light(r); } else { light(null); $('cents').textContent = ''; }
     $('lvl').style.width = Math.max(0, Math.min(100, (eng.level + 70) * 1.6)) + '%'; $('clock').textContent = mmss(eng.time);
     if (eng.time > SR_MAX) stop();
   }
