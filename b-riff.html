@@ -887,7 +887,8 @@ class Trainer {
     if (last) return { ...ev, type: good ? 'up' : 'same', text: `${tip || 'Clean round!'} You are at the original tempo. Now make it cleaner.${how()}` };
     // 30 -> 50 on mitätön nousu, 100 -> 110 iso. Siksi noustaan osuus jäljellä olevasta matkasta: kaukaa hypätään, lähellä hiotaan. Ratkaisevaa on, menivätkö sävelet oikein; hitaan soiton pituus- ja päällekkäisyysvirheet eivät jarruta.
     const share = slip > 2 ? .2 : slip ? .35 : p >= 95 ? .6 : .5;
-    this.tempo = Math.min(B, Math.max(T + 3, Math.round(T + share * (B - T)))); if (B - this.tempo < .07 * B) this.tempo = B;
+    const rise = q => { const t = Math.min(B, Math.max(T + 3, Math.round(T + q * (B - T)))); this.tempo = B - t < .07 * B ? B : t; };
+    if (this.twice) { rise(share * (had ? .6 : .3)); if (this.reps < 2) this.twice = false; } /* kahdesti putkeen on jo itsessään vaikeampi, joten tempo nousee silloin vain vähän */ if (!this.twice) rise(share);
     return { ...ev, type: good ? 'up' : 'same', text: `${tip || 'Clean round!'} Next ${this.tempo} bpm${this.tempo === B ? ', the original tempo' : `, the original is ${B}`}.${how()}` };
   }
 }
