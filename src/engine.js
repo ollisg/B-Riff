@@ -110,7 +110,7 @@ class Engine {
     return p;
   }
   pitch() { // McLeodin normalisoitu neliöerotus
-    const max = Math.ceil(this.fs / 28), W = 720, x = this.last(W + max + 2), min = Math.floor(this.fs / 420);
+    const max = Math.ceil(this.fs / (this.low || 28)), W = 720, x = this.last(W + max + 2), min = Math.floor(this.fs / 420);
     let e0 = 0, e1; for (let i = 0; i < W; i++) e0 += x[i] * x[i]; e1 = e0;
     if (e0 / W < 1e-10) return null;
     const d = new Float64Array(max + 2);

@@ -435,7 +435,7 @@ async function start() {
   }
   src.connect(node); node.connect(mute); stream.getAudioTracks()[0].onended = stop;
   on = true; sid = new Date().toISOString().replace(/[:.]/g, '-'); eng.rec = []; coachT = performance.now();
-  $('rec').disabled = false; $('rec').textContent = 'Stop'; $('say').textContent = mode === 'tune' ? TUSAY : 'Stay quiet for two seconds so I can learn the background hum. Then play!'; msg(auto() && wire ? `Your bass comes from ${input}. Can't hear it in your headphones? Turn on Hear your bass in the settings.` : auto() && input && !$('devL').hidden ? `Listening through ${input}. If that is wrong, choose another input in the settings.` : mode === 'tune' ? 'Listening.' : 'Recording.'); if (mode === 'tune') tuner(); buttons(); if (mode === 'train') trainStart();
+  $('rec').disabled = false; $('rec').textContent = 'Stop'; $('say').textContent = mode === 'tune' ? TUSAY : 'Stay quiet for two seconds so I can learn the background hum. Then play!'; msg(auto() && wire ? `Your bass comes from ${input}. Can't hear it in your headphones? Turn on Hear your bass in the settings.` : auto() && input && !$('devL').hidden ? `Listening through ${input}. If that is wrong, choose another input in the settings.` : mode === 'tune' ? 'Listening.' : 'Recording.'); if (mode === 'tune') { tuner(); eng.low = 24; } buttons(); if (mode === 'train') trainStart();
 }
 async function stop() {
   if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); flow = 0; if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); if (pctx) pctx.stale = true; eng.finish(); volume();
