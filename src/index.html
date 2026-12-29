@@ -182,13 +182,15 @@ function sign(g, kind, x, y) { // a symbol of its own for every kind of mistake
   g.stroke(); g.restore();
 }
 const INK = '#000', COL = { ok: '#f4eddd', late: '#ffc63d', early: '#ffc63d', wrong: '#ff5a48', extra: '#ff5a48', ring: '#b194ff', long: '#ff9d5c' }, PAPER = '#000', TEXT = '#f4eddd';
+// While the riff is moving, the tab always shows VIEW bars: one bar and a bit of the next. The moving line stays at LINE of the width and the tab scrolls under it. A stopped tab shows the whole riff
+const VIEW = 1.2, LINE = .25;
 function lane() {
   if (mode !== 'train') return; steps(); const c = $('lane'), box = $('roll').clientWidth; if (!box) return;
   const v = V || { kind: 'idle', exp: riff.notes, marks: [], state: [] }, exp = v.exp, end = exp[exp.length - 1].b + exp[exp.length - 1].d, moving = v.kind === 'grid' || v.kind === 'demo', lead = v.kind === 'grid' ? 4.3 : .6;
   const L = 34, pos = moving ? (performance.now() - v.p0) / 1000 / v.k : v.kind === 'wait' ? v.pos : null, all = lead + end + .3;
-  const width = moving || v.kind === 'wait' ? box : Math.max(box, L + all * 40), span = moving || v.kind === 'wait' ? Math.min(all, Math.max(6, (box - L) / 48)) : all;
+  const width = moving || v.kind === 'wait' ? box : Math.max(box, L + all * 40), span = moving || v.kind === 'wait' ? VIEW * (riff.bar || 4) : all;
   const H = 348, dpr = devicePixelRatio || 1; if (c.width !== Math.round(width * dpr) || c.height !== H * dpr) { c.width = Math.round(width * dpr); c.height = H * dpr; c.style.width = width + 'px'; }
-  const g = c.getContext('2d'), u = (width - L) / span, from = pos === null ? -lead : Math.min(Math.max(-lead, pos - span * .4), all - lead - span), X = b => L + (b - from) * u, y0 = 34, y1 = 192, row = 30, Y = (top, q) => top + 14 + 'GDAE'.indexOf(q) * row;
+  const g = c.getContext('2d'), u = (width - L) / span, from = pos === null ? -lead : Math.max(-lead, Math.min(pos - span * LINE, all - lead - span)), X = b => L + (b - from) * u, y0 = 34, y1 = 192, row = 30, Y = (top, q) => top + 14 + 'GDAE'.indexOf(q) * row;
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = PAPER; g.fillRect(0, 0, width, H); g.textBaseline = 'middle';
   const S1 = Math.min(17, parseFloat(getComputedStyle(document.body).fontSize)), font = (px, w = 700) => g.font = `${w} ${px}px Archivo, system-ui, sans-serif`, bar = (x, y, w, h, fill, line, dash) => { g.beginPath(); g.roundRect(x, y - h / 2, Math.max(4, w), h, 3); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = 2; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); } };
   for (let b = Math.ceil(from); b <= from + span; b++) { g.fillStyle = b % (riff.bar || 4) === 0 ? '#5a574f' : '#2e2c28'; g.fillRect(X(b), 24, b % (riff.bar || 4) === 0 ? 2 : 1, H - 32); if (v.kind === 'grid' && b < 0) { font(S1 * 1.625, 800); g.fillStyle = '#f4eddd'; g.textAlign = 'center'; g.fillText(b + 5, X(b) + Math.min(u / 2, 14), 96); } }
