@@ -879,7 +879,7 @@ const SR_MAX = 20 * 60;
 let eng = null, rec = null, on = false, ctx = null, stream = null, node = null, coachT = 0, busy = false, backoff = 0, said = [], sid = null, player = null, pctx = null, shownEv = -1, sayUntil = 0, dismissed = new Set();
 let db = null, sample = null, downloads = null;
 const store = { get: k => { try { return localStorage.getItem('basso-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('basso-' + k, v); } catch {} } };
-const msg = t => $('msg').textContent = $('tuM').textContent = t, mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const msg = t => $('msg').textContent = $('tuM').textContent = t, tell = t => $('say').textContent = msg(t), /* tell näkyy myös sivun yläosassa: viat, joihin soittajan pitää tarttua */ mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
 $('root').innerHTML = NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
 const SCALE = { vapaa: 'Any note', duuri: 'Major', molli: 'Minor', mollipentatoninen: 'Minor pentatonic', duuripentatoninen: 'Major pentatonic', blues: 'Blues', doorinen: 'Dorian', miksolyydinen: 'Mixolydian' };
@@ -926,7 +926,7 @@ function tuneTick(hz) {
   const all = tuS.every(q => q.li.classList.contains('good')); $('say').textContent = all ? 'Every string is in tune.' : TUSAY;
 }
 const TUSAY = 'Play one open string at a time and let it ring.';
-async function go2(m) { if (probe) { probe(); await new Promise(r => setTimeout(r, 200)); } if ($('rec').disabled || m === mode && on) return; if (on && (m === 'tune' || mode === 'tune')) await stop(); setMode(m); if (m === 'tune' && !on) start(); }
+async function go2(m) { if (probe) { probe(); await new Promise(r => setTimeout(r, 200)); } if ($('rec').disabled || m === mode && on) return; if (on) await stop(); setMode(m); if (m === 'tune' && !on) start(); }
 function setMode(m) { if (on) return; mode = m; V = null; document.body.classList.toggle('tune', m === 'tune'); $('tuner').hidden = m !== 'tune'; $('mTune').setAttribute('aria-pressed', m === 'tune'); if (m === 'tune') tuner(); document.body.classList.toggle('train', m === 'train'); store.set('mode', m); $('mTrain').setAttribute('aria-pressed', m === 'train'); $('mFree').setAttribute('aria-pressed', m === 'free'); for (const n of document.querySelectorAll('.tr')) n.toggleAttribute('hidden', m !== 'train'); $('after').hidden = $('other').hidden = $('faults').hidden = true; for (const n of document.querySelectorAll('.fr')) n.hidden = m === 'train'; hold = false; $('note').textContent = '–'; light(null, null); if (m === 'train') { $('say').textContent = `${riff.name}: hear the riff first, then start listening when you are ready.`; lane(); } else $('say').textContent = m === 'tune' ? TUSAY : 'Start listening and play. Notes and mistakes show up here right away.'; msg(m === 'tune' ? '' : m === 'train' ? 'End any call while you train, so speech does not confuse the detection.' : 'Choose a scale and notes outside it get marked.'); }
 const calmMove = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', toTop = () => scrollTo({ top: 0, behavior: calmMove() }); // riffin valinta vie takaisin soittonäkymään, puhelimessa lista on pitkä
 function pick(x) { if (on && !T?.over) return; riff = x; store.set('riff', x.id); if (on) { T = null; trainStart(); toTop(); $('say').textContent = `${x.name} is next. Get ready.`; return; } still(); riffs(); setMode('train'); toTop(); }
@@ -1143,10 +1143,11 @@ let input = '', monitor = null, loudest = 0, clipT = -9, quietSaid = false, wire
 const hearable = () => cable() && !BUILT.test(input) && (!auto() || store.get('heard') === input); // koneen omasta mikrofonista ei soiteta mitään ulos, ettei ääni ala kiertää. Automaattisesti löytynyt tulo voi olla äänikortin mikrofoni, joten sitä kuunnellaan vasta, kun soittaja valitsee sen itse.
 function plugged() { $('monL').hidden = $('plugT').hidden = !cable(); $('mon').value = auto() && store.get('heard') !== input ? '0' : store.get('mon') ?? '1'; if (monitor) monitor.gain.value = hearable() ? +$('mon').value : 0; if (!on || !V) { $('sync').className = 'tr'; $('sync').textContent = cable() ? 'With a cable, the sound delay is learned from your own playing.' : 'The metronome is checked through your microphone when a round starts.'; } }
 $('plug').addEventListener('change', plugged); $('mon').addEventListener('change', () => { if (input) store.set('heard', input); plugged(); }); $('dev').addEventListener('change', () => { const l = $('dev').selectedOptions[0]?.text || ''; store.set('dev', l); if (auto()) { $('plug').value = BUILT.test(l) ? '' : '1'; store.set('plug', $('plug').value); plugged(); } if (on) msg('The new input is used the next time you press Start.'); });
-function signal(x) { // johdon tavalliset viat: ei signaalia tai liian kova taso
+function signal(x) { // tavalliset viat: mykkä mikrofoni, johdosta ei signaalia tai liian kova taso
   let m = 0, c = 0; for (const v of x) { const a = Math.abs(v); if (a > m) m = a; if (a > .985) c++; } loudest = Math.max(loudest, m);
+  if (!cable()) { if (!quietSaid && eng.time > 4 && loudest < 1e-6) { quietSaid = true; tell('The microphone is silent. Check that it is not muted and that the browser may use it in the system settings.'); } return; }
   if (c > 3 && eng.time > clipT + 6) { clipT = eng.time; msg('The bass signal is too loud and distorts. Turn down the gain of your audio interface.'); }
-  if (!quietSaid && eng.time > 6 && loudest < .003) { quietSaid = true; if (auto()) { store.set('auto', ''); return msg(`No sound from ${input} yet. If your bass is not plugged in there, press Stop and start again, and I will look for it.`); } msg('No sound from the bass yet. Check the cable, the volume knob of the bass and the Input setting.'); }
+  if (!quietSaid && eng.time > 6 && loudest < .003) { quietSaid = true; if (auto()) { store.set('auto', ''); return tell(`No sound from ${input} yet. If your bass is not plugged in there, press Stop and start again, and I will look for it.`); } tell('No sound from the bass yet. Check the cable, the volume knob of the bass and the Input setting.'); }
 }
 // Mistä basso tulee? Kaikkia tuloja kuunnellaan yhtä aikaa, kunnes jossakin soi yksi vakaa matala sävel. Kytkemätön äänikortti on hiljaa, mutta mikrofoni kuulee basson aina hieman, joten äänikortti voittaa, jos sävel kuuluu siinäkin.
 function hears(node, need) { // palauttaa funktion: soiko tässä tulossa juuri nyt vakaa bassosävel. Tasainen hurina ei nouse pohjastaan, ja puheen korkeus liukuu.
@@ -1176,17 +1177,17 @@ async function find(devs, first) { // palauttaa valitun tulon tai null, jos soit
   return take(g, g.card);
 }
 const micFor = (id, two = cable()) => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: two ? { ideal: 2 } : 1, ...(id ? { deviceId: { exact: id } } : {}) } });
-function feed(x) { eng.push(x); if (cable()) signal(x); ear?.push(x); rec.add(x); lags.push(performance.now() / 1000 - eng.time); if (lags.length > 60) lags.shift(); lag = Math.min(...lags); } // lag: seinäkellon ja äänen ajan ero
+function feed(x) { eng.push(x); if (on) signal(x); ear?.push(x); rec.add(x); lags.push(performance.now() / 1000 - eng.time); if (lags.length > 60) lags.shift(); lag = Math.min(...lags); } // lag: seinäkellon ja äänen ajan ero
 
 async function start() {
-  if (!navigator.mediaDevices?.getUserMedia) return msg('This view does not allow the microphone. Open the page in a computer browser or use Open audio file.');
+  if (!navigator.mediaDevices?.getUserMedia) return tell('This view does not allow the microphone. Open the page in a computer browser or use Open audio file.');
   stopPlay(); session('play-and-record'); $('rec').disabled = true; msg('Waiting for microphone permission…');
   try {
     const id = auto() ? '' : $('dev').value;
     stream = await micFor(id, !auto() && cable());
   } catch (e) {
     $('rec').disabled = false;
-    return msg(e.name === 'NotFoundError' ? cable() ? 'No audio input found. Plug in the bass or the audio interface and press Start again.' : 'No microphone found.' : 'The microphone could not be used. If you just gave permission, press Start again. The microphone does not work on this page inside the Claude app: open the page in a browser, or record on your phone and use Open audio file.');
+    return tell(e.name === 'NotFoundError' ? cable() ? 'No audio input found. Plug in the bass or the audio interface and press Start again.' : 'No microphone found.' : 'The microphone could not be used. If you just gave permission, press Start again. The microphone does not work on this page inside the Claude app: open the page in a browser, or record on your phone and use Open audio file.');
   }
   let gone = false;
   try {
@@ -1197,8 +1198,9 @@ async function start() {
     $('dev').replaceChildren(...devs.map((d, i) => new Option(d.label || 'Input ' + (i + 1), d.deviceId))); if (cur) $('dev').value = cur; $('devL').hidden = devs.length < 2;
   } catch { probe = null; }
   if (gone) { $('rec').disabled = false; $('rec').textContent = 'Start listening'; $('say').textContent = 'Stopped. Press Start when you are ready.'; return msg(''); }
-  ctx = new AudioContext(); await ctx.resume(); reset(ctx.sampleRate);
-  const src = ctx.createMediaStreamSource(stream), mute = monitor = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination); loudest = 0; clipT = -9; quietSaid = false; plugged();
+  let src, mute; const failed = () => { stream.getTracks().forEach(t => t.stop()); ctx?.close().catch(() => {}); $('rec').disabled = false; tell('The sound could not be started. Close other programs that use the microphone, reload the page and try again.'); };
+  try { ctx = new AudioContext(); await ctx.resume(); reset(ctx.sampleRate); src = ctx.createMediaStreamSource(stream), mute = monitor = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination); } catch { return failed(); }
+  loudest = 0; clipT = -9; quietSaid = false; plugged();
   try {
     const code = `registerProcessor('cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.k=0;this.e=[0,0];this.u=0}process(i,o){const I=i[0];for(let n=0;n<Math.min(2,I.length);n++){let s=0;for(const v of I[n])s+=v*v;this.e[n]=.999*this.e[n]+s}if(I.length>1&&this.e[1-this.u]>4*this.e[this.u]+1e-6)this.u=1-this.u;const c=I[Math.min(this.u,I.length-1)];if(c){for(const q of o[0])q.set(c);for(const v of c){this.b[this.k++]=v;if(this.k===2048){this.port.postMessage(this.b.slice());this.k=0}}}return true}})`;
     const u = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u);
@@ -1281,12 +1283,12 @@ async function coach() {
 }
 async function review() {
   while (busy) await new Promise(r => setTimeout(r, 200)); if (!sample || on) return;
-  busy = true; buttons(); const e = eng; $('review').textContent = 'Claude is going through your playing…'; $('say').textContent = 'Claude is going through your playing…';
+  busy = true; buttons(); const e = eng; const say = t => { if (mode === 'free' && !on) $('say').textContent = t; }; $('review').textContent = 'Claude is going through your playing…'; say('Claude is going through your playing…');
   try {
     const r = await sample(RULES + 'The playing ended. Give clear, everyday feedback to a beginner. Exercises are always riffs of well-known songs from the list below, never scales or repeating one note. If you are certain which known riff was played, name it and give a tip for it. Answer with JSON only: {"hyvaa":"what was good, 1 sentence","parannukset":[{"asia":"what was heard, with the time mm:ss","tee":"one concrete piece of advice"}],"riffit":[{"id":"from the list","miksi":"which weakness this trains","tee":"starting tempo and what to listen for"}]}. At most 2 improvements and 2 riffs.\nRiffs: ' + JSON.stringify(RIFFS.map(({ url, ...q }) => q)) + '\n' + info() + waved() + e.summary() + '\n' + e.text().slice(-24000), { cache: false });
     const v = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1));
-    if (e === eng) { said.push('FINAL FEEDBACK: ' + showReview(v)); $('say').textContent = 'Your feedback and practice riffs are ready below.'; }
-  } catch (x) { if (e === eng) { $('review').textContent = 'No feedback this time. Try again in a moment.'; $('say').textContent = 'Your recording is saved.'; } }
+    if (e === eng) { said.push('FINAL FEEDBACK: ' + showReview(v)); say('Your feedback and practice riffs are ready below.'); }
+  } catch (x) { if (e === eng) { $('review').textContent = 'No feedback this time. Try again in a moment.'; say('Recording stopped.'); } }
   busy = false; buttons();
 }
 function showReview(v) {
