@@ -62,9 +62,11 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
 @media(max-width:380px){#act{gap:10px}#other:not([hidden])~#go::before{display:none}}
 @media(prefers-reduced-motion:reduce){#roll{transition:none}#lamp i.now1{animation:none}}
 @media(max-width:560px){:root{--sp:1;--o:5px;--to:6px;--fs:.9;--mesh:32px;--s3:calc(54px*var(--fs))}.now{grid-template-columns:minmax(0,1fr) auto;gap:8px}#lamp{grid-area:1/2;width:46px}#say{grid-column:1/-1}#note{font-size:var(--s3)}#gr{font-size:var(--s3)}#gr.lock{font-size:var(--s3)}#board{height:150px}}
+/* Phone: no empty space, so that the buttons and the riff tab fit on the first screen. The row for the round buttons shows Hear the riff until they are needed */
+#demo2{display:none}@media(max-width:560px){header.band{padding-top:14px}header.band>*+*{margin-top:14px}.top{padding-bottom:0;row-gap:14px}.now{align-items:center}.train #say{font-size:var(--s1);line-height:1.5;min-height:4.5em}#sync{min-height:4.8em}#setup{padding:5vh 0}#act:not(:has(#other:not([hidden]),#hear:not([hidden]),#go:not([hidden]))) #demo2{display:block}}
 </style><style>div:has(>#ask){display:none}</style></head><body>
 <header class="band">
-  <div class="top"><h1>B-Riff</h1><nav aria-label="Mode"><button id="mTrain">Riff trainer</button><button id="mTune">Tune</button></nav><div class="acts tr" id="act"><button id="other" hidden>Other riffs</button><button id="hear" hidden>Hear your take</button><button id="go" hidden>Next round</button></div><div class="acts" id="main"><span id="beat" class="tr" aria-hidden="true"></span><span id="clock">0:00</span><button id="rec">Start listening</button></div></div>
+  <div class="top"><h1>B-Riff</h1><nav aria-label="Mode"><button id="mTrain">Riff trainer</button><button id="mTune">Tune</button></nav><div class="acts tr" id="act"><button id="other" hidden>Other riffs</button><button id="hear" hidden>Hear your take</button><button id="go" hidden>Next round</button><button id="demo2">Hear the riff</button></div><div class="acts" id="main"><span id="beat" class="tr" aria-hidden="true"></span><span id="clock">0:00</span><button id="rec">Start listening</button></div></div>
   <div id="setup" hidden><h2 id="suH" aria-live="polite"></h2><p id="suP" aria-live="polite"></p><div class="acts"><button id="suOk"></button><button id="suNo"></button></div></div>
   <div id="tuner" hidden><div class="set"><label>Bass<select id="tStr"></select></label><label>Tuning (A4)<select id="tA4"></select></label><label>Strings<select id="tDrop"></select></label></div><ul id="tuL"></ul><p class="mut" id="tuM" aria-live="polite"></p><button id="tuRec">Recognize bass</button></div>
   <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite"></p><div id="lamp" class="tr" role="img"><i></i><i></i><i></i></div></div>
@@ -1173,7 +1175,7 @@ async function advise(ev) {
 }
 $('mTrain').onclick = () => go2('train'); $('mTune').onclick = $('tuneGo').onclick = () => { scrollTo(0, 0); go2('tune'); };
 for (const [a, b] of Object.entries(TWIN)) $(a).onchange = () => { $(b).value = $(a).value; $(b).dispatchEvent(new Event('change')); tuner(); if (on) $('say').textContent = TUSAY; };
- $('demo').onclick = demo; $('again').onclick = () => next(); 
+ $('demo').onclick = $('demo2').onclick = demo; $('again').onclick = () => next(); 
 const jump = n => { if (!T) return; if (n === 1) { T.fresh(); $('rounds').replaceChildren(); } T.stage = n; T.streak = {}; next(); }, speed = q => { if (!T) return; if (T.over) T.fresh(); T.tempo = Math.max(25, Math.min(riff.bpm, Math.round(T.tempo * q))); next(); };
 $('skip').onclick = () => jump(2); $('reset').onclick = () => jump(1); $('slower').onclick = () => speed(.85); $('faster').onclick = () => speed(1.15); $('go').onclick = () => { if (on) next(); else if (!$('rec').disabled) start(); }; $('other').onclick = () => $('riffs').parentElement.scrollIntoView({ behavior: calmMove(), block: 'start' });
 $('hear').onclick = () => { if (player || prep) return stopPlay(); const c = T?.over && T.best?.clip; if (c) playClip(c.x, c.sr, 'hear'); else if (round) playClip(rec.slice(round[0], round[1]), rec.sr, 'hear'); };
