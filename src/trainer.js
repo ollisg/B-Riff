@@ -127,6 +127,21 @@ function evalGrid(engine, exp, t0, k, now = engine.time, again = 0, cap = .35) {
   R.spread = Math.sqrt(R.spread / Math.max(1, R.hits)); R.complete = R.hits >= .6 * E; R.offset = best.off; return R;
 }
 
+// Jälkitarkastus: vedon ääni käydään uudestaan läpi puhtaalta pöydältä kahdesti. Hurina tunnetaan jo eikä suodatin enää muutu, ja aikajako on hieman eri, joten hetken häiriö ei peitä samaa näppäystä joka kerralla.
+// Jos jokin läpikäynti selittää soiton selvästi paremmin, se jää voimaan. Nuotti, jota ei soitettu, ei löydy millään kerralla.
+const doubt = R => R.faults.filter(f => ['miss', 'wrong', 'extra', 'noise'].includes(f.type)).reduce((s, f) => s + (f.type === 'noise' ? .3 : 1), 0);
+async function recheck(engine, R, args, rest = () => {}) { // args: samat kuin evalGridille moottorin jälkeen; rest: tauko, jotta näkymä ei jähmety
+  const [exp, t0, k] = args, o = engine.rec0 || 0, fs = engine.fs; if (!engine.rec || !doubt(R)) return R;
+  const from = Math.max(o, Math.round((t0 - 4 * k - 3) * fs)), tape = Float64Array.from(engine.rec.slice(from - o)), { clicks, warp, offset, bg, scale, root: key, a4 } = engine, hfSus = engine.hfSus.slice(0, 30), hum = engine.hum.map(h => ({ ...h })); let best = R;
+  for (const skip of [0, .8037]) {
+    const a = Math.round(skip * fs), x = tape.subarray(a), e = new root.Bass.Engine(fs, { scale, root: key, a4 }); if (x.length < fs) break;
+    e.n = from + a; e.next = e.n + e.hop; Object.assign(e, { clicks, warp, offset, bg, hfSus: [...hfSus], hum: hum.map(h => ({ ...h, x1: 0, x2: 0, y1: 0, y2: 0 })), swap: -9, findHum() {} });
+    for (let i = 0; i < x.length; i += 2048) { e.push(x.subarray(i, i + 2048)); if (i % 8192 === 0) await rest(); }
+    e.finish(); const Q = evalGrid(e, ...args); if (doubt(Q) < doubt(best) && Q.hits >= best.hits) best = Q; if (!doubt(best)) break;
+  }
+  return best;
+}
+
 // Vaihe 1: linja odottaa jokaisen sävelen kohdalla, kunnes oikea sävel kuuluu
 class Wait {
   constructor(engine, exp, from) { Object.assign(this, { e: engine, exp, from, i: 0, pos: -1, marks: [], seen: new Set(), wrong: 0, at: [], last: null, lastT: -9, badT: -9, run: [], weak: [], sure: [], skipped: 0, ahead: new Map(), lost: new Map(), heardAt: [], dev: [], ears: new Map() }); }
@@ -307,5 +322,5 @@ class Trainer {
     return { ...ev, type: good ? 'up' : 'same', text: `${tip || 'Clean round!'} Next ${this.tempo} bpm${this.tempo === B ? ', the original tempo' : `, the original is ${B}`}.${how()}` };
   }
 }
-root.BassTrainer = { letter, strings, TIP, RIFFS, Trainer, Wait, evalGrid, grade, points, review, final, repeat, nm, spot, ORDER, WHAT };
+root.BassTrainer = { letter, strings, TIP, RIFFS, Trainer, Wait, evalGrid, recheck, grade, points, review, final, repeat, nm, spot, ORDER, WHAT };
 })(typeof window === 'undefined' ? globalThis : window);
