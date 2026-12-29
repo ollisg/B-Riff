@@ -1016,8 +1016,8 @@ function sign(g, kind, x, y) { // a symbol of its own for every kind of mistake
   g.stroke(); g.restore();
 }
 const INK = '#000', COL = { ok: '#f4eddd', late: '#ffc63d', early: '#ffc63d', wrong: '#ff5a48', extra: '#ff5a48', ring: '#b194ff', long: '#ff9d5c' }, PAPER = '#000', TEXT = '#f4eddd';
-// While the riff is moving, the tab always shows VIEW bars: one bar and a bit of the next. The moving line stays at LINE of the width and the tab scrolls under it. A stopped tab shows the whole riff
-const VIEW = 1.2, LINE = .25;
+// While the riff is moving, the tab always shows VIEW bars. The moving line stays at LINE of the width and the tab scrolls under it. A stopped tab shows the whole riff
+const VIEW = 2, LINE = .25;
 function lane() {
   if (mode !== 'train') return; steps(); const c = $('lane'), box = $('roll').clientWidth; if (!box) return;
   const v = V || { kind: 'idle', exp: riff.notes, marks: [], state: [] }, exp = v.exp, end = exp[exp.length - 1].b + exp[exp.length - 1].d, moving = v.kind === 'grid' || v.kind === 'demo', lead = v.kind === 'grid' ? 4.3 : .6;
