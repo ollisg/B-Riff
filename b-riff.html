@@ -281,7 +281,7 @@ class Engine {
   }
   decide() { // aluke hyväksytään 60 ms viiveellä
     const F = this.frames, k = F.length - 7; if (k < 8) return;
-    const f = F[k]; let mean = 0; const a = Math.max(0, k - 40); for (let i = a; i < k + 4; i++) mean += F[i].flux; mean /= k + 4 - a;
+    const f = F[k]; let mean = 0; const a = Math.max(0, k - 40); const top = f.t - this.lastOn > .18 ? f.flux : Infinity; for (let i = a; i < k + 4; i++) mean += Math.min(F[i].flux, top); mean /= k + 4 - a; // hetkeä aiempi kova näppäys tai metronomin isku ei saa nostaa kynnystä niin, että seuraava näppäys hukkuu. Heti näppäyksen jälkeen raja pysyy tiukkana, jotta sama näppäys ei jakaudu kahdeksi
     let peak = f.flux > 3 && f.flux > 1.3 * mean; for (let i = k - 4; i <= k + 4; i++) if (F[i].flux > f.flux || (F[i].flux === f.flux && i < k)) peak = false;
     if (!peak || f.t - this.lastOn < .07) return;
     // nousu tehona ennen aluketta ja sen jälkeen: soivan sävelen taso vain laskee, joten nousu kertoo uudesta näppäyksestä, vaikka se olisi hiljainen tai tumma
