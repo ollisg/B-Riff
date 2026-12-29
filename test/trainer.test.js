@@ -120,3 +120,10 @@ if(only==='isku'){ // metronomin isku kuuluu mikrofoniin samalla hetkellä kuin 
   const t0=g.e.time+T0;g.feed(x);const R=evalGrid(g.e,N,t0,k),m=R.faults.filter(f=>f.type==='miss').length;miss+=m;console.log(vol,rise,R.hits+'/'+N.length,F(R))}console.log('puuttuu',miss);assert(miss===0)}
 if(only==='reitti'){const {length,shortest,text}=require('../route.js'); // kappaleiden tabit kulkevat kaulalla lyhintä reittiä (FINGERING.md)
  for(const r of RIFFS.filter(r=>!r.drill)){const w=shortest(r.notes),now=length(r.notes);console.log(r.name.padEnd(27),Math.round(now)+' mm');assert(now<=w.sum+.01,`${r.name}: shorter way ${text(w.notes)}`)}}
+if(only==='nousu'){ // nopea saman kielen toisto, kun metronomin iskut ja kova kohina peittävät alukkeet: voimakkuuden nousu bassokaistalla paljastaa näppäyksen
+ const N=RIFFS.find(r=>r.id==='lagrange').notes,k=60/97;let seed=7,z=0;const own=()=>(seed=seed*16807%2147483647)/2147483647*2-1,high=()=>{const a=own(),b=a-z;z=a;return b};let all=0,of=0,extra=0;
+ for(const h of [.01,.02,.04])for(const v of [0,.3]){const g=rig();g.e.clicks=true;const x=g.quiet(7),t0=g.e.time+1;for(let i=0;i<x.length;i++)x[i]+=h*high();
+  N.forEach((n,i)=>{const len=(N[i+1]?N[i+1].b-n.b:.6)*k,f=440*2**((n.midi-69)/12);for(let j=0;j<len*sr;j++){const u=j/sr,w=Math.max(i?.2*Math.max(0,1-u/.03):0,Math.min(1,u/.035))*Math.max(.2,Math.min(1,(len-u)/.03))*Math.exp(-u/.6);let y=0;for(let q=1;q<5;q++)y+=Math.sin(2*Math.PI*f*q*(n.b*k+u)+q)/q/q*(q>1?1.5:1);x[Math.round((1+n.b*k)*sr)+j]+=.12*w*y}}); // tumma, pehmeä näppäys
+  for(let b=0;b<9;b++)for(let i=0;i<.1*sr;i++){const j=Math.round((1+b*k)*sr)+i;if(j<x.length)x[j]+=v*Bass.clickShape(b%2,i/sr)*Math.sin(2*Math.PI*Bass.CLICK[b%2]*i/sr)}
+  g.feed(x);g.e.finish();const R=evalGrid(g.e,N,t0,k,1e9,0,.12),miss=R.faults.filter(f=>f.type==='miss').length;all+=N.length-miss;of+=N.length;extra+=R.faults.filter(f=>f.type==='extra').length;console.log('kohina',h,'metronomi',v,R.hits+'/'+N.length,F(R).replace(/\d+buzz ?/g,''))}
+ console.log('kuultu',all,'/',of,'ylimääräisiä',extra);assert(all>=of-2);assert(extra===0)}

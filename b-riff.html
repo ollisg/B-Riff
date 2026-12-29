@@ -173,6 +173,7 @@ function fft(re, im) {
 }
 const hann = n => Float64Array.from({ length: n }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / n));
 
+const SWELL = 5, SPLIT = 8; // dB: bassokaistan nousu, joka lasketaan heikoksi ja varmaksi näppäykseksi
 const CLICK = [2400, 1600], QCUT = 4, HOLE = 250; // metronomin klik ja klok (Hz)
 // pehmeä puinen isku: verho nousee ja laskee sileästi, joten ääni pysyy kapealla kaistalla ja sen voi suodattaa pois
 const clickShape = (kind, u) => { const x = u / (kind ? .0055 : .004); return u < 0 ? 0 : x * x * Math.exp(2 - x) / 4; };
@@ -196,6 +197,7 @@ class Engine {
     this.w512 = hann(512); this.w4096 = hann(4096);
     this.frames = []; this.fi = 0; this.notes = []; this.noises = []; this.soft = []; /* heikot alukkeet soivan sävelen aikana: riffitreeni käyttää niitä, kun sama sävel kuuluu toistaa */ this.cur = null; this.wait = [];
     this.raw = new Float64Array(this.H * 2); this.hum = []; this.humHist = []; this.w8192 = hann(8192); this.nb = null; this.offset = 0;
+    this.lowBuf = new Float64Array(this.H * 2); this.lp = [0, 0, 0]; this.lpk = 1 - Math.exp(-2 * Math.PI * 450 / this.fs); this.wLow = hann(Math.round(.03 * this.fs)); this.lastUp = -1; // bassokaistan voimakkuus, jossa metronomi ei kuulu
     this.floor = -70; this.lastOn = -1; this.lastNoise = -1; this.hfSus = [];
   }
   get offHum() { return this.hum.map(h => Math.round(h.hz)); }
@@ -208,6 +210,7 @@ class Engine {
       const i = this.n % this.H; this.raw[i] = this.raw[i + this.H] = v; if (this.rec) this.rec.push(v);
       if (this.clicks) for (const h of this.cut) { const y = h.b * (v - h.c * h.x1 + h.x2) + h.c1 * h.y1 - h.c2 * h.y2; h.x2 = h.x1; h.x1 = v; h.y2 = h.y1; h.y1 = y; v = y; } // metronomin klik ja klok pois analyysistä
       for (const h of this.hum) { const y = h.b * (v - h.c * h.x1 + h.x2) + h.c1 * h.y1 - h.c2 * h.y2; h.x2 = h.x1; h.x1 = v; h.y2 = h.y1; h.y1 = y; v = y; }
+      const q = this.lp; q[0] += this.lpk * (v - q[0]); q[1] += this.lpk * (q[0] - q[1]); q[2] += this.lpk * (q[1] - q[2]); this.lowBuf[i] = this.lowBuf[i + this.H] = q[2];
       this.buf[i] = this.buf[i + this.H] = v; this.n++;
       if (this.n >= this.next) { this.next += this.hop; this.frame(); }
     }
@@ -284,7 +287,8 @@ class Engine {
     if (this.fi++ % 2 === 0 && (f.on || this.cur)) { const p = this.pitch(); if (p) { f.hz = p.hz; f.clar = p.clar; } }
     this.frames.push(f); if (this.frames.length > 120) this.frames.shift();
     this.level = f.db; this.live = f.clar > .85 && f.on ? f.hz : f.on || this.cur ? this.live : null;
-    this.decide(); if (this.wait.length) this.births(f.t); this.sustain(f); this.settle(f.t);
+    { const N = this.wLow.length, o = (this.n - 1) % this.H + 1 + this.H - N; let s = 0; for (let i = 0; i < N; i++) s += this.lowBuf[o + i] ** 2 * this.wLow[i]; f.low = dB(2 * s / N); }
+    this.decide(); this.swell(); if (this.wait.length) this.births(f.t); this.sustain(f); this.settle(f.t);
   }
   decide() { // aluke hyväksytään 60 ms viiveellä
     const F = this.frames, k = F.length - 7; if (k < 8) return;
@@ -300,6 +304,17 @@ class Engine {
     const hfRise = Math.max(...F.slice(k - 1, k + 5).map(q => q.hf)) - F[k - 5].hf;
     if (rise > .4 && (!(Math.abs(f.t - this.swap) < .08) || hfRise > 6 || rise > 6)) { /* hurinasuodattimen vaihto nostaa tasoa vain vähän, oikea näppäys selvästi */ this.lastOn = f.t; this.births(f.t, t); this.trim(t); this.close(t); this.open(t, after, false); this.wait.push({ t, n: this.cur }); this.cur.rise = rise; this.cur.up = up; }
     else if (hfRise > 10 && !(Math.abs(f.t - this.swap) < .08) && f.t - this.lastNoise > .15) { this.lastNoise = f.t; this.noise(t, 'kopsahdus', after); }
+  }
+  // Uusi näppäys voimakkuudesta: soiva sävel vain hiljenee, joten selvä nousu kuopan jälkeen on uusi näppäys, vaikka aluke hukkuisi metronomin iskuun
+  swell() {
+    const F = this.frames, k = F.length - 14, c = this.cur; if (k < 14 || !c) return; const g = F[k].low;
+    for (let i = k - 6; i <= k + 4; i++) if (F[i].low < g || F[i].low === g && i < k) return; // kuopan pohja
+    const top = Math.max(...F.slice(k + 1, k + 9).map(q => q.low)), was = Math.max(...F.slice(k - 14, k).map(q => q.low)), up = top - g; let j = k; while (j < k + 8 && F[j].low < g + .5 * up) j++; const t = F[j].t - .03; // näppäyksen hetki: puolivälissä nousua
+    const peak = c.lows = Math.max(c.lows ?? -200, was);
+    const q = this.notes[this.notes.length - 2], sounds = c.midi !== null || c.p.length > 1 || q && q.p.length > 2 && c.t - (q.end ?? c.t) < .1; // huoneen kohinasta ei synny näppäyksiä
+    if (!sounds || top < peak - 12 || up < SWELL || was - g < 3 || top < was - 8 || F[k + 9].low < g + .6 * up || t - this.lastUp < .12 || Math.abs(t + .02 - this.lastOn) < .09 || Math.abs(F[k].t - this.swap) < .12) return; // yksittäinen kolahdus ei jää soimaan
+    this.lastUp = t; if (up < SPLIT) { this.soft.push({ t, up, flux: 0 }); return; }
+    const lv = (c.lv || []).filter(v => v[0] > t), p = c.p.filter(v => v[0] > t + .06); this.trim(t); this.close(t); this.lastOn = Math.max(this.lastOn, t + .02); this.open(t, Math.max(-120, ...lv.map(v => v[1])), false); Object.assign(this.cur, { p, lv, rise: up, up, swell: true });
   }
   // Mikä sävel näppäyksestä syntyi, vaikka vanha soi alla: verrataan taajuuksia juuri ennen aluketta ja sen jälkeen. Vain vahvistuneet osasävelet lasketaan, joten soiva kieli ei sotke.
   // Palauttaa korkeuden m, varmuuden sure (0–1), eron seuraavaan eri säveleen lead ja uuden äänen osuuden share.
