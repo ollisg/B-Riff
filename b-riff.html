@@ -1016,13 +1016,17 @@ function sign(g, kind, x, y) { // a symbol of its own for every kind of mistake
   g.stroke(); g.restore();
 }
 const INK = '#000', COL = { ok: '#f4eddd', late: '#ffc63d', early: '#ffc63d', wrong: '#ff5a48', extra: '#ff5a48', ring: '#b194ff', long: '#ff9d5c' }, PAPER = '#000', TEXT = '#f4eddd';
-// While the riff is moving, the tab always shows VIEW bars. The moving line stays at LINE of the width and the tab scrolls under it. A stopped tab shows the whole riff
+// While the riff is moving, the tab always shows VIEW bars. The moving line stays at LINE of the width and the tab scrolls under it. A stopped tab shows the whole riff, and after the run the best take always fits in the window without scrolling
 const VIEW = 2, LINE = .25;
+const over = () => T?.riff === riff && T.over && V?.kind === 'done', other = () => over() && T.best?.view && T.last && T.best.view !== T.last ? V === T.last ? T.best.view : T.last : null; // the other one of the best take and the last take
+let swapped = false;
+function swapText() { const o = other(), a = $('again'); if (o) { swapped = true; a.disabled = false; a.textContent = o === T.last ? 'Show last take' : 'Show best take'; } else if (swapped) { swapped = false; a.disabled = !on; a.textContent = 'Restart round'; } } // after the run there is no round to restart, so the same button changes the take
+function show(v) { V = v; V.sel = -1; if (V.R) $('note').textContent = V.R.hits + '/' + V.R.exp.length; lane(); faults(); $('roll').scrollLeft = 0; }
 function lane() {
-  if (mode !== 'train') return; steps(); const c = $('lane'), box = $('roll').clientWidth; if (!box) return;
+  if (mode !== 'train') return; steps(); swapText(); const c = $('lane'), box = $('roll').clientWidth; if (!box) return;
   const v = V || { kind: 'idle', exp: riff.notes, marks: [], state: [] }, exp = v.exp, end = exp[exp.length - 1].b + exp[exp.length - 1].d, moving = v.kind === 'grid' || v.kind === 'demo', lead = v.kind === 'grid' ? 4.3 : .6;
   const L = 34, pos = moving ? (performance.now() - v.p0) / 1000 / v.k : v.kind === 'wait' ? v.pos : null, all = lead + end + .3;
-  const width = moving || v.kind === 'wait' ? box : Math.max(box, L + all * 40), span = moving || v.kind === 'wait' ? VIEW * (riff.bar || 4) : all;
+  const width = moving || v.kind === 'wait' ? box : over() ? box : Math.max(box, L + all * 40), span = moving || v.kind === 'wait' ? VIEW * (riff.bar || 4) : all;
   const H = 348, dpr = devicePixelRatio || 1; if (c.width !== Math.round(width * dpr) || c.height !== H * dpr) { c.width = Math.round(width * dpr); c.height = H * dpr; c.style.width = width + 'px'; }
   const g = c.getContext('2d'), u = (width - L) / span, from = pos === null ? -lead : Math.max(-lead, Math.min(pos - span * LINE, all - lead - span)), X = b => L + (b - from) * u, y0 = 34, y1 = 192, row = 30, Y = (top, q) => top + 14 + 'GDAE'.indexOf(q) * row;
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = PAPER; g.fillRect(0, 0, width, H); g.textBaseline = 'middle';
@@ -1033,7 +1037,7 @@ function lane() {
   const cur = v.kind === 'wait' ? v.i : moving ? exp.findIndex(e => pos >= e.b - .05 && pos < e.b + e.d) : -1;
   exp.forEach((e, i) => { // the target above, the same as a ghost below
     const x = X(e.b), w = e.d * u - 3, st = v.state[i], full = i === cur || st, fill = i !== cur && (st === 'wrong' || st === 'miss') ? '#ff5a48' : full ? TEXT : '#000'; if (i === cur) bar(x - 3, Y(y0, e.s), w + 6, 33, INK, TEXT); bar(x + (full ? 0 : 1), Y(y0, e.s), w - (full ? 0 : 2), full ? 25 : 23, fill, full ? INK : TEXT);
-    font(w < 16 ? Math.min(S1, 13) : S1, 800); g.fillStyle = full ? INK : TEXT; g.textAlign = 'left'; g.fillText(e.f, x + Math.max(2, Math.min(7, (w - g.measureText(e.f).width) / 2)), Y(y0, e.s) + 1); if (st !== 'miss') bar(x + 1, Y(y1, e.s), w - 2, 21, '#000', '#5a574f');
+    font(w < 16 ? Math.min(S1, 13) : S1, 800); g.fillStyle = full ? INK : TEXT; g.textAlign = 'left'; if (u >= 40 || w > g.measureText(e.f).width) g.fillText(e.f, x + Math.max(u < 40 ? 1 : 2, Math.min(7, (w - g.measureText(e.f).width) / 2)), Y(y0, e.s) + 1); if (st !== 'miss') bar(x + 1, Y(y1, e.s), w - 2, 21, '#000', '#5a574f');
   });
   const hot = v.marks[v.sel]; if (hot) { g.fillStyle = '#f4eddd30'; g.fillRect(X(hot.b) - 5, 24, Math.max(22, hot.d * u) + 6, H - 28); }
   const sorted = [...v.marks].sort((a, b) => (a.kind in BADGE) - (b.kind in BADGE)), noiseY = y1 + 14 + 4 * row - 2;
@@ -1045,12 +1049,12 @@ function lane() {
     if (m.kind === 'long') { bar(x - 2, y, w, 9, COL.long, INK); continue; }
     if (m.kind === 'buzz') { sign(g, 'buzz', x + Math.max(9, w - 6), y - 15); continue; } if (m.kind === 'soft') { sign(g, 'soft', x + Math.max(9, w - 6), y + 15); continue; }
     if (m.kind === 'ring') { bar(x, y, Math.max(w - 2, 10), 11, COL.ring); continue; }
-    bar(x, y, Math.max(w - 2, 15), 21, COL[m.kind]); font(S1, 800); g.textAlign = 'left'; g.fillStyle = INK; if (m.f !== null) g.fillText(m.f, x + 4, y + 1);
-    if (m.kind === 'late' || m.kind === 'early') sign(g, m.kind, x + Math.max(w - 2, 15) + 1, y);
+    const min = u < 40 ? 4 : 15; bar(x, y, Math.max(w - 2, min), 21, COL[m.kind]); font(u < 40 ? Math.min(S1, 13) : S1, 800); g.textAlign = 'left'; g.fillStyle = INK; if (m.f !== null && (u >= 40 || w > g.measureText(m.f).width + 4)) g.fillText(m.f, x + (u < 40 ? 2 : 4), y + 1);
+    if (m.kind === 'late' || m.kind === 'early') sign(g, m.kind, x + Math.max(w - 2, min) + 1, y);
   }
   v.X = X; v.Y = Y; v.y1 = y1; v.noiseY = noiseY;
   g.fillStyle = PAPER; g.fillRect(0, 0, L - 4, H); font(S1); g.textAlign = 'left'; g.fillStyle = TEXT; for (const top of [y0, y1]) for (const q of 'GDAE') g.fillText(q, 10, Y(top, q) + 1); font(S1, 800); g.fillText('✕', 9, y1 + 14 + 4 * row - 2);
-  font(S1, 700); g.fillStyle = PAPER; g.fillRect(0, 0, width, 23); g.fillRect(L, y1 - 30, g.measureText('You played').width + 12, 20); g.fillStyle = TEXT; g.fillText('Play this', L, 13); g.fillText('You played', L, y1 - 19);
+  font(S1, 700); g.fillStyle = PAPER; g.fillRect(0, 0, width, 23); const mineText = !over() ? 'You played' : V === T.best?.view ? 'Your best take' : 'Your last take'; g.fillRect(L, y1 - 30, g.measureText(mineText).width + 12, 20); g.fillStyle = TEXT; g.fillText('Play this', L, 13); g.fillText(mineText, L, y1 - 19);
   if (v.kind === 'grid' && X(0) > L + 110) { g.textAlign = 'center'; g.fillStyle = TEXT; g.fillText('Start here', X(0), 13); }
   const two = exp.find(e => e.again); if (two && X(two.b) > L + 90) { g.textAlign = 'left'; g.fillStyle = '#f4eddd'; g.fillText('Second time', X(two.b), 13); g.fillRect(X(two.b) - 4, 24, 2, H - 32); }
   if (pos !== null && pos >= from) { const x = X(pos); g.fillStyle = '#f4eddd'; g.fillRect(x - 2, 20, 4, H - 26); g.beginPath(); g.moveTo(x - 9, 18); g.lineTo(x + 9, 18); g.lineTo(x, 31); g.fill(); }
@@ -1105,7 +1109,7 @@ for (const [kinds, text] of [['ok', 'hit'], ['wrong', 'wrong or extra'], ['miss'
 const choose = i => { V.sel = i; lane(); [...$('faults').children].forEach(li => li.firstChild.setAttribute('aria-pressed', +li.dataset.i === i)); if (V.X) $('roll').scrollLeft = V.X(V.marks[i].b) - $('roll').clientWidth / 2; };
 function faults() { // all mistakes of the take in playing order
   const v = V, L = v.marks.map((m, i) => [m, i]).filter(q => q[0].kind !== 'ok').sort((a, b) => a[0].b - b[0].b); $('faults').hidden = !L.length || !T;
-  $('faults').replaceChildren(...L.map(([m, i]) => { const li = document.createElement('li'), a = document.createElement('button'), b = document.createElement('b'), x = document.createElement('button'), f = { i: m.i, type: m.kind, got: m.got, held: m.held }; li.dataset.i = i; b.textContent = T.describe(f, v.exp); a.append(b, TR.TIP[m.kind] || ''); a.onclick = () => choose(i); x.textContent = 'Not a mistake'; x.onclick = () => { T.ignored.add(T.key(f)); v.marks = v.marks.filter(q => q === m ? false : !(T.key({ i: q.i, type: q.kind }) === T.key(f))); v.sel = -1; if (v.R) { v.R.faults = v.sig; const ev = T.redo(v.R); if (ev) { v.sig = v.R.faults; $('rounds').firstChild?.remove(); result(ev); } } faults(); lane(); }; li.append(a, x); return li; }));
+  $('faults').replaceChildren(...L.map(([m, i]) => { const li = document.createElement('li'), a = document.createElement('button'), b = document.createElement('b'), x = document.createElement('button'), f = { i: m.i, type: m.kind, got: m.got, held: m.held }; li.dataset.i = i; b.textContent = T.describe(f, v.exp); a.append(b, TR.TIP[m.kind] || ''); a.onclick = () => choose(i); x.textContent = 'Not a mistake'; x.onclick = () => { T.ignored.add(T.key(f)); v.marks = v.marks.filter(q => q === m ? false : !(T.key({ i: q.i, type: q.kind }) === T.key(f))); v.sel = -1; if (v.R) { v.R.faults = v.sig; const ev = T.redo(v.R); if (ev) { v.sig = v.R.faults; $('rounds').firstChild?.remove(); result(ev, true); } } faults(); lane(); }; li.append(a); if (!T.over || v === T.last) li.append(x); /* only the last take can be graded again */ return li; }));
 }
 $('lane').onclick = e => { if (V?.kind !== 'done' || !V.X || $('faults').hidden) return; const b = $('lane').getBoundingClientRect(), k = $('lane').clientWidth / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k; let best = -1, D = 40; V.marks.forEach((m, i) => { if (m.kind === 'ok') return; const a = V.X(m.b), z = V.X(m.b + m.d), d = Math.hypot(x < a ? a - x : x > z ? x - z : 0, y - (m.kind === 'noise' ? V.noiseY : V.Y(V.y1, m.s))); if (d < D) { D = d; best = i; } }); if (best >= 0) choose(best); };
 async function demo() {
@@ -1144,9 +1148,10 @@ function gradeNow() { const b = T?.stage === 2 && T.best; $('gr').textContent = 
   if (b && T.over) { const z = T.final, h = document.createElement('h2'), e = document.createElement('p'); $('gr').textContent = z.grade; h.textContent = 'After the run'; e.textContent = `Accuracy ${b.clean.toFixed(1)} × tempo ${Math.min(100, 100 * b.bpm / riff.bpm).toFixed(1)}% (${b.bpm} of ${riff.bpm} bpm) = ${b.points.toFixed(1)} points, ${z.before}. After this review ${z.points.toFixed(1)} points, ${z.grade}.`;
     $('after').replaceChildren(h, ...z.review.map(r => { const d = document.createElement('div'), n = document.createElement('b'), c = document.createElement('span'), l = document.createElement('div'), t = document.createElement('p'); d.className = 'rv'; c.className = 'pc'; l.className = 'lv'; n.textContent = r.name; c.textContent = `${r.pct.toFixed(1)}% ${r.word}`; t.textContent = r.tip; l.setAttribute('role', 'img'); l.setAttribute('aria-label', `${r.name}, each note in your best take`); l.append(...(r.notes || []).map(q => { const x = document.createElement('i'); x.style.height = Math.max(8, Math.min(100, q.h)) + '%'; if (q.off) x.className = 'off'; return x; })); d.append(n, c, l, t); return d; }), e); if (z.strings) { const q = document.createElement('p'); q.className = 'mut'; q.textContent = z.strings; $('after').append(q); } }
   if (b && hold) $('cents').textContent = T.over ? `notes hit, grade ${T.final.grade} locked` : `notes hit, grade right now ${b.grade}`; }
-function result(ev) { eng.clicks = false;
+function result(ev, redone) { eng.clicks = false;
   hold = true; light(null, null); lane(); pulse(!ev.R || ev.type === 'up' || ev.type === 'pass' || (ev.type === 'end' && ev.take === 'S++') || ev.points >= 83 ? 'ok' : ev.points >= 60 ? 'minor' : 'bad'); $('roll').scrollLeft = 0; $('say').textContent = ev.text; steps(); lastF = ev.f || null; row(ev);
   clearTimeout(timer); $('note').textContent = ev.R ? ev.R.hits + '/' + ev.R.exp.length : riff.notes.length + '/' + riff.notes.length; $('cents').textContent = 'notes hit'; gradeNow(); $('go').hidden = false; $('go').textContent = ev.type === 'none' ? 'Try again' : ev.type === 'end' ? 'Play it again' : 'Next round';
+  const b = T.best; if (V?.kind === 'done') { T.last = V; if (b && !b.view) b.view = V; if (ev.type === 'end' && b.view !== V && !redone) show(b.view); else lane(); } // after the run the tab shows the best take, the one that gave the grade
   keep(); if (ev.final) saveBest(ev.final); if (!on) fame(); if (ev.type === 'end') { riffs(); advise(ev); }
   if (ev.type === 'pass') { let n = 5; const count = () => { $('go').textContent = `Start now (${n})`; if (n-- <= 0) next(); else timer = setTimeout(count, 1000); }; count(); }
   $('hear').hidden = !round || !ev.R; hearText(); if (ev.R) faults(); if (ev.type === 'end' && on) stop();
@@ -1188,7 +1193,7 @@ async function advise(ev) {
 }
 $('mTrain').onclick = () => go2('train'); $('mTune').onclick = $('tuneGo').onclick = () => { scrollTo(0, 0); go2('tune'); };
 for (const [a, b] of Object.entries(TWIN)) $(a).onchange = () => { $(b).value = $(a).value; $(b).dispatchEvent(new Event('change')); tuner(); if (on) $('say').textContent = TUSAY; };
- $('demo').onclick = demo; $('again').onclick = () => next(); 
+ $('demo').onclick = demo; $('again').onclick = () => { const o = other(); if (o) show(o); else next(); }; 
 const jump = n => { if (!T) return; if (n === 1) { T.fresh(); $('rounds').replaceChildren(); } T.stage = n; T.streak = {}; next(); }, speed = q => { if (!T) return; if (T.over) T.fresh(); T.tempo = Math.max(25, Math.min(riff.bpm, Math.round(T.tempo * q))); next(); };
 $('skip').onclick = () => jump(2); $('reset').onclick = () => jump(1); $('slower').onclick = () => speed(.85); $('faster').onclick = () => speed(1.15); $('go').onclick = () => { if (on) next(); else if (!$('rec').disabled) start(); }; $('other').onclick = () => $('riffs').parentElement.scrollIntoView({ behavior: calmMove(), block: 'start' });
 $('hear').onclick = () => { if (player || prep) return stopPlay(); const c = T?.over && T.best?.clip; if (c) playClip(c.x, c.sr, 'hear'); else if (round) playClip(rec.slice(round[0], round[1]), rec.sr, 'hear'); };
