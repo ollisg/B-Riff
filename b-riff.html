@@ -48,6 +48,8 @@ h3{font-size:17px;margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{fon
 #tuner{margin-top:20px}#tuL{margin-top:18px}#tuL li{display:grid;grid-template-columns:64px minmax(0,1fr) 190px;gap:16px;padding:14px 0;opacity:.6;transition:opacity .2s}#tuL li.now2,#tuL li.good,#tuL li.off{opacity:1}#tuL b{font-size:44px;line-height:1;font-weight:800;margin:0;color:var(--ink)}#tuL .sc{position:relative;height:34px;border-radius:8px;background:linear-gradient(#58c79533,#58c79533) 50%/10% 100% no-repeat,linear-gradient(var(--soft),var(--soft)) 50%/2px 100% no-repeat,var(--card)}#tuL .sc i{position:absolute;top:-4px;bottom:-4px;left:50%;width:8px;margin-left:-4px;border-radius:4px;background:var(--soft);opacity:0;transition:left .12s}#tuL span{font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3}#tuL .good b,#tuL .good span{color:#58c795}#tuL .off b,#tuL .off span{color:#ff7a69}#tuL .good i{background:#58c795;opacity:1}#tuL .off i{background:#ff5a48;opacity:1}#tuL li.now2{box-shadow:inset 4px 0 0 var(--accent);padding-left:12px}
 body.tune .band:not(header),body.tune header>:not(.top,#tuner,.now,.meter),body.tune .now>div{display:none!important}body.tune .now{display:block;min-height:0;margin-block:18px 0}
 @media(max-width:560px){#tuL li{grid-template-columns:48px minmax(0,1fr);gap:8px 12px}#tuL b{font-size:34px}#tuL span{grid-column:2}}
+#ctl{margin-top:12px}#ctl button:disabled{display:none}#ctl label{display:flex;align-items:center;gap:8px;margin-left:auto}#ctl select{width:auto}
+summary{cursor:pointer;color:var(--soft);padding:10px 0}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){body{transition:none}}
 @media(max-width:560px){.now{grid-template-columns:1fr;gap:4px}#note{font-size:64px}#gr{font-size:46px}#gr.lock{font-size:64px}#board{height:150px}}
@@ -58,6 +60,7 @@ body.tune .band:not(header),body.tune header>:not(.top,#tuner,.now,.meter),body.
   <ol id="steps" class="tr"><li>Find the notes, the line waits for you</li><li>Play along, tempo goes up every take. The closer to the original tempo, the better the grade</li></ol>
   <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite">Start listening and play. Notes and mistakes show up here right away.</p><div class="acts tr" id="act"><button id="go" hidden>Next round</button><button id="other" hidden>Choose another riff</button><button id="hear" hidden>Hear your take</button></div></div>
   <div id="roll" class="tr"><canvas id="lane" role="img" aria-label="Riff tab on top and your own playing below on the same timeline"></canvas></div>
+  <div class="acts tr" id="ctl"><button id="demo">Hear the riff</button><button id="again" disabled>Restart round</button><button id="skip" disabled>Skip to stage 2</button><button id="reset" disabled>Back to stage 1</button><button id="slower" disabled>Slower</button><button id="faster" disabled>Faster</button><label>Metronome<select id="metro"><option value=".5">Normal</option><option value=".18">Quiet</option><option value="1">Loud</option><option value="0">Only the count-in</option></select></label></div>
   <div class="key tr" id="key"></div>
   <p id="sync" class="tr" aria-live="polite">The metronome is checked through your microphone when a round starts.</p>
   <div id="after" class="tr" hidden></div>
@@ -66,8 +69,6 @@ body.tune .band:not(header),body.tune header>:not(.top,#tuner,.now,.meter),body.
   <div class="meter"><i id="lvl"></i></div>
 </header>
 <section class="band tr"><h2>Choose a riff</h2><div class="riffs" id="riffs"></div>
-  <div class="acts"><button id="demo">Hear the riff</button><button id="again" disabled>Restart round</button><button id="skip" disabled>Skip to stage 2</button><button id="reset" disabled>Back to stage 1</button><button id="slower" disabled>Slower</button><button id="faster" disabled>Faster</button></div>
-  <div class="set" style="margin-top:12px"><label>Metronome<select id="metro"><option value=".5">Normal</option><option value=".18">Quiet</option><option value="1">Loud</option><option value="0">Only the count-in</option></select></label></div>
   <h2 style="margin-top:22px">Hall of Fame</h2><p class="mut" id="hallE">Your best takes are kept here, one for each riff and grade.</p><ul id="hall"></ul>
   <h2 style="margin-top:22px">Rounds</h2><ul id="rounds"><li class="mut">Every round and its main finding are listed here.</li></ul></section>
 <section class="band"><div class="set">
@@ -89,9 +90,9 @@ body.tune .band:not(header),body.tune header>:not(.top,#tuner,.now,.meter),body.
 <section class="band"><h2>Recording</h2>
   <div class="acts"><button id="play" disabled>Play</button><button id="save" disabled>Download audio file</button><button id="open">Open audio file</button><input type="file" id="file" accept="audio/*,video/mp4" hidden></div>
   <div class="vol"><label for="vol">Playback volume</label><input type="range" id="vol" min="0" max="40" step="0.5" value="0"><output id="volv" for="vol">Auto</output><button id="vauto" aria-pressed="true">Auto</button></div>
-  <div class="vol"><label for="noise">Playing noises</label><input type="range" id="noise" min="0" max="100" step="5" value="35"><output id="noisev" for="noise">35 %</output><button id="cln" aria-pressed="false">Clean sound</button></div>
-  <p class="mut">You hear your playing as it was recorded. Clean sound removes the background hum and brings out your notes, but can sound a bit muffled. When it is on, Playing noises sets how much you still hear of knocks, scrapes and fret noise. The metronome is always removed from playback and downloads. Grading always uses the original sound.</p>
-  <p class="mut" id="saved"></p><pre id="log">Second-by-second analysis appears here.</pre></section>
+  <div class="vol"><button id="cln" aria-pressed="false">Clean sound</button><label for="noise">Playing noises</label><input type="range" id="noise" min="0" max="100" step="5" value="35"><output id="noisev" for="noise">35 %</output></div>
+  <p class="mut">Clean sound removes the background hum but can sound a bit muffled. The metronome is always removed from playback and downloads. Grading uses the original sound.</p>
+  <p class="mut" id="saved"></p><details><summary>Second-by-second analysis</summary><pre id="log">The analysis appears here while you play.</pre></details></section>
 <section class="band" id="old" hidden><h2>Earlier recordings</h2><p class="mut">New recordings are no longer saved here. Only the Hall of Fame is.</p><button id="wipe" style="margin-bottom:12px">Delete all old recordings</button><ul id="sess"></ul></section>
 <script>
 // Palautenappi vain nettiversiossa. Tekniset tiedot ovat oma rastinsa ja kenttänsä, erillään kirjoittajan viestistä; ne voi lukea, muokata tai jättää pois. Vasta Continue avaa Tallyn lomakkeen ja vie tiedot sinne osoitteessa, joten ennen sitä mitään ei lähde.
@@ -1351,7 +1352,7 @@ async function tidy(x, sr, tell) {
 }
 const mixed = c => { if (!cleanOn) return { x: c.dry, sr: c.sr }; const q = noise / 100, x = new Float32Array(c.x.length); for (let i = 0; i < x.length; i++) x[i] = c.x[i] * (1 - q) + c.live[i] * q; return { x, sr: c.sr }; }; // sävelet + valittu määrä soiton omia ääniä
 async function neatRec(tell) { if (neat?.of !== rec || neat.len !== rec.len) neat = { of: rec, len: rec.len, x: rec.slice(0, rec.len / rec.sr) }; const n = neat, q = cleanOn ? noise : -1; if (n.R && n.q === q) return n.R; const c = await tidy(n.x, n.of.sr, tell), R = new Rec(c.sr); R.add(c.x); n.R = R; n.q = q; return R; }
-const cleanText = () => { $('cln').setAttribute('aria-pressed', cleanOn); $('noise').disabled = !cleanOn; $('noise').value = noise; $('noisev').textContent = noise + ' %'; }; $('noise').oninput = () => { noise = +$('noise').value; store.set('noise', noise); cleanText(); if (playing) volChanged(); }; $('cln').onclick = () => { cleanOn = !cleanOn; store.set('cleaning', cleanOn ? '1' : '0'); cleanText(); stopPlay(); }; cleanText();
+const cleanText = () => { $('cln').setAttribute('aria-pressed', cleanOn); for (const n of $('cln').parentNode.children) n.hidden = n !== $('cln') && !cleanOn; $('noise').value = noise; $('noisev').textContent = noise + ' %'; }; $('noise').oninput = () => { noise = +$('noise').value; store.set('noise', noise); cleanText(); if (playing) volChanged(); }; $('cln').onclick = () => { cleanOn = !cleanOn; store.set('cleaning', cleanOn ? '1' : '0'); cleanText(); stopPlay(); }; cleanText();
 let manual = (store.get('vol') ?? '') === '' ? null : Math.max(0, Math.min(40, +store.get('vol') || 0)), playing = null, volT = 0;
 function volume() { if (manual !== null) return showVol(manual); return showVol(rec?.len ? Bass.autoGain((p, q) => rec.slice(p, q), eng.notes, rec.len / rec.sr) : 0); }
 function showVol(v) { $('vol').value = v; $('volv').textContent = manual === null && !rec?.len ? 'Auto' : `+${v.toFixed(1)} dB`; $('vauto').setAttribute('aria-pressed', manual === null); return v; }
