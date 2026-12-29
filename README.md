@@ -4,7 +4,9 @@ A bass guitar riff trainer that runs in the browser. It listens through the micr
 
 ## [▶ Play B-Riff in your browser](https://ollisg.github.io/B-Riff/)
 
-[![B-Riff in the middle of a take: the riff to play as a tab on top and the notes it heard below, with one wrong note in red](screenshot.png)](https://ollisg.github.io/B-Riff/)
+[![B-Riff after a bad take with the grade D-: the riff to play as a tab on top and what it heard below, with a symbol for each kind of mistake](screenshot.png)](https://ollisg.github.io/B-Riff/)
+
+*A demo of one very bad take, with every kind of mistake B-Riff marks.*
 
 Open the link in Chrome on a computer, allow the microphone, pick a riff and press start.
 
