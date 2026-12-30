@@ -299,7 +299,7 @@ function trainTick() {
     if (w.wrong > bad && !done) $('say').textContent = `I heard ${w.last}. Find the one at the line: ${V.exp[w.i].s} string, ${V.exp[w.i].f ? 'fret ' + V.exp[w.i].f : 'open'}.`; else if (w.i > a && !done) $('say').textContent = `Right! Next: ${V.exp[w.i].s} string, ${V.exp[w.i].f ? 'fret ' + V.exp[w.i].f : 'open'}.`;
     if (done) { const ev = T.found(w); V = { kind: 'done', exp: V.exp, marks: w.marks, state: V.state }; result(ev); }
   } else if (V.kind === 'grid') {
-    const now = (performance.now() - V.p0) / 1000; if (now > -3.5 * V.k) syncCheck(); if (now < 0) return; const t0 = V.t0 ?? V.p0 / 1000 - lag + T.shift, cap = V.t0 ? .12 : T.learned ? .15 : .35; let R = T.clean(TR.evalGrid(eng, V.exp, t0, V.k, eng.time, 0, cap)); V.marks = R.marks.filter(m => !T.ignored.has(T.key({ i: m.i, type: m.kind }))); V.state = R.state; glowMarks(V);
+    const now = (performance.now() - V.p0) / 1000; if (now > -3.5 * V.k) syncCheck(); if (now < 0) return; const t0 = V.t0 ?? V.p0 / 1000 - lag + T.shift, cap = V.t0 ? .12 : T.learned ? .15 : .35; let R = T.clean(TR.evalGrid(eng, V.exp, t0, V.k, eng.time, 0, cap)); V.marks = TR.calm(R, (eng.time - t0) / V.k).filter(m => !T.ignored.has(T.key({ i: m.i, type: m.kind }))); V.state = R.state; glowMarks(V);
     if (now > (V.end + .3) * V.k + .5) { R = TR.evalGrid(eng, V.exp, t0, V.k, 1e9, 0, cap); const sy = V.sync; if (!V.t0 && R.hits >= 4) T.shift = Math.max(-.1, Math.min(.4, T.shift + R.shift)); if (cable() && !V.t0 && R.hits >= .6 * V.exp.length && R.hits >= 4) { store.set(lagKey(), T.shift.toFixed(4)); T.learned = true; learnt(); } round = [Math.max(0, t0 - .3), eng.time]; verify(R, [V.exp, t0, V.k, 1e9, 0, cap], sy); }
   }
 }

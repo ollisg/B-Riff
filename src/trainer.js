@@ -59,11 +59,11 @@ function heard(engine, from, minGap) {
   const out = [];
   const lvl = med(engine.notes.filter(n => n.t >= from && !n.legato).map(n => n.db)); // drop quiet after-rings
   for (const n of engine.notes) {
-    if (n.t < from || n.db < lvl - (n.legato && (n.till ?? n.end) - n.t < .6 ? 12 : 16)) continue; const m = n.m ?? (n.p.length >= 3 ? med(n.p.map(q => q[1])) : null), age = (n.end ?? engine.time) - n.t, end = n.end ?? n.damp ?? engine.time, till = n.till ?? engine.time;
+    if (n.t < from || n.db < lvl - (n.legato && (n.till ?? n.end) - n.t < .6 ? 12 : 16)) continue; const m = n.m ?? (n.p.length >= 3 ? med(n.p.map(q => q[1])) : null), age = (n.end ?? engine.time) - n.t, end = n.fin ?? n.end ?? n.damp ?? engine.time, till = n.till ?? engine.time;
     if (m === null && (!n.done || n.db < lvl - 8)) continue; if (m > 58) continue; // a metronome tick, outside the range of the riffs
     const l = out[out.length - 1], same = l && m !== null && l.m !== null && Math.abs(((m - l.m) % 12 + 18) % 12 - 6) < .5;
     if (same && n.t - l.t < minGap) { l.end = end; l.till = till; l.done = n.done; l.buzz = n.buzz && n.end - n.t > .3; continue; }
-    out.push({ db: n.db, rise: n.rise, t: n.t, end, till, m, done: n.done || !!n.damp, buzz: n.buzz, legato: n.legato, poly: n.poly || [], age, alt: n.alt });
+    out.push({ db: n.db, rise: n.rise, t: n.t, end, till, m, done: n.done || !!n.damp || n.fin !== undefined, ghost: n.ghost, buzz: n.buzz, legato: n.legato, poly: n.poly || [], age, alt: n.alt });
   }
   return out;
 }
@@ -127,9 +127,17 @@ function evalGrid(engine, exp, t0, k, now = engine.time, again = 0, cap = .35) {
     if (n.db < loud - 8) { R.faults.push({ i, type: 'soft' }); R.marks.push({ i, kind: 'soft', s: e.s, f: e.f, b, d: len }); }
     for (const p of n.poly.slice(0, 1)) { const q = spot(p - best.off / 100, []); R.faults.push({ i, type: 'ring', got: q.f === 0 ? q.s : name(p) }); R.marks.push({ i, kind: 'ring', got: q.f === 0 ? q.s : name(p), ...q, b: b + .2, d: Math.min(len, 1) }); }
   });
-  for (const o of extra) { const n = obs[o]; if (n.tail) continue; const b = n.b - shift; if (n.m === null) { if (n.done) R.marks.push({ i: idx(b), kind: 'noise', b, d: 0 }), R.faults.push({ i: idx(b), type: 'noise' }); } else { R.faults.push({ i: idx(b), type: 'extra', got: name(n.m) }); R.marks.push({ i: idx(b), kind: 'extra', ...spot(n.m - best.off / 100, near(b)), b, d: Math.max(.1, n.eb - n.b), got: name(n.m) }); } }
+  for (const o of extra) { const n = obs[o]; if (n.tail || n.ghost) continue; const b = n.b - shift; if (n.m === null) { if (n.done) R.marks.push({ i: idx(b), kind: 'noise', b, d: 0 }), R.faults.push({ i: idx(b), type: 'noise' }); } else { R.faults.push({ i: idx(b), type: 'extra', got: name(n.m) }); R.marks.push({ i: idx(b), kind: 'extra', ...spot(n.m - best.off / 100, near(b)), b, d: Math.max(.1, n.eb - n.b), got: name(n.m) }); } }
   for (const n of engine.noises) { if (!(n.db > loud - 12)) continue; /* quieter noise is not heard in the playing */ const b = (w(n.t) - t0) / k - shift; if (b > -.4 && b < end + .2 && !obs.some(o => Math.abs(o.t - n.t) < .1)) { R.marks.push({ i: idx(b), kind: 'noise', b, d: 0 }); R.faults.push({ i: idx(b), type: 'noise' }); } }
   R.spread = Math.sqrt(R.spread / Math.max(1, R.hits)); R.complete = R.hits >= .6 * E; R.offset = best.off; return R;
+}
+
+// What is shown while the take is still running: a finding appears only when it has settled, so that a mark does not come and go. The final grading does not use this.
+// Early and late: the steady delay of the device is not known before four hits, and a note close to the limit may still move to the right side of it.
+// A wrong note waits a quarter of a second, and an extra note and a noise wait until the check that follows behind has looked at them.
+function calm(R, nowB) {
+  const k = 60 / R.bpm, old = (m, s) => m.b < nowB - s / k, limit = 1.4 * Math.max(.22, .09 / k);
+  return R.marks.filter(m => m.kind === 'wrong' ? old(m, .25) : !['extra', 'noise'].includes(m.kind) || old(m, .4)).map(m => ['early', 'late'].includes(m.kind) && (R.hits < 4 || Math.abs(m.b - R.exp[m.i].b) < limit) ? { ...m, kind: 'ok' } : m);
 }
 
 // Second check: the sound of the take is gone through twice more from a clean start. The hum is already known and the filter no longer changes, and the time grid is slightly different, so a momentary disturbance does not hide the same pluck every time.
@@ -327,5 +335,5 @@ class Trainer {
     return { ...ev, type: good ? 'up' : 'same', text: `${tip || 'Clean round!'} Next ${this.tempo} bpm${this.tempo === B ? ', the original tempo' : `, the original is ${B}`}.${how()}` };
   }
 }
-root.BassTrainer = { letter, strings, TIP, RIFFS, Trainer, Wait, evalGrid, recheck, grade, points, review, final, repeat, nm, spot, ORDER, WHAT };
+root.BassTrainer = { letter, strings, TIP, RIFFS, Trainer, Wait, calm, evalGrid, recheck, grade, points, review, final, repeat, nm, spot, ORDER, WHAT };
 })(typeof window === 'undefined' ? globalThis : window);

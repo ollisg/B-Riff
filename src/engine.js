@@ -36,6 +36,45 @@ const SWELL = 5, SPLIT = 8; // dB: the rise in the bass band that counts as a we
 const CLICK = [2400, 1600], QCUT = 4, HOLE = 250; // the metronome's click and clock (Hz)
 // a soft wooden tap: the envelope rises and falls smoothly, so the sound stays in a narrow band and can be filtered out
 const clickShape = (kind, u) => { const x = u / (kind ? .0055 : .004); return u < 0 ? 0 : x * x * Math.exp(2 - x) / 4; };
+// The check that follows a moment behind the playing. It looks at each note through its own partials only, and the learned background of the room is subtracted from every frequency first.
+// So it hears the end of a note under room noise, and it can tell a real pluck from what is left ringing. It adds to a note: fin = where the note ended, ghost = this was not a pluck.
+const DROP = 9, GONE = 20; // dB: a fall this big within 0.2 s, or this much below the peak and close to the room noise, is the end of the note (20 dB = 90 % of the amplitude is gone)
+class Trail {
+  constructor(engine) { this.e = engine; this.W = Math.round(.1 * engine.fs); this.win = hann(this.W); this.bw = engine.fs / 2048; this.K = Math.ceil(700 / this.bw); this.S = []; this.i = 0; this.peaks = []; }
+  frame() {
+    const e = this.e, W = this.W; if (e.n < W) return; const o = (e.n - 1) % e.H + 1 + e.H - W, re = new Float64Array(2048), im = new Float64Array(2048);
+    for (let i = 0; i < W; i++) re[i] = e.raw[o + i] * this.win[i]; fft(re, im); const p = new Float32Array(this.K); for (let i = 0; i < this.K; i++) p[i] = (re[i] * re[i] + im[i] * im[i]) * 16 / (W * W);
+    if (!this.S.length) this.t0 = e.time - .05; this.S.push(p); if (this.S.length > 1200) { this.S.shift(); this.t0 += e.hop / e.fs; }
+    if (this.i % 50 === 0) this.learn(); if (this.i++ % 5 === 0) this.follow();
+  }
+  learn() { // the background of every frequency: the level that is there even in the quiet moments
+    const Q = this.S.filter((_, i) => i % 6 === 0), v = new Float32Array(Q.length); this.bg = Float64Array.from({ length: this.K }, (_, k) => { for (let i = 0; i < Q.length; i++) v[i] = Q[i][k]; v.sort(); return 2.5 * v[Math.floor(Q.length * .12)]; });
+  }
+  at(t) { return Math.round((t - this.t0) * this.e.fs / this.e.hop); }
+  quiet(m, on) { const L = this.level(m, 0, this.S.length, on, 10).sort((x, y) => x - y); return L[Math.floor(L.length * .12)]; } // the room noise at the frequencies of note m
+  level(m, a, b, on, step = 1) { // level of note m in frames a–b. A note that rings almost all the time must not count as background, so the background is at most a tenth of the note's own peak
+    const f0 = this.e.toHz(m), H = []; for (let h = 1; h <= 8; h++) { const c = Math.round(h * f0 * Math.sqrt(1 + 6e-5 * h * h) / this.bw); if (c > this.K - 2) break; let top = 0; for (let j = on; j < Math.min(on + 25, this.S.length); j++) for (let i = c - 1; i <= c + 1; i++) top = Math.max(top, this.S[j][i]); H.push([c, top / 10]); }
+    return this.S.slice(a, b).filter((_, i) => i % step === 0).map(p => { let s = 1e-10; for (const [c, cap] of H) { let v = 0; for (let i = c - 1; i <= c + 1; i++) v = Math.max(v, p[i] - Math.min(this.bg[i], cap)); s += v; } return dB(s); });
+  }
+  follow() {
+    const N = this.e.notes, now = this.e.time;
+    for (let i = N.length - 1; i >= 0 && i > N.length - 12; i--) {
+      const n = N[i]; if (n.sure) continue; const m = n.m ?? (n.p.length >= 3 ? median(n.p.map(q => q[1])) : null); if (m === null) continue;
+      const next = N[i + 1]?.t ?? Infinity, on = this.at(n.t), a = Math.max(0, on - 14), b = Math.min(this.S.length, this.at(next) + 1); if (on < 3) { n.sure = true; continue; }
+      const L = this.level(m, a, b + 20, on), j = on - a, end = this.end(L, j, b - a, n.floor ??= this.quiet(m, on));
+      if (end !== null) n.fin = Math.max(n.t + .05, Math.min(next, this.t0 + (a + end) * this.e.hop / this.e.fs)); else delete n.fin;
+      if (now > n.t + .3) { const peak = Math.max(...L.slice(j, j + 20)), rise = peak - Math.min(...L.slice(Math.max(0, j - 12), j + 2)), loud = this.peaks.length > 3 ? median(this.peaks) : -200; n.ghost = rise < 3 || peak < loud - 15; if (now > n.t + .4 && !n.heard) { n.heard = true; if (!n.ghost) { this.peaks.push(peak); if (this.peaks.length > 15) this.peaks.shift(); } } }
+      if (now > next + .5 || now > n.t + 11 || n.done && now > Math.max(n.till, n.fin ?? 0) + 1) n.sure = true;
+    }
+  }
+  end(L, j, stop, floor) { // j: the pluck, stop: the next pluck. The window is 0.1 s long, so at the moment of the damping half of the amplitude (6 dB) is gone
+    let pk = -200; for (let i = j + 4; i < Math.min(stop, L.length - 7); i++) {
+      pk = Math.max(pk, L[i]); const from = Math.max(j + 2, i - 20), was = Math.max(...L.slice(from, i)), after = Math.max(...L.slice(i, i + 8)); if (after > was - DROP && (after > pk - GONE || after > floor + 6)) continue;
+      const top = Math.max(was, L[i]); let last = from; for (let k = from; k <= i + 2; k++) if (L[k] > top - 6) last = k; return last + .5;
+    }
+    return null;
+  }
+}
 class Engine {
   toMidi(f) { return toMidi(f * 440 / this.a4); }
   toHz(m) { return toHz(m) * this.a4 / 440; }
@@ -57,7 +96,7 @@ class Engine {
     this.frames = []; this.fi = 0; this.notes = []; this.noises = []; this.soft = []; /* weak onsets while a note rings: the riff trainer uses them when the same note should repeat */ this.cur = null; this.wait = [];
     this.raw = new Float64Array(this.H * 2); this.hum = []; this.humHist = []; this.w8192 = hann(8192); this.nb = null; this.offset = 0;
     this.lowBuf = new Float64Array(this.H * 2); this.lp = [0, 0, 0]; this.rawLow = new Float64Array(this.H * 2); this.lpr = [0, 0, 0]; this.lpk = 1 - Math.exp(-2 * Math.PI * 450 / this.fs); this.wLow = hann(Math.round(.03 * this.fs)); this.lastUp = -1; // loudness of the bass band, where the metronome is not heard
-    this.floor = -70; this.lastOn = -1; this.lastNoise = -1; this.hfSus = [];
+    this.floor = -70; this.lastOn = -1; this.lastNoise = -1; this.hfSus = []; this.trail = new Trail(this);
   }
   get offHum() { return this.hum.map(h => Math.round(h.hz)); }
   get time() { return this.n / this.fs; }
@@ -148,7 +187,7 @@ class Engine {
     this.frames.push(f); if (this.frames.length > 120) this.frames.shift();
     this.level = f.db; this.live = f.clar > .85 && f.on ? f.hz : f.on || this.cur ? this.live : null;
     { const N = this.wLow.length, o = (this.n - 1) % this.H + 1 + this.H - N; let s = 0, r = 0; for (let i = 0; i < N; i++) { s += this.lowBuf[o + i] ** 2 * this.wLow[i]; r += this.rawLow[o + i] ** 2 * this.wLow[i]; } f.low = dB(2 * s / N); f.bass = dB(2 * r / N); }
-    this.decide(); this.swell(); this.damped(); if (this.wait.length) this.births(f.t); this.sustain(f); this.settle(f.t);
+    this.decide(); this.swell(); this.damped(); if (this.wait.length) this.births(f.t); this.sustain(f); this.settle(f.t); this.trail.frame();
   }
   decide() { // an onset is accepted with a 60 ms delay
     const F = this.frames, k = F.length - 7; if (k < 8) return;
