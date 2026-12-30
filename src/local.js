@@ -1,4 +1,4 @@
-// Browser version without Claude: the Hall of Fame and the records are saved in this browser's IndexedDB, and files are downloaded directly.
+// Browser version without Claude: the best take of each riff and the records are saved in this browser's IndexedDB, and files are downloaded directly.
 if (!window.claude?.use) {
   const open = new Promise((ok, no) => { const r = indexedDB.open('b-riff', 1); r.onupgradeneeded = () => r.result.createObjectStore('docs'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const run = async (mode, f) => { const d = await open; return new Promise((ok, no) => { const t = d.transaction('docs', mode), r = f(t.objectStore('docs')); t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => { const e = t.error || r.error; no(Object.assign(new Error(e?.message || 'storage'), { code: e?.name === 'QuotaExceededError' ? 'quota_exceeded' : 'failed' })); }; }); };

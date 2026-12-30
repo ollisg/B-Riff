@@ -10,7 +10,7 @@ A bass guitar riff trainer that runs in the browser. It listens through the micr
 
 Open the link in Chrome on a computer, allow the microphone, pick a riff or a short exercise and press start.
 
-There is nothing to install. The sound is analysed on your own computer and is not sent anywhere, unless you attach a recording to feedback yourself. Your best takes stay in the Hall of Fame of that browser. An internet connection is only needed to open the page, for the font, for downloading a recording as an MP3 and for sending feedback.
+There is nothing to install. The sound is analysed on your own computer and is not sent anywhere, unless you attach a recording to feedback yourself. Your best take of each riff stays in that browser. An internet connection is only needed to open the page, for the font, for downloading a recording as an MP3 and for sending feedback.
 
 To play without the website, download [`b-riff.html`](b-riff.html) (**Download raw file** on GitHub) and open it in Chrome.
 
