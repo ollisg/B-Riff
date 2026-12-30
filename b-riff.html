@@ -1089,9 +1089,9 @@ function lane() {
   const v = V || { kind: 'idle', exp: riff.notes, marks: [], state: [] }, exp = v.exp, end = exp[exp.length - 1].b + exp[exp.length - 1].d, moving = v.kind === 'grid' || v.kind === 'demo', lead = v.kind === 'grid' ? 4.3 : .6;
   const L = 34, pos = moving ? (performance.now() - v.p0) / 1000 / v.k : v.kind === 'wait' ? v.pos : null, all = lead + end + .3;
   const width = moving || v.kind === 'wait' ? box : over() ? box : Math.max(box, L + all * 40), span = moving || v.kind === 'wait' ? VIEW * (riff.bar || 4) : all;
-  const css = getComputedStyle(document.body), nh = parseFloat(css.getPropertyValue('--nh')) || 28, nf = parseFloat(css.getPropertyValue('--nf')) || 16, row = Math.max(30, nh + 2); // height of a note box and size of its number; the strings move apart only if the boxes would touch
-  const H = 138 + 7 * row, dpr = devicePixelRatio || 1; if (c.width !== Math.round(width * dpr) || c.height !== H * dpr) { c.width = Math.round(width * dpr); c.height = H * dpr; c.style.width = width + 'px'; c.style.height = H + 'px'; }
-  const g = c.getContext('2d'), u = (width - L) / span, from = pos === null ? -lead : Math.max(-lead, Math.min(pos - span * LINE, all - lead - span)), X = b => L + (b - from) * u, y0 = 34, y1 = 102 + 3 * row, Y = (top, q) => top + 14 + 'GDAE'.indexOf(q) * row;
+  const css = getComputedStyle(document.body), nh = parseFloat(css.getPropertyValue('--nh')) || 28, nf = parseFloat(css.getPropertyValue('--nf')) || 16; // height of a note box and size of its number. The tab keeps its height, so tall boxes of neighbouring strings may overlap
+  const H = 348, dpr = devicePixelRatio || 1; if (c.width !== Math.round(width * dpr) || c.height !== H * dpr) { c.width = Math.round(width * dpr); c.height = H * dpr; c.style.width = width + 'px'; }
+  const g = c.getContext('2d'), u = (width - L) / span, from = pos === null ? -lead : Math.max(-lead, Math.min(pos - span * LINE, all - lead - span)), X = b => L + (b - from) * u, y0 = 34, y1 = 192, row = 30, Y = (top, q) => top + 14 + 'GDAE'.indexOf(q) * row;
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = PAPER; g.fillRect(0, 0, width, H); g.textBaseline = 'middle';
   const S1 = Math.min(17, parseFloat(css.fontSize)), font = (px, w = 700) => g.font = `${w} ${px}px Archivo, system-ui, sans-serif`, bar = (x, y, w, h, fill, line, dash) => { g.beginPath(); g.roundRect(x, y - h / 2, Math.max(4, w), h, 3); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = 2; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); } };
   const digits = (t, w) => { font(nf, 800); const m = g.measureText(t).width; if (m > w - 4) font(Math.max(Math.min(nf, 12.8), nf * (w - 4) / m), 800); return g.measureText(t).width; }; // a number shrinks only when its box is too narrow for it
@@ -1113,7 +1113,7 @@ function lane() {
     if (m.kind === 'long') { bar(x - 2, y, w, 9, COL.long, INK); continue; }
     if (m.kind === 'buzz') { sign(g, 'buzz', x + Math.max(9, w - 6), y - nh / 2 - 2); continue; } if (m.kind === 'soft') { sign(g, 'soft', x + Math.max(9, w - 6), y + nh / 2 + 2); continue; }
     if (m.kind === 'ring') { bar(x, y, Math.max(w - 2, 10), 11, COL.ring); continue; }
-    const min = u < 40 ? 4 : 15; bar(x, y, Math.max(w - 2, min), nh - 4, COL[m.kind]); const tw = m.f === null ? 0 : digits(m.f, w); g.textAlign = 'left'; g.fillStyle = INK; if (m.f !== null && (u >= 40 || w > tw + 4)) g.fillText(m.f, x + (u < 40 ? 2 : 4), y + 1);
+    const min = u < 40 ? 4 : 15; bar(x, y, Math.max(w - 2, min), nh - 4, COL[m.kind], INK); const tw = m.f === null ? 0 : digits(m.f, w); g.textAlign = 'left'; g.fillStyle = INK; if (m.f !== null && (u >= 40 || w > tw + 4)) g.fillText(m.f, x + (u < 40 ? 2 : 4), y + 1);
     if (m.kind === 'late' || m.kind === 'early') sign(g, m.kind, x + Math.max(w - 2, min) + 1, y);
   }
   v.X = X; v.Y = Y; v.y1 = y1; v.noiseY = noiseY;
