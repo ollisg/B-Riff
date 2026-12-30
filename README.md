@@ -60,6 +60,7 @@ node build.js                    # builds b-riff.html
 node route.js "A7 A7 A10 A7 A5"  # shortest way along the neck for a new riff
 node test/test.js                # note detection
 node test/trainer.test.js run    # one trainer test; without an argument, runs the riff tests
+node test/bench.js               # benchmark of the note detection: how many notes, pitches and note ends are right in room noise
 ```
 
 The songs belong to their respective owners. The app contains only short riffs as practice tabs and no recordings of the songs.
