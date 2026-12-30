@@ -31,7 +31,7 @@ To change the input later, press **Recognize bass** in the settings or in the **
 1. **Find the notes.** The line waits at each note until you play it. It also listens for the next two notes, so quick, overlapping or swapped notes count. When all the notes are found, the count-in of the first take starts at once.
 2. **Play along.** The tempo rises towards the original after every take. After a good take you play the riff twice in a row, and then the tempo rises only a little. If a note seems missing, wrong or extra, B-Riff goes through the recording of the take again before it gives the grade. The run ends when the score of a single take drops, and your best take gives the grade.
 
-The song riffs are written so that your fretting hand moves as little as possible, so some notes are on another string than in the original tab. [FINGERING.md](FINGERING.md) has the rule and the original tabs.
+Almost all song riffs are written so that your fretting hand moves as little as possible, so some notes are on another string than in the original tab. [FINGERING.md](FINGERING.md) has the rule and the original tabs.
 
 The default tuning is A4 = 440 Hz, the most common one. You can change it from the **Tuning** menu, and B-Riff remembers your choice in this browser.
 

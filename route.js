@@ -1,5 +1,5 @@
 // The shortest way along the neck. See FINGERING.md for the rule.
-//   node route.js                      checks every song riff
+//   node route.js                      checks every song riff, except the ones marked natural in src/trainer.js
 //   node route.js "A7 A7 A10 A7 A5"    finds the shortest way for a new tab
 const OPEN = { E: 28, A: 33, D: 38, G: 43 }, S = Object.keys(OPEN), SCALE = 863.6, TOP = 12; // 34 inch scale, highest fret used
 const wire = f => SCALE * (1 - 2 ** (-f / 12));
@@ -30,6 +30,6 @@ module.exports = { length, shortest, tab, text };
 if (require.main === module) {
   if (process.argv[2]) { const n = tab(process.argv.slice(2).join(' ')), w = shortest(n); console.log(`${Math.round(length(n))} mm  ${text(n)}\n${Math.round(w.sum)} mm  ${text(w.notes)}`); }
   else { require('./src/engine.js'); require('./src/trainer.js'); let bad = 0;
-    for (const r of BassTrainer.RIFFS.filter(r => !r.drill)) { const now = length(r.notes), w = shortest(r.notes), ok = w.sum > now - .01; bad += !ok; console.log(ok ? 'ok    ' : 'LONGER', r.name.padEnd(26), Math.round(now) + ' mm', ok ? '' : `-> ${Math.round(w.sum)} mm: ${text(w.notes)}`); }
+    for (const r of BassTrainer.RIFFS.filter(r => !r.drill && !r.natural)) { const now = length(r.notes), w = shortest(r.notes), ok = w.sum > now - .01; bad += !ok; console.log(ok ? 'ok    ' : 'LONGER', r.name.padEnd(26), Math.round(now) + ' mm', ok ? '' : `-> ${Math.round(w.sum)} mm: ${text(w.notes)}`); }
     process.exit(bad ? 1 : 0); }
 }

@@ -1,6 +1,6 @@
 # Fingering rule
 
-Every song riff in B-Riff is written so that the fretting hand travels as little as possible. The exercises are left out, because there the movement itself is the exercise.
+Every song riff in B-Riff, with one exception, is written so that the fretting hand travels as little as possible. The exercises are left out, because there the movement itself is the exercise.
 
 ## The rule
 
@@ -12,6 +12,10 @@ Every song riff in B-Riff is written so that the fretting hand travels as little
 6. The way back to the first note counts too, because the riffs are played in a loop.
 7. No note goes above fret 12.
 8. The route with the shortest whole trip wins. If two are equally long, the one closer to the original tab wins.
+
+## The exception
+
+Seven Nation Army does not follow the rule. Its shortest way is 116 mm, A7×2 G0 A7 D0 E8 E7, but the open strings are hard to keep clean between the fretted notes, and the long walk down the A string is what makes the riff good practice. It is marked `natural: true` in `src/trainer.js`, so `node route.js` and the test leave it alone.
 
 ## A new riff
 
@@ -25,11 +29,11 @@ Then add a line to the table below. `node route.js` checks every riff in the app
 
 ## Findings
 
-The hand used to travel 17.2 metres when every riff was played once. Now it travels 11.4 metres. ×3 means that the note is played three times in a row.
+The hand used to travel 17.2 metres when every riff was played once. Now it travels 11.8 metres. ×3 means that the note is played three times in a row.
 
-| Riff | Before, mm | Now, mm | Original tab | Shortest way |
+| Riff | Before, mm | Now, mm | Original tab | Tab in B-Riff |
 |---|---|---|---|---|
-| Seven Nation Army | 586 | 116 | A7×2 A10 A7 A5 A3 A2 | A7×2 G0 A7 D0 E8 E7 |
+| Seven Nation Army | 586 | 545 | A7×2 A10 A7 A5 A3 A2 | A7×2 D5 A7 A5 A3 A2 |
 | Another One Bites the Dust | 204 | 65 | E0×6 E3 E0 E5 | E0×6 E3 E0 A0 |
 | Smoke on the Water | 842 | 813 | E3 A1 A3 E3 A1 A4 A3 E3 A1 A3 A1 E3 | E3 A1 A3 E3 E6 A4 A3 E3 A1 A3 A1 E3 |
 | Under Pressure | 24 | 19 | A5×6 E5 | A5×6 A0 |

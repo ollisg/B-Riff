@@ -121,7 +121,8 @@ if(only==='tap'){ // a metronome tap reaches the microphone at the same moment a
   for(let b=0;b<8;b++)for(let i=0;i<.35*sr;i++)x[Math.round((T0+b*k)*sr)+i]+=vol*.25*Math.exp(-i/sr/.07)*Math.sin(2*Math.PI*Bass.CLICK[b%2]*i/sr+rnd());
   const t0=g.e.time+T0;g.feed(x);const R=evalGrid(g.e,N,t0,k),m=R.faults.filter(f=>f.type==='miss').length;miss+=m;console.log(vol,rise,R.hits+'/'+N.length,F(R))}console.log('missing',miss);assert(miss===0)}
 if(only==='route'){const {length,shortest,text}=require('../route.js'); // the tabs of the songs take the shortest way along the neck (FINGERING.md)
- for(const r of RIFFS.filter(r=>!r.drill)){const w=shortest(r.notes),now=length(r.notes);console.log(r.name.padEnd(27),Math.round(now)+' mm');assert(now<=w.sum+.01,`${r.name}: shorter way ${text(w.notes)}`)}}
+ for(const r of RIFFS.filter(r=>!r.drill&&!r.natural)){const w=shortest(r.notes),now=length(r.notes);console.log(r.name.padEnd(27),Math.round(now)+' mm');assert(now<=w.sum+.01,`${r.name}: shorter way ${text(w.notes)}`)}
+ {const s=RIFFS.find(r=>r.id==='seven');assert.equal(text(s.notes),'A7 A7 D5 A7 A5 A3 A2')}} // chosen by feel, never optimized
 if(only==='rise'){ // fast repeats on one string while metronome taps and loud noise cover the onsets: the rise of loudness in the bass band reveals the pluck
  const N=RIFFS.find(r=>r.id==='lagrange').notes,k=60/97;let seed=7,z=0;const own=()=>(seed=seed*16807%2147483647)/2147483647*2-1,high=()=>{const a=own(),b=a-z;z=a;return b};let all=0,of=0,extra=0;
  for(const h of [.01,.02,.04])for(const v of [0,.3]){const g=rig();g.e.clicks=true;const x=g.quiet(7),t0=g.e.time+1;for(let i=0;i<x.length;i++)x[i]+=h*high();
