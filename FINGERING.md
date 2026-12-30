@@ -25,7 +25,7 @@ Then add a line to the table below. `node route.js` checks every riff in the app
 
 ## Findings
 
-The hand used to travel 17.4 metres when every riff was played once. Now it travels 11.5 metres. ×3 means that the note is played three times in a row.
+The hand used to travel 17.2 metres when every riff was played once. Now it travels 11.4 metres. ×3 means that the note is played three times in a row.
 
 | Riff | Before, mm | Now, mm | Original tab | Shortest way |
 |---|---|---|---|---|
@@ -46,7 +46,6 @@ The hand used to travel 17.4 metres when every riff was played once. Now it trav
 | Dock of the Bay | 2373 | 1524 | E3 A5 E3 A5 A0 A2 D4 A2 D4 A2 A3 D5 A3 A2 A1 A0 D2 A0 D2 E3 A5 E3 A5 A0 A2 D4 A2 D4 A2 A3 D5 A3 A2 A1 A0 D2 A0 D2 | E3 D0 E3 D0 A0 A2 D4 A2 D4 A2 A3 G0 A3 A2 A1 A0 D2 A0 D2 E3 D0 E3 D0 A0 A2 D4 A2 D4 A2 A3 G0 A3 A2 A1 A0 D2 A0 D2 |
 | Psycho Killer | 1351 | 533 | E5×7 E0 E3 D3 A5 A3 D3 A5 A3 D5 A7 A5 D5 A7 A5 E5×2 E3 E5×2 E3 E5×2 E3 E5×2 | E5×7 E0 E3 D3 D0 A3 D3 D0 A3 G0 D2 D0 G0 D2 D0 A0×2 E3 A0×2 E3 A0×2 E3 E5×2 |
 | A Forest | 1049 | 502 | E5×2 E3 E5×3 A3×2 E5 A3×2 E0 E1×2 E0 E1×2 A3 A5×2 A3 A5×2 E3 | E5×2 E3 A0×3 A3×2 A0 A3×2 E0 E1×2 E0 E1×2 A3 D0×2 A3 D0×2 E3 |
-| Owner of a Lonely Heart | 276 | 145 | A0 A2 A3 A5×2 E3×2 | A0 A2 A3 D0×2 E3×2 |
 | Let's Groove | 723 | 168 | E0 E3 E5 E3 E2 E7 E5 E7 | E0 E3 A0 E3 E2 A2 A0 A2 |
 | Head Over Heels | 735 | 280 | A0 A2 A0 A4 A0×3 D5 D4 D2 D0 D2 D5 D7 | A0 E7 A0 E9 A0×3 G0 A9 A7 D0 A7 G0 D7 |
 | La Grange | 185 | 32 | A0×12 A3 A5 A3 | A0×12 E8 D0 E8 |
