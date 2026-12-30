@@ -25,7 +25,7 @@ Then add a line to the table below. `node route.js` checks every riff in the app
 
 ## Findings
 
-The hand used to travel 17.6 metres when every riff was played once. Now it travels 11.0 metres. ×3 means that the note is played three times in a row.
+The hand used to travel 20.7 metres when every riff was played once. Now it travels 13.1 metres. ×3 means that the note is played three times in a row.
 
 | Riff | Before, mm | Now, mm | Original tab | Shortest way |
 |---|---|---|---|---|
@@ -42,6 +42,8 @@ The hand used to travel 17.6 metres when every riff was played once. Now it trav
 | Enter Sandman | 1150 | 767 | E0 A7 D5 E6 E5 A7 E0 A7 D5 E6 E5 A7 E0 A7 D5 E6 E5 E0 E3 E0 E2 E0 E2 E3 E2 E0 | E0 D2 G0 A1 A0 D2 E0 D2 G0 A1 A0 D2 E0 D2 G0 A1 A0 E0 E3 E0 E2 E0 E2 E3 E2 E0 |
 | Three Little Birds | 1120 | 753 | E5×3 A7 E9 A7 E5×4 A7 E9 A7 A5×3 D7 A9 D7 E5×4 A7 E9 A7 | E5×3 A7 E9 A7 A0×4 A7 E9 A7 D0×3 D7 A9 D7 A0×4 A7 E9 A7 |
 | Stand By Me | 982 | 806 | D7×2 A7 D6 D7×3 D6 D4×2 D2 D4×3 D2 A5×3 D4 A7×3 D6 D7×2 A7 D6 D7×2 A7 D6 | D7×2 A7 D6 D7×3 D6 A9×2 A7 A9×3 A7 D0×3 A9 A7×3 D6 D7×2 A7 D6 D7×2 A7 D6 |
+| A Whiter Shade of Pale | 753 | 612 | A3×2 A2×2 A0×2 E3 E2 D3×2 D2×2 D0×2 A3×2 D2 D3 D5×2 D3×2 D2×2 D0×2 A3×2 D3×2 G0×2 E3×3 | A3×2 A2×2 A0×2 E3 E2 D3×2 D2×2 D0×2 A3×2 D2 D3 G0×2 D3×2 D2×2 D0×2 A3×2 D3×2 G0×2 E3×3 |
+| Dock of the Bay | 2373 | 1524 | E3 A5 E3 A5 A0 A2 D4 A2 D4 A2 A3 D5 A3 A2 A1 A0 D2 A0 D2 E3 A5 E3 A5 A0 A2 D4 A2 D4 A2 A3 D5 A3 A2 A1 A0 D2 A0 D2 | E3 D0 E3 D0 A0 A2 D4 A2 D4 A2 A3 G0 A3 A2 A1 A0 D2 A0 D2 E3 D0 E3 D0 A0 A2 D4 A2 D4 A2 A3 G0 A3 A2 A1 A0 D2 A0 D2 |
 | Psycho Killer | 1351 | 533 | E5×7 E0 E3 D3 A5 A3 D3 A5 A3 D5 A7 A5 D5 A7 A5 E5×2 E3 E5×2 E3 E5×2 E3 E5×2 | E5×7 E0 E3 D3 D0 A3 D3 D0 A3 G0 D2 D0 G0 D2 D0 A0×2 E3 A0×2 E3 A0×2 E3 E5×2 |
 | Zombie | 570 | 287 | E0×7 E3 E0 A3×7 A5 A3 E3×7 E5 E3 E2×6 E3 E2 E3 | E0×7 E3 E0 A3×7 D0 A3 E3×7 A0 E3 E2×6 E3 E2 E3 |
 | Walking on the Moon | 254 | 123 | A3×2 A5 D3 D2 A3 | A3×2 D0 D3 D2 A3 |
