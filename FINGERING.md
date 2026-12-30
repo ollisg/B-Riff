@@ -25,7 +25,7 @@ Then add a line to the table below. `node route.js` checks every riff in the app
 
 ## Findings
 
-The hand used to travel 17.6 metres when every riff was played once. Now it travels 11.7 metres. ×3 means that the note is played three times in a row.
+The hand used to travel 17.4 metres when every riff was played once. Now it travels 11.5 metres. ×3 means that the note is played three times in a row.
 
 | Riff | Before, mm | Now, mm | Original tab | Shortest way |
 |---|---|---|---|---|
@@ -51,4 +51,4 @@ The hand used to travel 17.6 metres when every riff was played once. Now it trav
 | Head Over Heels | 735 | 280 | A0 A2 A0 A4 A0×3 D5 D4 D2 D0 D2 D5 D7 | A0 E7 A0 E9 A0×3 G0 A9 A7 D0 A7 G0 D7 |
 | La Grange | 185 | 32 | A0×12 A3 A5 A3 | A0×12 E8 D0 E8 |
 
-These were already as short as possible: Feel Good Inc. (324 mm), Come As You Are (306 mm), All Blues (277 mm), Smells Like Teen Spirit (291 mm), I Love Rock 'n' Roll (135 mm), The Chain (292 mm), Dreams (183 mm).
+These were already as short as possible: Feel Good Inc. (324 mm), Come As You Are (306 mm), All Blues (277 mm), Smells Like Teen Spirit (291 mm), I Love Rock 'n' Roll (135 mm), The Chain (292 mm).
