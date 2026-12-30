@@ -25,7 +25,7 @@ Then add a line to the table below. `node route.js` checks every riff in the app
 
 ## Findings
 
-The hand used to travel 19.7 metres when every riff was played once. Now it travels 11.9 metres. ×3 means that the note is played three times in a row.
+The hand used to travel 20.3 metres when every riff was played once. Now it travels 12.3 metres. ×3 means that the note is played three times in a row.
 
 | Riff | Before, mm | Now, mm | Original tab | Shortest way |
 |---|---|---|---|---|
@@ -37,6 +37,7 @@ The hand used to travel 19.7 metres when every riff was played once. Now it trav
 | Sunshine of Your Love | 551 | 337 | A5×2 A3 A5 E5 E4 E3 A5 A8 A5 | A5×2 A3 D0 A0 E4 E3 D0 D3 A5 |
 | Come Together | 469 | 379 | E10×2 A12 G10 D12 E10×2 A12 G10 D12 | E10×2 A12 G10 D12 D0×2 A12 G10 D12 |
 | Chameleon | 783 | 615 | E3 E4 E5 E6 D6 D8 A3 A4 A5 A6 D8 G6 | E3 E4 E5 E6 D6 D8 E8 E9 E10 E11 D8 G6 |
+| So What | 535 | 407 | D0 A0 A2 A3 D0 D2 A3 D0×2 A0 A2 A3 D0 D2 A3 D0 A0 | D0 A0 E7 E8 D0 A7 E8 D0×2 A0 E7 E8 D0 A7 E8 D0 A0 |
 | Hysteria | 2464 | 1028 | A0×2 A12 A0 A10 A12 A0 A10 A0 A7 A0 A8×2 A7 A5 A7 E0×2 A7 E0 A5 A7 E0 A10 E0 A7 E0 A10×2 E12 A10 A12 D0×2 D12 D0 D10 D12 D0 D10 D0 D10 D9 D0 D9 D8 D0 D8 D7 A0 D5 A0 A10 A12 A0 A10 A0 A7 A0 A8×2 A7 A5 A7 | A0×2 D7 A0 G0 D7 A0 G0 A0 A7 A0 A8×2 E12 D0 E12 E0×2 E12 E0 D0 E12 E0 G0 E0 E12 E0 G0×2 E12 G0 A12 D0×2 D12 D0 D10 D12 D0 D10 D0 D10 D9 D0 D9 D8 D0 D8 D7 A0 G0 A0 G0 D7 A0 G0 A0 A7 A0 A8×2 A7 D0 A7 |
 | Good Times | 796 | 737 | E0×5 E2 E3 A0 A2 A4 D0 D2 A0×5 D4 A0 D5 D4 A0 E0 A0 E0 E2 E3 | E0×5 E2 E3 A0 A2 A4 D0 D2 A0×5 D4 A0 G0 D4 A0 E0 A0 E0 E2 E3 |
 | Enter Sandman | 1150 | 767 | E0 A7 D5 E6 E5 A7 E0 A7 D5 E6 E5 A7 E0 A7 D5 E6 E5 E0 E3 E0 E2 E0 E2 E3 E2 E0 | E0 D2 G0 A1 A0 D2 E0 D2 G0 A1 A0 D2 E0 D2 G0 A1 A0 E0 E3 E0 E2 E0 E2 E3 E2 E0 |
