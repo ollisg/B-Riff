@@ -313,7 +313,7 @@ class Trainer {
   found(w) { // a poor search round is not repeated; the next stage just starts slower
     const N = this.riff.notes.length, pace = w.pace(), B = this.riff.bpm, bad = Math.min(1, w.wrong / N); if (pace > 0) this.tempo = Math.round(Math.min(.75 * B, Math.max(LOW * B, (.9 - .35 * bad) * pace)));
     this.note({ result: 'pass', wrong: w.wrong, pace: Math.round(pace) }); this.stage = 2; this.twice = false;
-    return { type: 'pass', text: `You found the notes${w.wrong ? `, with ${w.wrong} wrong on the way` : ' without a mistake'}! Now the line moves by itself, at ${this.tempo} bpm${bad > .3 ? ', a bit slower to start with' : ''}. The tempo goes up after every take, and the run ends when your score drops.` };
+    return { type: 'pass', text: `Great! You found the notes${w.wrong ? `, with ${w.wrong} wrong on the way` : ' without a mistake'}. Start when the moving line reaches the start line, at ${this.tempo} bpm.` };
   }
   fresh() { // a new attempt always starts with the search round and does not remember the old tempo
     this.stage = 1; this.tempo = Math.round(this.riff.bpm * .5); this.best = null; this.over = false; this.reopened = false; this.streak = {}; this.undo = null; this.twice = false;

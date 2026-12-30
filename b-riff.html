@@ -980,7 +980,7 @@ class Trainer {
   found(w) { // a poor search round is not repeated; the next stage just starts slower
     const N = this.riff.notes.length, pace = w.pace(), B = this.riff.bpm, bad = Math.min(1, w.wrong / N); if (pace > 0) this.tempo = Math.round(Math.min(.75 * B, Math.max(LOW * B, (.9 - .35 * bad) * pace)));
     this.note({ result: 'pass', wrong: w.wrong, pace: Math.round(pace) }); this.stage = 2; this.twice = false;
-    return { type: 'pass', text: `You found the notes${w.wrong ? `, with ${w.wrong} wrong on the way` : ' without a mistake'}! Now the line moves by itself, at ${this.tempo} bpm${bad > .3 ? ', a bit slower to start with' : ''}. The tempo goes up after every take, and the run ends when your score drops.` };
+    return { type: 'pass', text: `Great! You found the notes${w.wrong ? `, with ${w.wrong} wrong on the way` : ' without a mistake'}. Start when the moving line reaches the start line, at ${this.tempo} bpm.` };
   }
   fresh() { // a new attempt always starts with the search round and does not remember the old tempo
     this.stage = 1; this.tempo = Math.round(this.riff.bpm * .5); this.best = null; this.over = false; this.reopened = false; this.streak = {}; this.undo = null; this.twice = false;
@@ -1194,12 +1194,12 @@ async function demo() {
 function learnt() { $('sync').className = 'tr ' + (T.learned ? 'good' : ''); $('sync').textContent = (auto() ? `Your bass comes from ${input}. ` + (hearable() ? '' : 'To hear it in your headphones, turn on Hear your bass in the settings. ') : '') + (T.learned ? `Sound delay of ${(T.shift * 1000).toFixed(0)} ms is learned from your playing and corrected.` : 'The sound delay is learned from your first take, so play it as evenly as you can.'); }
 function trainStart() { still(); $('note').textContent = '–'; $('cents').textContent = ''; const old = T; T = new TR.Trainer(riff); if (cable()) { const s = store.get(lagKey()); T.shift = s === null ? stream?.getAudioTracks()[0].getSettings().latency || .01 : +s; T.learned = s !== null; learnt(); } else if (old && old.riff === riff) T.shift = old.shift; if (old && old.riff === riff) { T.ignored = old.ignored; if (old.reopened && !old.over) { T.stage = 2; T.tempo = old.tempo; T.best = old.best; T.twice = old.twice; } } hold = false; lastF = null; V = null; $('rounds').replaceChildren(); gradeNow(); riffs(); steps(); lane(); timer = setTimeout(next, 1900); }
 function trainStop(over) { if (over) { clearTimeout(timer); quiet(); } else still(); if (V && V.kind !== 'done') V = null; $('beat').style.opacity = .2;  riffs(); lane(); }
-async function next() { // a new round; in stages 2 and 3 a count-in of four beats
+async function next(great) { // a new round; in stages 2 and 3 a count-in of four beats
   if (!on || !T) return; still(); hold = false; if (T.over) { T.fresh(); riffs(); $('rounds').replaceChildren(); $('review').textContent = ''; } $('note').textContent = '–'; $('cents').textContent = ''; gradeNow(); steps();
   if (T.stage === 1) { const w = new TR.Wait(eng, riff.notes, Math.max(0, eng.time - .5)); V = { kind: 'wait', exp: riff.notes, w, marks: w.marks, state: [], i: 0, pos: -.6 }; $('say').textContent = 'Play the note at the line. The line waits until you find it.'; return; }
   await wake(); if (!on) return; const k = 60 / T.tempo, exp = T.exp(), end = exp[exp.length - 1].b + exp[exp.length - 1].d, wait = .25 + 4 * k, t0 = pctx.currentTime + wait;
   const vol = +$('metro').value, clicks = []; for (let i = -4; i < (vol ? end : 0); i++) { tock(t0 + i * k, beatOf(i, riff.bar || 4), vol || .5); clicks.push(i); } eng.clicks = true; eng.warp = null;
-  V = { kind: 'grid', exp, k, a0: t0, clicks, p0: heardAt(t0), marks: [], state: [], end }; $('say').textContent = `Take ${T.log.slice(T.log.findLastIndex(l => l.result === 'end') + 1).filter(l => l.bpm).length + 1}, ${T.tempo} bpm${T.reps > 1 ? ', twice in a row' : ''}. Start when the moving line reaches the start line.`;
+  V = { kind: 'grid', exp, k, a0: t0, clicks, p0: heardAt(t0), marks: [], state: [], end }; $('say').textContent = great || `Take ${T.log.slice(T.log.findLastIndex(l => l.result === 'end') + 1).filter(l => l.bpm).length + 1}, ${T.tempo} bpm${T.reps > 1 ? ', twice in a row' : ''}. Start when the moving line reaches the start line.`;
 }
 function trainTick() {
   if (!T || !V) return;
@@ -1226,8 +1226,8 @@ function result(ev, redone) { eng.clicks = false;
   clearTimeout(timer); $('note').textContent = ev.R ? ev.R.hits + '/' + ev.R.exp.length : riff.notes.length + '/' + riff.notes.length; $('cents').textContent = 'notes hit'; gradeNow(); $('go').hidden = false; $('go').textContent = ev.type === 'none' ? 'Try again' : ev.type === 'end' ? 'Play it again' : 'Next round';
   const b = T.best; if (V?.kind === 'done') { T.last = V; if (b && !b.view) b.view = V; if (ev.type === 'end' && b.view !== V && !redone) show(b.view); else lane(); } // after the run the tab shows the best take, the one that gave the grade
   keep(); if (ev.final) saveBest(ev.final); if (!on) fame(); if (ev.type === 'end') { riffs(); advise(ev); }
-  if (ev.type === 'pass') { let n = 5; const count = () => { $('go').textContent = `Start now (${n})`; if (n-- <= 0) next(); else timer = setTimeout(count, 1000); }; count(); }
   $('hear').hidden = !round || !ev.R; hearText(); if (ev.R) faults(); if (ev.type === 'end' && on) stop();
+  if (ev.type === 'pass') next(ev.text); // no waiting: the count-in starts as soon as the notes are found
 }
 // Keep the best take: the sound to listen to at once in full quality (x), and to be packed from the engine's 12 kHz recording (y)
 function keep() { const b = T?.best; if (!b || b.clip || !round || !rec) return; const f = eng.fs, o = eng.rec0 || 0; b.clip = { sr: rec.sr, x: rec.slice(round[0], round[1]), fs: f, y: eng.rec ? Float32Array.from(eng.rec.slice(Math.max(0, Math.round(round[0] * f) - o), Math.max(0, Math.round(round[1] * f) - o))) : null, run: sid }; }
