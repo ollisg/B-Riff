@@ -824,10 +824,10 @@ async function recheck(engine, R, args, rest = () => {}) { // args: the same as 
 
 // Stage 1: the line waits at every note until the right note is heard
 class Wait {
-  constructor(engine, exp, from) { Object.assign(this, { e: engine, exp, from, i: 0, pos: -1, marks: [], seen: new Set(), wrong: 0, at: [], last: null, lastT: -9, badT: -9, run: [], weak: [], sure: [], skipped: 0, ahead: new Map(), lost: new Map(), heardAt: [], dev: [], ears: new Map() }); }
+  constructor(engine, exp, from) { Object.assign(this, { e: engine, exp, from, i: 0, pos: -1, marks: [], seen: new Set(), wrong: 0, at: [], last: null, lastT: -9, badT: -9, run: [], weak: [], sure: [], skipped: 0, ahead: new Map(), lost: new Map(), heardAt: [], dev: [], ears: new Map(), checked: new Set() }); }
   fits(m, e) { // once a few notes are found, the bass's own tuning is known and the neighbouring fret is no longer accepted
     if (this.dev.length >= 3) return dist(m, e.midi, 100 * Math.max(-.6, Math.min(.35, med(this.dev)))) < .6; return [this.e.offset, 0, -50].some(o => dist(m, e.midi, o) < (o === -50 ? .2 : .5)); }
-  hit(j, t, m) { const e = this.exp[j]; if (this.ahead.has(j)) { t = this.ahead.get(j).t; this.ahead.delete(j); } else this.marks.push({ kind: 'ok', s: e.s, f: e.f, b: e.b, d: e.d * .9 }); this.at[j] = t; if (t === undefined) return; if (m !== undefined) this.dev.push(((m - e.midi) % 12 + 18) % 12 - 6); this.heardAt.push([t, m ?? e.midi + this.e.offset / 100]); this.lastT = t; this.last = null; if (!j || e.midi !== this.exp[j - 1].midi) this.weak = []; }
+  hit(j, t, m) { const e = this.exp[j]; if (this.ahead.has(j)) { t = this.ahead.get(j).t; this.ahead.delete(j); } else this.marks.push({ kind: 'ok', s: e.s, f: e.f, b: e.b, d: e.d * .9 }); this.at[j] = t; if (t === undefined) return; if (m !== undefined) this.dev.push(((m - e.midi) % 12 + 18) % 12 - 6); this.heardAt.push([t, m ?? e.midi + this.e.offset / 100]); this.lastT = Math.max(this.lastT, t); this.last = null; if (!j || e.midi !== this.exp[j - 1].midi) this.weak = []; }
   fill(j) { // repeats of the same note, some of them heard only weakly: times into playing order
     let a = this.i; while (a > 0 && this.exp[a - 1].midi === this.exp[this.i - 1].midi) a--; const W = this.weak; for (let k = this.i; k < j; k++) this.hit(k, W[k - this.i]); this.at.slice(a, j).sort((x, y) => x - y).forEach((t, k) => this.at[a + k] = t); this.i = j; this.weak = []; }
   skip(j) { const e = this.exp[j]; if (this.ahead.has(j)) return this.hit(j); const mark = { kind: 'miss', s: e.s, f: e.f, b: e.b, d: e.d }; this.marks.push(mark); this.skipped++; this.lost.set(j, { mark, t: this.e.time }); }
@@ -879,7 +879,17 @@ class Wait {
       if (known) continue;
       if (n.t - this.badT < .25) continue; this.badT = n.t; this.wrong++; const x = m - this.e.offset / 100; this.last = nm(Math.round(x)); q.mark = { kind: 'wrong', ...spot(x, [e]), b: e.b, d: .3, got: this.last }; this.marks.push(q.mark);
     }
-    if (this.i < N) this.sniff(); this.jump(); return this.i >= N || this.again() ? 'done' : null;
+    if (this.i < N) this.sniff(); this.jump(); this.behind(); return this.i >= N || this.again() ? 'done' : null;
+  }
+  behind() { // a repeat that raised the level only a little is judged 0.3 s later, when the check that follows behind the playing has told a pluck from the old note ringing. Later repeats may already have been counted by then
+    const N = this.e.notes, lvl = med(N.filter(n => n.t >= this.from && !n.legato).map(n => n.db)), pitch = n => n.m ?? (n.p.length >= 4 ? med(n.p.map(q => q[1])) : null);
+    for (let k = Math.max(0, N.length - 12); k < N.length; k++) {
+      const n = N[k], e = this.exp[this.i], prev = this.exp[this.i - 1]; if (!e || !prev || e.midi !== prev.midi) return; if (n.legato || n.ghost !== false || this.e.time < n.t + .3 || this.checked.has(n)) continue; this.checked.add(n);
+      const m = pitch(n), p = N[k - 1], hit = p && n.t - p.t < .2 && pitch(p) === null ? p : n, db = Math.max(hit.db, n.db); if (m === null || m > 58 || db < lvl - 8 || !this.fits(m, e)) continue; // the attack may have become a note of its own, without a pitch
+      if (N.some(o => o.t > n.t && o.t < n.t + .3 && fresh(o) && o.db > db + 5)) continue; // a finger touch just before the pluck
+      let a = this.i - 1; while (a > 0 && this.exp[a - 1].midi === e.midi) a--; if (this.at[a] === undefined || hit.t < this.at[a] || this.at.some(t => Math.abs(t - hit.t) < .15)) continue;
+      this.weak = this.weak.filter(t => Math.abs(t - hit.t) > .15); this.sure = this.sure.filter(t => Math.abs(t - hit.t) > .15); const W = this.weak; this.hit(this.i, hit.t); this.weak = W; this.i++; const T = this.at.slice(a, this.i).sort((x, y) => x - y); T.forEach((t, j) => this.at[a + j] = t); this.jump();
+    }
   }
   again() { // the same note again while the string still rings: the level rose, and no clearer pluck came within 0.3 s (a finger touch before the pluck must not move the line forward)
     const e = this.exp[this.i], prev = this.exp[this.i - 1]; if (!prev || e.midi !== prev.midi) return false;
