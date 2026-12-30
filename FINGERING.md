@@ -25,7 +25,7 @@ Then add a line to the table below. `node route.js` checks every riff in the app
 
 ## Findings
 
-The hand used to travel 20.4 metres when every riff was played once. Now it travels 12.5 metres. ×3 means that the note is played three times in a row.
+The hand used to travel 19.7 metres when every riff was played once. Now it travels 11.9 metres. ×3 means that the note is played three times in a row.
 
 | Riff | Before, mm | Now, mm | Original tab | Shortest way |
 |---|---|---|---|---|
@@ -33,7 +33,6 @@ The hand used to travel 20.4 metres when every riff was played once. Now it trav
 | Another One Bites the Dust | 204 | 65 | E0×6 E3 E0 E5 | E0×6 E3 E0 A0 |
 | Smoke on the Water | 842 | 813 | E3 A1 A3 E3 A1 A4 A3 E3 A1 A3 A1 E3 | E3 A1 A3 E3 E6 A4 A3 E3 A1 A3 A1 E3 |
 | Under Pressure | 24 | 19 | A5×6 E5 | A5×6 A0 |
-| Billie Jean | 694 | 660 | E2 A4 D2 D4 D2 A4 A2 A4 | E2 A4 A7 A9 A7 E9 E7 A4 |
 | With or Without You | 321 | 267 | A5×8 E5×8 E7×8 E3×8 | A5×8 E5×8 A2×8 E3×8 |
 | Sunshine of Your Love | 551 | 337 | A5×2 A3 A5 E5 E4 E3 A5 A8 A5 | A5×2 A3 D0 A0 E4 E3 D0 D3 A5 |
 | Come Together | 469 | 379 | E10×2 A12 G10 D12 E10×2 A12 G10 D12 | E10×2 A12 G10 D12 D0×2 A12 G10 D12 |
