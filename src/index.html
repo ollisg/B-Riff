@@ -81,7 +81,7 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
   <div id="roll" class="tr"><canvas id="lane" role="img" aria-label="Riff tab on top and your own playing below on the same timeline"></canvas></div>
   <div class="key tr" id="key"></div>
   <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite"></p><div id="lamp" class="tr" role="img"><i></i><i></i><i></i></div></div>
-  <div class="acts tr" id="ctl"><button id="demo">Hear the riff</button><button id="mine" disabled>Play your best riff</button><button id="again" disabled>Restart round</button><button id="skip" disabled>Skip to stage 2</button><button id="reset" disabled>Back to stage 1</button><button id="slower" disabled>Slower</button><button id="faster" disabled>Faster</button><label>Metronome<select id="metro"><option value=".5">Normal</option><option value=".18">Quiet</option><option value="1">Loud</option><option value="0">Count-in</option></select></label></div>
+  <div class="acts tr" id="ctl"><button id="demo">Hear the riff</button><button id="mine" disabled>Play your best riff</button><button id="swap" hidden>Show last take</button><label>Metronome<select id="metro"><option value=".5">Normal</option><option value=".18">Quiet</option><option value="1">Loud</option><option value="0">Count-in</option></select></label></div>
   <p id="sync" class="tr" aria-live="polite">The metronome is checked through your microphone when a round starts.</p>
   <div class="meter"><i id="lvl"></i></div>
   <div id="after" class="tr" hidden></div>
@@ -181,8 +181,7 @@ const INK = '#000', COL = { ok: '#f4eddd', late: '#ffc63d', early: '#ffc63d', wr
 // While the riff is moving, the tab always shows VIEW bars. The moving line stays at LINE of the width and the tab scrolls under it. A stopped tab shows the whole riff, and after the run the best take always fits in the window without scrolling
 const VIEW = 2, LINE = .25;
 const over = () => T?.riff === riff && T.over && V?.kind === 'done', other = () => over() && T.best?.view && T.last && T.best.view !== T.last ? V === T.last ? T.best.view : T.last : null; // the other one of the best take and the last take
-let swapped = false;
-function swapText() { const o = other(), a = $('again'); if (o) { swapped = true; a.disabled = false; a.textContent = o === T.last ? 'Show last take' : 'Show best take'; } else if (swapped) { swapped = false; a.disabled = !on; a.textContent = 'Restart round'; } } // after the run there is no round to restart, so the same button changes the take
+function swapText() { const o = other(), a = $('swap'); a.hidden = !o; if (o) a.textContent = o === T.last ? 'Show last take' : 'Show best take'; } // only after the run, when the best take and the last take are two different takes
 function show(v) { V = v; V.sel = -1; if (V.R) $('note').textContent = V.R.hits + '/' + V.R.exp.length; lane(); faults(); $('roll').scrollLeft = 0; }
 // From the end of the last note to the result the marks are not final, and the page says so. The state is read from the view, so it can never stay on by mistake
 function checking() { const b = !!V && (V.check || V.kind === 'grid' && performance.now() - V.p0 > V.end * V.k * 1000 + 150); if (b === document.body.classList.contains('busy')) return; document.body.classList.toggle('busy', b); if (b) $('say').textContent = 'Checking your take…'; }
@@ -289,9 +288,9 @@ async function demo() {
 }
 function learnt() { $('sync').className = 'tr ' + (T.learned ? 'good' : ''); $('sync').textContent = (auto() ? `Your bass comes from ${input}. ` + (hearable() ? '' : 'To hear it in your headphones, turn on Hear your bass in the settings. ') : '') + (T.learned ? `Sound delay of ${(T.shift * 1000).toFixed(0)} ms is learned from your playing and corrected.` : 'The sound delay is learned from your first take, so play it as evenly as you can.'); }
 function trainStart() { still(); $('note').textContent = '–'; $('cents').textContent = ''; const old = T; T = new TR.Trainer(riff); if (cable()) { const s = store.get(lagKey()); T.shift = s === null ? stream?.getAudioTracks()[0].getSettings().latency || .01 : +s; T.learned = s !== null; learnt(); } else if (old && old.riff === riff) T.shift = old.shift; if (old && old.riff === riff) { T.ignored = old.ignored; if (old.reopened && !old.over) { T.stage = 2; T.tempo = old.tempo; T.best = old.best; T.twice = old.twice; } } hold = false; lastF = null; V = null; $('rounds').replaceChildren(); gradeNow(); riffs(); steps(); lane(); timer = setTimeout(next, 1900); }
-function trainStop(over) { if (over) { clearTimeout(timer); quiet(); } else still(); if (V && V.kind !== 'done') V = null; for (const i of ['again', 'skip', 'reset', 'slower', 'faster']) $(i).disabled = true; $('beat').style.opacity = .2;  riffs(); lane(); }
+function trainStop(over) { if (over) { clearTimeout(timer); quiet(); } else still(); if (V && V.kind !== 'done') V = null; $('beat').style.opacity = .2;  riffs(); lane(); }
 async function next() { // a new round; in stages 2 and 3 a count-in of four beats
-  if (!on || !T) return; still(); hold = false; if (T.over) { T.fresh(); riffs(); $('rounds').replaceChildren(); $('review').textContent = ''; } $('note').textContent = '–'; $('cents').textContent = ''; gradeNow(); steps(); for (const i of ['again', 'skip', 'reset', 'slower', 'faster']) $(i).disabled = false; $('skip').disabled = T.stage === 2; $('reset').disabled = T.stage === 1; $('slower').disabled = $('faster').disabled = T.stage === 1; $('again').textContent = 'Restart round';
+  if (!on || !T) return; still(); hold = false; if (T.over) { T.fresh(); riffs(); $('rounds').replaceChildren(); $('review').textContent = ''; } $('note').textContent = '–'; $('cents').textContent = ''; gradeNow(); steps();
   if (T.stage === 1) { const w = new TR.Wait(eng, riff.notes, Math.max(0, eng.time - .5)); V = { kind: 'wait', exp: riff.notes, w, marks: w.marks, state: [], i: 0, pos: -.6 }; $('say').textContent = 'Play the note at the line. The line waits until you find it.'; return; }
   await wake(); if (!on) return; const k = 60 / T.tempo, exp = T.exp(), end = exp[exp.length - 1].b + exp[exp.length - 1].d, wait = .25 + 4 * k, t0 = pctx.currentTime + wait;
   const vol = +$('metro').value, clicks = []; for (let i = -4; i < (vol ? end : 0); i++) { tock(t0 + i * k, beatOf(i, riff.bar || 4), vol || .5); clicks.push(i); } eng.clicks = true; eng.warp = null;
@@ -363,9 +362,8 @@ async function advise(ev) {
 }
 $('mTrain').onclick = () => go2('train'); $('mTune').onclick = $('tuneGo').onclick = () => { scrollTo(0, 0); go2('tune'); };
 for (const [a, b] of Object.entries(TWIN)) $(a).onchange = () => { $(b).value = $(a).value; $(b).dispatchEvent(new Event('change')); tuner(); if (on) $('say').textContent = TUSAY; };
- $('demo').onclick = demo; $('again').onclick = () => { const o = other(); if (o) show(o); else next(); }; 
-const jump = n => { if (!T) return; if (n === 1) { T.fresh(); $('rounds').replaceChildren(); } T.stage = n; T.streak = {}; next(); }, speed = q => { if (!T) return; if (T.over) T.fresh(); T.tempo = Math.max(25, Math.min(riff.bpm, Math.round(T.tempo * q))); next(); };
-$('skip').onclick = () => jump(2); $('reset').onclick = () => jump(1); $('slower').onclick = () => speed(.85); $('faster').onclick = () => speed(1.15); $('go').onclick = () => { if (on) next(); else if (!$('rec').disabled) start(); }; $('other').onclick = () => $('riffs').parentElement.scrollIntoView({ behavior: calmMove(), block: 'start' });
+ $('demo').onclick = demo; $('swap').onclick = () => { const o = other(); if (o) show(o); };
+$('go').onclick = () => { if (on) next(); else if (!$('rec').disabled) start(); }; $('other').onclick = () => $('riffs').parentElement.scrollIntoView({ behavior: calmMove(), block: 'start' });
 $('hear').onclick = () => { if (player || prep) return stopPlay(); const c = T?.over && T.best?.clip; if (c) playClip(c.x, c.sr, 'hear'); else if (round) playClip(rec.slice(round[0], round[1]), rec.sr, 'hear'); };
 addEventListener('keydown', e => { if (e.code === 'Space' && mode === 'train' && on && !$('go').hidden && !e.target.closest('button,input,select,a')) { e.preventDefault(); next(); } });
 
