@@ -1,0 +1,30 @@
+require('../src/engine.js');require('../src/trainer.js');require('../src/improv.js');const fs=require('fs'),assert=require('assert'),I=BassImprov;
+const {pluck,rnd}=new Function('require',fs.readFileSync(__dirname+'/test.js','utf8').split('function run(')[0].replace('../src/engine.js',__dirname+'/../src/engine.js')+';return{pluck,rnd}')(require);
+let s=5;const r=()=>(s=s*16807%2147483647)/2147483647,k=60/75,gauss=()=>(r()+r()+r()+r()-2)*1.73,OPEN=[43,38,33,28];
+// keys: every key has an area of four frets with the home note, and the five-note area has two notes on every string
+for(const kind of ['major','minor'])for(let h=0;h<12;h++)for(const low of [0,1,2])for(const L of I.LEVELS){const K=I.key(h,kind,L,low),at=[];for(const o of OPEN)for(let f=K.from;f<=K.to;f++)at.push([o,K.kindOf(o+f)]);
+ assert(K.from>=0&&K.to<=12,`${K.title} ${K.from}`);assert(at.some(q=>q[1]==='home'));const shown=at.filter(q=>q[1]==='home'||q[1]==='good');if(L.five)for(const o of OPEN)assert.equal(shown.filter(q=>q[0]===o).length,2,`${K.title} low ${low} from ${K.from}`);
+ for(let m=28;m<56;m++){const n=K.next(m),kd=K.kindOf(m);assert.equal(n.length,kd==='home'||kd==='good'?0:2);for(const q of n)assert(Math.abs(q-m)<4&&['home','good'].includes(K.kindOf(q)))}}
+{const K=I.key(9,'minor');assert.deepEqual([K.from,K.to,K.title],[5,8,'A minor']);assert.deepEqual(K.notes,['A','C','D','E','G']);assert.equal(K.kindOf(35),'also');assert.equal(K.kindOf(34),'out');assert.deepEqual(K.next(34),[33,36])}
+{const K=I.key(9,'minor',I.LEVELS[2]);assert.deepEqual(K.next(34),[33,35]);assert.deepEqual(I.key(9,'major',I.LEVELS[2]).notes,['A','B','C#','D','E','F#','G#']);assert.deepEqual(I.key(5,'major',I.LEVELS[2]).notes,['F','G','A','Bb','C','D','E'])}
+const make=(at,err,o={})=>{const N=[];for(let b=o.from||0;b<(o.to||63);b+=at[Math.floor(r()*at.length)])N.push({b:b+(err*gauss()+(o.late||0)+(o.drift||0)*b/63)/k,db:-20+(o.db||0)*gauss(),midi:[33,36,38,40,43,39][Math.floor(r()*6)]});return N};
+const show=(name,R)=>{console.log(name.padEnd(18),R&&`${R.points} rhythm ${R.rhythm} beat ${R.beat} steady ${R.steady} off by ${R.avg} ms, ${R.grid}, volume ${R.volume?.pct} clean ${R.clean?.pct}`);return R};
+let R=show('exact',I.evaluate(make([.5,1,1.5],.005),k));assert(R.points>97&&R.grid==='eighth notes');
+R=show('20 ms loose',I.evaluate(make([.5,1,1.5],.02),k));assert(R.rhythm>88);
+R=show('90 ms loose',I.evaluate(make([.5,1,1.5],.09),k));assert(R.rhythm<65);
+R=show('all 100 ms late',I.evaluate(make([.5,1],.01,{late:.1}),k));assert(R.rhythm>95&&Math.abs(R.shift*k-.1)<.02);
+R=show('rushing 120 ms',I.evaluate(make([.5,1],.01,{drift:-.12}),k));assert(R.steady<60&&R.lean<-.05);
+R=show('shuffle',I.evaluate(make([1/3,2/3,1],.01),k));assert(R.rhythm>92&&R.grid==='a shuffle');
+R=show('ten minutes',I.evaluate(make([.5,1],.01,{to:750}),k));assert(R.rhythm>95);
+R=show('late start',I.evaluate(make([.5,1],.01,{from:40,to:60}),k));assert(R.rhythm>93);
+R=show('uneven volume',I.evaluate(make([.5,1],.005,{db:6}),k));assert(R.volume.pct<85&&R.rhythm>95&&R.points<97);
+R=show('messy',I.evaluate(make([.5,1],.005).map((n,i)=>({...n,midi:i%5?n.midi:null,ring:i%4===1})),k,12));assert(R.clean.pct<70&&R.rhythm>95);
+{const N=make([.5,1],.005),a=I.evaluate(N,k).points,b=I.evaluate(N.map(n=>({...n,midi:34})),k).points;assert.equal(a,b)} // the choice of notes does not change the grade
+{let sum=0;for(let j=0;j<20;j++){const N=Array.from({length:40},()=>({b:r()*63,midi:33})).sort((a,b)=>a.b-b.b);sum+=I.evaluate(N,k).rhythm/20}console.log('random plucks, average',sum.toFixed(1));assert(sum<45)}
+{const R=I.evaluate(make([.5,1,1.5],.09),k);assert(R.points<=R.rhythm)}
+assert.equal(I.evaluate(make([1],0).slice(0,5),k),null);
+// the metronome from a speaker reaches the microphone: the plucks are found, and clicks are not taken for notes
+const sr=24000;for(const vol of [0,.1,.3])for(const play of [1,0]){const lead=2.5,x=new Float32Array((lead+34*k)*sr),truth=[];for(let i=0;i<x.length;i++)x[i]=rnd()*.0015;for(let b=0;b<32;b++){const kd=b%4%2,o=Math.round((lead+b*k)*sr);for(let i=0;i<.08*sr;i++)x[o+i]+=vol*Bass.clickShape(kd,i/sr)*Math.sin(2*Math.PI*Bass.CLICK[kd]*i/sr)}
+ if(play)for(let b=0;b<32;){const d=[.5,.5,1,1,1.5][Math.floor(r()*5)];if(r()>.2){const j=(r()-.5)*.06;truth.push(b+j/k);pluck(x,sr,lead+b*k+j,[33,36,38,40,43,34][Math.floor(r()*6)],d*k*.9,.15+.05*r())}b+=d}
+ const e=new Bass.Engine(sr);e.clicks=true;for(let i=0;i<x.length;i+=2048)e.push(x.subarray(i,i+2048));e.finish();const L=BassTrainer.heard(e,lead-.3,.1).filter(n=>I.pluck((a,b)=>x.slice(Math.round(a*sr),Math.round(b*sr)),sr,n.t).ok),hit=truth.filter(b=>L.some(q=>Math.abs((q.t-lead)/k-b)*k<.06)).length;
+ const loud=L.length?[...L.map(n=>n.db)].sort((a,b)=>a-b)[L.length>>1]:0;console.log('metronome',vol,`found ${hit}/${truth.length}, extra ${L.length-hit}, unclear ${L.filter(n=>n.m===null).length}, ringing ${L.filter(n=>n.poly.length).length}, noises ${e.noises.filter(n=>n.db>loud-12&&!L.some(o=>Math.abs(o.t-n.t)<.1)).length}`);assert(hit>=truth.length-1&&L.length-hit<=1)}

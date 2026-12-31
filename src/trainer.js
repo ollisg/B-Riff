@@ -341,5 +341,5 @@ class Trainer {
     return { ...ev, type: good ? 'up' : 'same', text: `${tip || 'Clean round!'} Next ${this.tempo} bpm${this.tempo === B ? ', the original tempo' : `, the original is ${B}`}.${how()}` };
   }
 }
-root.BassTrainer = { letter, strings, TIP, RIFFS, Trainer, Wait, calm, evalGrid, recheck, grade, points, review, final, repeat, nm, spot, ORDER, WHAT };
+root.BassTrainer = { letter, heard, strings, TIP, RIFFS, Trainer, Wait, calm, evalGrid, recheck, grade, points, review, final, repeat, nm, spot, ORDER, WHAT };
 })(typeof window === 'undefined' ? globalThis : window);

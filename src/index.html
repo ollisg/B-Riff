@@ -41,7 +41,9 @@ li b{font-variant-numeric:tabular-nums;color:var(--hot);margin-right:6px}li butt
 a{color:var(--hot);font-weight:600}#tune{font-weight:600;color:var(--hot);margin:0 0 8px}
 section:has(>#review:empty){display:none}#review{max-width:760px;margin-inline:auto;text-align:center}#review p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}small,.mut{color:var(--soft);font-size:var(--s1)}
 #tuL{margin-top:calc(18px*var(--sp))}#tuL li{display:grid;grid-template-columns:64px minmax(0,1fr) 190px;gap:16px;padding:14px 0}#tuL b{font-size:var(--s2);line-height:1;font-weight:800;margin:0;color:var(--ink)}#tuL .sc{position:relative;border:var(--b) solid var(--ink);box-shadow:var(--edge);height:34px;border-radius:var(--r);background:linear-gradient(#58c79533,#58c79533) 50%/10% 100% no-repeat,linear-gradient(var(--soft),var(--soft)) 50%/2px 100% no-repeat,var(--card)}#tuL .sc i{position:absolute;top:-4px;bottom:-4px;left:50%;width:8px;margin-left:-4px;border-radius:4px;background:var(--soft);opacity:0;transition:left .12s}#tuL span{font-weight:600;font-variant-numeric:tabular-nums;line-height:1.55}#tuL .good b,#tuL .good span{color:#58c795}#tuL .off b,#tuL .off span{color:#ff5a48}#tuL .good i{background:#58c795;opacity:1}#tuL .off i{background:#ff5a48;opacity:1}#tuL li.now2{box-shadow:inset 4px 0 0 var(--accent);padding-left:12px}
-body.tune .band:not(header),body.tune header>:not(.top,#setup,#tuner,#board,.now,.meter),body.tune .now>div{display:none!important}body.tune .now{display:block;min-height:0}body:not(.tune) :is(#board,.meter){display:none}
+body.tune .band:not(header),body.tune header>:not(.top,#setup,#tuner,#board,.now,.meter),body.tune .now>div{display:none!important}body.tune .now{display:block;min-height:0}body:not(.tune) .meter,body:not(.tune,.jam) #board{display:none}
+/* Improv: the whole neck with the notes of the key */
+body.jam #board{height:264px}#jctl{gap:max(14px*var(--sp),var(--o)*2 + 5px) 26px}#jctl label{display:flex;align-items:center;gap:calc(var(--o) + 6px)}#jctl select{width:auto;padding-inline:8px}#jkey{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px}#jkey i{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:9px;vertical-align:-3px;box-shadow:0 0 0 2px #000}body.jam .now{min-height:calc(var(--s2)*6.1)}body.jam .band.talk{display:none}body.jam #say{text-align:center}#jHear{min-width:150px}.top nav button{padding-inline:11px}
 body.setup .band:not(header),body.setup header>:not(.top,#setup),body.setup nav,body.setup .top .acts{display:none!important}#setup{padding:14vh 0;text-align:center}#setup h2{font-size:var(--s2);margin:0 auto 14px;max-width:18em;overflow-wrap:anywhere}#setup p{color:var(--soft);font-size:var(--s1);margin:0 auto 26px;max-width:34em;overflow-wrap:anywhere}#setup .acts{justify-content:center}#suOk{background:var(--accent);color:var(--accent-ink);border:0;padding:12px 30px;font-size:var(--s1);font-weight:700}
 #ctl label{display:flex;align-items:center;gap:calc(var(--o) + 8px);margin-left:auto}#ctl select{width:auto}
 summary{cursor:pointer;color:var(--soft);padding:10px 0}
@@ -71,15 +73,18 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
   fit(); addEventListener('resize', fit); document.addEventListener('DOMContentLoaded', () => { page = document.getElementById('page'); fit(); new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ['class'] }); new ResizeObserver(fit).observe(page); }); }
 </script></head><body><div id="fit"><div id="page">
 <header class="band">
-  <div class="top"><h1>B-Riff</h1><nav aria-label="Mode"><button id="mTrain">Riff trainer</button><button id="mTune">Tune</button></nav><div class="acts tr" id="act"><button id="other" hidden>Other riffs</button><button id="hear" hidden>Hear your take</button><button id="go" hidden>Next round</button></div><div class="acts" id="main"><button id="rec">Start riff</button></div></div>
+  <div class="top"><h1>B-Riff</h1><nav aria-label="Mode"><button id="mTrain">Riff trainer</button><button id="mJam">Improv</button><button id="mTune">Tune</button></nav><div class="acts tr" id="act"><button id="other" hidden>Other riffs</button><button id="hear" hidden>Hear your take</button><button id="go" hidden>Next round</button></div><div class="acts" id="main"><button id="rec">Start riff</button></div></div>
   <div id="setup" hidden><h2 id="suH" aria-live="polite"></h2><p id="suP" aria-live="polite"></p><div class="acts"><button id="suOk"></button><button id="suNo"></button></div></div>
   <div id="tuner" hidden><div class="set"><label>Bass<select id="strings"><option value="4">4 strings</option><option value="5">5 strings</option></select></label><label>Tuning (A4)<select id="a4"><option value="440">440 Hz (standard)</option><option value="430">430 Hz</option><option value="432">432 Hz</option><option value="435">435 Hz</option><option value="438">438 Hz</option><option value="442">442 Hz</option><option value="444">444 Hz</option></select></label><label>Strings<select id="drop"><option value="0">E A D G</option><option value="1">Half step down (Eb)</option><option value="2">Whole step down (D)</option></select></label></div><ul id="tuL"></ul><p class="mut" id="tuM" aria-live="polite"></p><button id="tuRec">Recognize bass</button></div>
+  <div class="acts jm" id="jctl" hidden><label>Key<select id="jKey"></select></label><label>Mood<select id="jKind"><option value="minor">Minor (darker)</option><option value="major">Major (brighter)</option></select></label><label>Notes<select id="jLevel"></select></label><label>Tempo<select id="jBpm"></select></label><label>Metronome<select id="jVol"><option value=".5">Normal</option><option value=".18">Quiet</option><option value="1">Loud</option></select></label></div>
   <svg id="board" role="img" aria-label="Fretboard showing the note that is ringing"></svg>
+  <div id="jkey" class="jm" hidden><span><i style="background:#58c795;border:3px solid #f4eddd;width:20px;height:20px;vertical-align:-5px"></i>home note</span><span><i style="background:#58c795"></i>in the key</span><span><i style="background:#3a3833"></i>outside, still allowed</span><span><i style="background:#5ab4ff"></i>good next note</span><span><i style="background:#f4eddd"></i>you play now</span></div>
   <div id="roll" class="tr"><canvas id="lane" role="img" aria-label="Riff tab on top and your own playing below on the same timeline"></canvas></div>
   <div class="key tr" id="key"></div>
   <div class="now"><div><div id="big"><div id="note">–</div><div id="gr"></div></div><div id="cents"></div></div><p id="say" aria-live="polite"></p><div id="lamp" class="tr" role="img"><i></i><i></i><i></i></div></div>
   <div class="acts tr" id="ctl"><button id="demo">Hear the riff</button><button id="mine" disabled>No recording yet</button><button id="swap" hidden>Show last take</button><label>Metronome<select id="metro"><option value=".5">Normal</option><option value=".18">Quiet</option><option value="1">Loud</option><option value="0">Count-in</option></select></label></div>
   <p id="sync" class="tr" aria-live="polite">The metronome is checked through your microphone when a round starts.</p>
+  <div class="acts jm" id="jact" hidden><button id="jHear" disabled>Hear your take</button></div>
   <div class="meter"><i id="lvl"></i></div>
   <div id="after" class="tr" hidden></div>
   <ol id="faults" class="tr" hidden></ol>
@@ -90,13 +95,13 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
   <label id="devL" hidden>Input<select id="dev"></select></label>
   <label id="monL" hidden>Hear your bass<select id="mon"><option value="0">Off, my audio interface plays it</option><option value=".4">Quiet</option><option value="1">Normal</option><option value="2.2">Loud</option></select></label>
 </div><p class="mut" id="plugT" hidden>Use headphones, wired if you can. If your bass sounds late or doubled, set Hear your bass to Off and turn on direct monitoring in your audio interface.</p><div class="acts" style="margin-top:12px"><button id="recog">Recognize bass</button><span class="mut" id="recogT"></span></div><p class="mut" id="msg"></p><p id="tune" hidden></p><button id="tuneGo" hidden>Open the tuner</button></section>
-<section class="band"><h2>Claude feedback</h2><div id="review"></div></section>
+<section class="band talk"><h2>Claude feedback</h2><div id="review"></div></section>
 <section class="band"><h2>Recording</h2>
   <div class="acts"><button id="save" disabled>Download audio file</button></div>
   <p class="mut">The metronome is always removed from playback and downloads. Grading uses the original sound.</p>
   <p class="mut" id="saved"></p></section>
 </div></div>
-<script src="engine.js"></script><script src="trainer.js"></script>
+<script src="engine.js"></script><script src="trainer.js"></script><script src="improv.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), { Engine, noteName, toMidi, toHz } = Bass;
@@ -110,24 +115,25 @@ for (const id of ['strings', 'a4', 'drop', 'metro', 'plug', 'mon']) { const v = 
 
 const pitch = () => $('a4').value * 2 ** (-$('drop').value / 12);
 
-// Fretboard of the Tune tab: shows every place where the ringing note can be played
-let dots = [], liveMidi = null;
+// Fretboard of the Tune tab: shows every place where the ringing note can be played. Improv draws the notes of the key on it
+let mode = 'train', dots = [], jdots = [], JK = null, liveMidi = null;
 function board() {
-  const s = $('board'), W = s.clientWidth || 600, H = s.clientHeight || 190, n = +$('strings').value, open = [43, 38, 33, 28, 23].slice(0, n), F = 12, L = 34, top = 8, bh = H - 30, low = +$('drop').value, name = m => low ? FLATS[(m - low) % 12] : noteName(m).replace(/-?\d/, '');
+  const s = $('board'), W = s.clientWidth || 600, H = s.clientHeight || 190, n = +$('strings').value, open = [43, 38, 33, 28, 23].slice(0, n), F = 12, L = 34, top = 8, bh = H - 30, low = +$('drop').value, jam = mode === 'jam' ? JK : null, name = m => jam ? jam.name(m) : low ? FLATS[(m - low) % 12] : noteName(m).replace(/-?\d/, '');
   const x = f => L + (W - L - 6) * (1 - 2 ** (-f / 12)) / (1 - 2 ** (-F / 12)), y = i => top + bh * (i + .5) / n;
   let h = `<rect x="${L - 12}" y="${top - 7}" width="${W - L + 19}" height="${bh + 14}" rx="10" fill="#000"/><rect x="${L}" y="${top}" width="${W - L}" height="${bh}" fill="#000"/><rect x="${L}" y="${top + bh}" width="${W - L}" height="5" fill="#0004"/><rect x="${L - 5}" y="${top}" width="6" height="${bh}" fill="#f4eddd"/>`;
   for (let f = 1; f <= F; f++) h += `<rect x="${x(f) - 1.5}" y="${top}" width="3" height="${bh}" fill="#5a574f"/><text x="${(x(f) + x(f - 1)) / 2}" y="${H - 4}" fill="#f4eddd" font-size="13" text-anchor="middle">${f}</text>`;
   for (const f of [3, 5, 7, 9]) h += `<circle cx="${(x(f) + x(f - 1)) / 2}" cy="${top + bh / 2}" r="6" fill="#5a574f"/>`;
   for (const q of [.27, .73]) h += `<circle cx="${(x(12) + x(11)) / 2}" cy="${top + bh * q}" r="6" fill="#5a574f"/>`;
   open.forEach((m, i) => { h += `<rect x="${L - 5}" y="${y(i) - 1 - i * .4}" width="${W - L + 5}" height="${2 + i * .8}" fill="#f4eddd"/><text x="4" y="${y(i) + 5}" fill="#f4eddd" font-size="15" font-weight="700">${name(m)}</text>`; });
-  open.forEach((m, i) => { for (let f = 0; f <= F; f++) h += `<g data-m="${m + f}" visibility="hidden"><circle cx="${f ? (x(f) + x(f - 1)) / 2 : L - 2}" cy="${y(i)}" r="13" fill="#f4eddd" stroke="#000" stroke-width="2"/><text x="${f ? (x(f) + x(f - 1)) / 2 : L - 2}" y="${y(i) + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#000">${name(m + f)}</text></g>`; });
-  s.innerHTML = h; dots = [...s.querySelectorAll('g')]; const m = liveMidi; liveMidi = undefined; light(m);
+  if (jam) h += jamNeck(open, x, y, L, top, bh);
+  else open.forEach((m, i) => { for (let f = 0; f <= F; f++) h += `<g data-m="${m + f}" visibility="hidden"><circle cx="${f ? (x(f) + x(f - 1)) / 2 : L - 2}" cy="${y(i)}" r="13" fill="#f4eddd" stroke="#000" stroke-width="2"/><text x="${f ? (x(f) + x(f - 1)) / 2 : L - 2}" y="${y(i) + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#000">${name(m + f)}</text></g>`; });
+  s.innerHTML = h; dots = jam ? [] : [...s.querySelectorAll('g')]; jdots = jam ? [...s.querySelectorAll('g')] : []; jamPaint(); const m = liveMidi; liveMidi = undefined; light(m);
 }
 function light(m) { if (m === liveMidi) return; liveMidi = m; for (const d of dots) d.setAttribute('visibility', +d.dataset.m === m ? 'visible' : 'hidden'); }
 const ro = new ResizeObserver(board); ro.observe($('board'));
 
 // Riff trainer
-const TR = window.BassTrainer; let mode = 'train', T = null, riff = TR.RIFFS.find(x => x.id === store.get('riff')) || TR.RIFFS[0], hold = false, timer = 0, sounds = [], lag = 0, lags = [], lastF = null, best = {};
+const TR = window.BassTrainer, IM = window.BassImprov; let T = null, riff = TR.RIFFS.find(x => x.id === store.get('riff')) || TR.RIFFS[0], hold = false, timer = 0, sounds = [], lag = 0, lags = [], lastF = null, best = {};
 // old results (only a tempo cap in the points) to the new scale, where points = accuracy × tempo
 function scale2(id, v) { const x = TR.RIFFS.find(q => q.id === id); if (!v || v.scale === 2 || !x || !(v.bpm > 0)) return v; const k = v.bpm / x.bpm, cap = k >= .95 ? 100 : k >= .8 ? 91 : k >= .6 ? 82 : 72, p = Math.round(Math.min(100, (v.points || 0) + 100 - cap) * Math.min(1, k) * 10) / 10; return { ...v, points: p, grade: v.grade === 'S++' ? v.grade : TR.letter(p), scale: 2 }; }
 try { best = JSON.parse(store.get('best') || '{}'); for (const id in best) { best[id] = scale2(id, best[id]); if (!(best[id]?.points > 0)) delete best[id]; } } catch {}
@@ -147,7 +153,7 @@ function tuneTick() { // when the note ends, the last reliable reading stays vis
 }
 const TUSAY = 'Play one open string at a time and let it ring.';
 async function go2(m) { if ($('rec').disabled || m === mode && on) return; if (on) await stop(); setMode(m); if (m === 'tune' && !on) start(); }
-function setMode(m) { if (on) return; mode = m; V = null; $('rec').textContent = m === 'tune' ? 'Start listening' : 'Start riff'; document.body.classList.toggle('tune', m === 'tune'); $('tuner').hidden = m !== 'tune'; $('mTune').setAttribute('aria-pressed', m === 'tune'); if (m === 'tune') tuner(); document.body.classList.toggle('train', m === 'train'); store.set('mode', m); $('mTrain').setAttribute('aria-pressed', m === 'train'); for (const n of document.querySelectorAll('.tr')) n.toggleAttribute('hidden', m !== 'train'); $('after').hidden = $('other').hidden = $('faults').hidden = true; hold = false; $('note').textContent = '–'; light(null); if (m === 'train') { $('say').textContent = `${riff.name}: hear the riff first, then press Start riff when you are ready.`; lane(); } else $('say').textContent = TUSAY; msg(m === 'tune' ? '' : 'End any call while you train, so speech does not confuse the detection.'); }
+function setMode(m) { if (on) return; mode = m; V = null; $('rec').textContent = m === 'tune' ? 'Start listening' : m === 'jam' ? 'Start playing' : 'Start riff'; document.body.classList.toggle('tune', m === 'tune'); $('tuner').hidden = m !== 'tune'; $('mTune').setAttribute('aria-pressed', m === 'tune'); if (m === 'tune') tuner(); document.body.classList.toggle('train', m === 'train'); store.set('mode', m); $('mTrain').setAttribute('aria-pressed', m === 'train'); $('mJam').setAttribute('aria-pressed', m === 'jam'); jamMode(m === 'jam'); for (const n of document.querySelectorAll('.tr')) n.toggleAttribute('hidden', m !== 'train'); $('after').hidden = $('other').hidden = $('faults').hidden = true; hold = false; $('note').textContent = '–'; light(null); if (m === 'train') { $('say').textContent = `${riff.name}: hear the riff first, then press Start riff when you are ready.`; lane(); } else $('say').textContent = m === 'jam' ? jamSay() : TUSAY; msg(m === 'tune' ? '' : 'End any call while you train, so speech does not confuse the detection.'); }
 const calmMove = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', toTop = () => scrollTo({ top: 0, behavior: calmMove() }); // choosing a riff leads back to the playing view; on a phone the list is long
 function pick(x) { if (on && !T?.over) return; riff = x; store.set('riff', x.id); bestText(); if (on) { T = null; trainStart(); toTop(); $('say').textContent = `${x.name} is next. Get ready.`; return; } still(); riffs(); setMode('train'); toTop(); }
 function riffs() {
@@ -314,9 +320,9 @@ function result(ev, redone) { eng.clicks = false;
 function keep() { const b = T?.best; if (!b || b.clip || !round || !rec) return; const f = eng.fs, o = eng.rec0 || 0; b.clip = { sr: rec.sr, x: rec.slice(round[0], round[1]), fs: f, y: eng.rec ? Float32Array.from(eng.rec.slice(Math.max(0, Math.round(round[0] * f) - o), Math.max(0, Math.round(round[1] * f) - o))) : null, run: sid }; }
 const hearText = () => $('hear').textContent = prep === 'hear' ? 'Preparing…' : player?.clip === 'hear' ? 'Stop' : T?.over && T.best?.clip ? 'Hear best take' : 'Hear your take';
 async function playClip(x, sr, tag) { // its own volume, because the level of a take does not depend on the recording that is open now
-  stopPlay(); const j = job; prep = tag; arm(); hearText(); bestText(); await wake(); try { ({ x, sr } = await tidy(x, sr)); } catch { msg('The metronome could not be removed, so this is the original.'); } finally { if (j === job) prep = ''; } if (j !== job) return;
+  stopPlay(); const j = job; prep = tag; arm(); hearText(); bestText(); jamText(); await wake(); try { ({ x, sr } = await tidy(x, sr)); } catch { msg('The metronome could not be removed, so this is the original.'); } finally { if (j === job) prep = ''; } if (j !== job) return;
   const cut = (a, b) => x.subarray(Math.max(0, Math.floor(a * sr)), Math.max(1, Math.floor(b * sr))), y = Bass.boost(cut, sr, 0, x.length / sr, Bass.autoGain(cut, [], x.length / sr)); if (!y.length) return stopPlay();
-  sound(y, sr, tag); hearText(); bestText();
+  sound(y, sr, tag); hearText(); bestText(); jamText();
 }
 // The best take of every riff, for the button Play your best riff. Index: progress/fame, sounds: progress/<riff>/takes/<letter>
 let hall = {}, hallOk = false; const fresh = {}, clips = new WeakMap(); // fresh: a best take that did not fit in the storage, so it can be played only until the page is closed
@@ -345,12 +351,87 @@ async function advise(ev) {
   try { const r = await sample(RULES + `The player practised the riff ${riff.name} in rising tempo until the quality dropped, and the best take got the grade ${ev.grade} (scale from F-- to S++: F, D, C, B, A, S, each with a minus or a plus, S also S++ and F also F--). In at most 50 words, say what improved over the rounds and which one thing would raise the grade. Plain text only. Rounds: ` + JSON.stringify(t.log.slice(-25)), { cache: false }); if (t === T) { $('review').textContent = r.text.trim(); } } catch (x) { if (x.code === 'not_granted') sample = null; $('review').textContent = ''; }
   busy = false;
 }
-$('mTrain').onclick = () => go2('train'); $('mTune').onclick = $('tuneGo').onclick = () => { scrollTo(0, 0); go2('tune'); };
-for (const id of ['strings', 'a4', 'drop']) $(id).addEventListener('change', () => { tuner(); if (on) $('say').textContent = TUSAY; });
+$('mTrain').onclick = () => go2('train'); $('mJam').onclick = () => { scrollTo(0, 0); go2('jam'); }; $('mTune').onclick = $('tuneGo').onclick = () => { scrollTo(0, 0); go2('tune'); };
+for (const id of ['strings', 'a4', 'drop']) $(id).addEventListener('change', () => { jamKey(); tuner(); if (on) $('say').textContent = TUSAY; });
 $('demo').onclick = demo; $('swap').onclick = () => { const o = other(); if (o) show(o); };
 $('go').onclick = () => { if (on) next(); else if (!$('rec').disabled) start(); }; $('other').onclick = () => $('riffs').parentElement.scrollIntoView({ behavior: calmMove(), block: 'start' });
 $('hear').onclick = () => { if (player || prep) return stopPlay(); const c = T?.over && T.best?.clip; if (c) playClip(c.x, c.sr, 'hear'); else if (round) playClip(rec.slice(round[0], round[1]), rec.sr, 'hear'); };
 addEventListener('keydown', e => { if (e.code === 'Space' && mode === 'train' && on && !$('go').hidden && !e.target.closest('button,input,select,a')) { e.preventDefault(); next(); } });
+
+// Improv: free playing with a metronome in a chosen key, until the player presses Stop. The neck shows which notes belong to the key. The grade comes from timing, volume and cleanness, never from the choice of notes
+const HUES = { good: '#58c795', out: '#3a3833', next: '#5ab4ff', now: '#f4eddd' }, HOMES = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+let J = null; // { k, a0 (audio clock) and p0 (ms) of beat 0, e0 (beat 0 on the recording without the sound delay), next (the next click), delays, seen, notes, noises, clip, state: 'wait' | 'run' | 'done' }
+let jn = { m: null, cand: null, at: 0, hint: null, from: null }; // the note that rings now, and the last note outside the key
+$('jLevel').replaceChildren(...IM.LEVELS.map((l, i) => new Option(`${i + 1}. ${l.name}`, l.id))); $('jBpm').replaceChildren(...[50, 60, 70, 80, 90, 100, 110, 120, 130, 140].map(v => new Option(`${v} bpm`, v))); $('jBpm').value = 70;
+$('jKind').value = store.get('jKind') || 'minor'; jamHomes(); $('jKey').value = store.get('jKey') ?? 9; for (const id of ['jLevel', 'jBpm', 'jVol']) { const v = store.get(id); if (v !== null) $(id).value = v; }
+for (const id of ['jKey', 'jKind', 'jLevel', 'jBpm', 'jVol']) $(id).addEventListener('change', () => { store.set(id, $(id).value); if (id === 'jKind') jamHomes(); if (id !== 'jVol') { jamKey(); if (!on && mode === 'jam') { jamClear(); $('say').textContent = jamSay(); } } });
+function jamHomes() { const was = $('jKey').value; $('jKey').replaceChildren(...HOMES.map(h => new Option(IM.keyName(h, $('jKind').value), h))); if (was) $('jKey').value = was; }
+function jamKey() { JK = IM.key(+$('jKey').value, $('jKind').value, IM.LEVELS.find(l => l.id === $('jLevel').value) || IM.LEVELS[0], +$('drop').value); jn = { m: null, cand: null, at: 0, hint: null, from: null }; if (mode === 'jam') board(); }
+const jamSay = () => `${JK.title}: play ${JK.level.area ? `the green notes between frets ${JK.from || 'open'} and ${JK.to}` : 'any green note on the neck'}. The home note is ${JK.name(JK.home + JK.low)}, so start and end there. Press Start playing, and Stop when you have had enough.`;
+function jamClear() { J = null; $('after').hidden = true; $('gr').textContent = $('cents').textContent = ''; $('gr').className = ''; $('note').textContent = '–'; jamText(); }
+function jamMode(yes) { for (const n of document.querySelectorAll('.jm')) n.hidden = !yes; const was = document.body.classList.contains('jam'); document.body.classList.toggle('jam', yes); if (yes || was) jamClear(); jamLock(); jamKey(); if (was && !yes) board(); }
+function jamLock() { for (const id of ['jKey', 'jKind', 'jLevel', 'jBpm']) $(id).disabled = on; }
+function jamText() { put('jHear', prep === 'jam' ? 'Preparing…' : player?.clip === 'jam' ? 'Stop' : 'Hear your take'); $('jHear').disabled = on || !J?.clip; }
+function jamNeck(open, x, y, L, top, bh) { // every place on the neck. Outside the chosen place on the neck the notes of the key are only small dots
+  let h = ''; const at = f => f ? (x(f) + x(f - 1)) / 2 : L - 2;
+  if (JK.level.area) { const a = JK.from ? x(JK.from - 1) + 3 : L - 18, b = x(JK.to) - 3; h += `<rect x="${a}" y="${top - 3}" width="${b - a}" height="${bh + 6}" rx="8" fill="#58c79522" stroke="#58c795" stroke-width="2"/>`; }
+  open.forEach((m, i) => { for (let f = 0; f <= IM.FRETS; f++) { const k = JK.kindOf(m + f), good = k === 'home' || k === 'good', area = JK.inside(f), r = !area ? 6 : good ? 15 : 12; h += `<g data-m="${m + f}" data-k="${k}" data-a="${+area}"><circle cx="${at(f)}" cy="${y(i)}" r="${r}"/><text x="${at(f)}" y="${y(i) + 5}" text-anchor="middle" font-weight="700">${JK.name(m + f)}</text></g>`; } });
+  return h;
+}
+function jamPaint() { // colours of the places: what the note is in the key, what rings now, and where a note outside the key could go next
+  const near = new Set(jn.hint || []), here = m => jdots.some(d => d.dataset.a === '1' && +d.dataset.m === m);
+  for (const d of jdots) {
+    const m = +d.dataset.m, k = d.dataset.k, area = d.dataset.a === '1', home = k === 'home', good = home || k === 'good', play = m === jn.m && (area || !here(m)), next = !play && near.has(m) && (area || !here(m)), big = area || play || next, [c, t] = d.children, fill = play ? HUES.now : next ? HUES.next : good ? HUES.good : HUES.out;
+    c.setAttribute('fill', fill); c.setAttribute('r', !big ? 6 : play || next || good ? 15 : 12); c.setAttribute('stroke', home && big ? '#f4eddd' : '#000'); c.setAttribute('stroke-width', home && big ? 4 : 2); if (home && play) c.setAttribute('stroke', HUES.good); d.setAttribute('opacity', big ? 1 : good ? .55 : 0); t.setAttribute('visibility', big ? 'visible' : 'hidden'); t.setAttribute('fill', play || next || good ? '#000' : '#b9b3a5');
+  }
+}
+function jamLive(hz) { // a note counts after a short moment, so that the attack of the string does not flash wrong notes
+  if (!J || J.state !== 'run') return; const now = performance.now(), m = hz && hz < 240 ? Math.round(69 + 12 * Math.log2(hz / pitch()) - eng.offset / 100) : null; if (m !== jn.cand) { jn.cand = m; jn.at = now; }
+  if (m === jn.m || now - jn.at < (m === null ? 150 : 70)) return; jn.m = m;
+  if (m !== null) {
+    const k = JK.kindOf(m), good = k === 'home' || k === 'good', came = good && jn.hint?.includes(m); put('note', JK.name(m)); put('cents', k === 'home' ? 'home note' : came ? 'nice move back' : k === 'good' ? 'in the key' : k === 'also' ? 'in the key, not one of the five' : 'outside the key'); jn.hint = good ? null : JK.next(m); jn.from = good ? null : m;
+  }
+  jamPaint();
+}
+function jamStart() {
+  still(); const bpm = +$('jBpm').value, k = 60 / bpm, me = J = { state: 'wait', bpm, k, delays: [], seen: new Map(), n: 0 }; $('after').hidden = true; $('gr').textContent = $('cents').textContent = ''; $('gr').className = ''; $('note').textContent = '–'; jamKey(); jamLock(); jamText(); $('say').textContent = 'Stay quiet for two seconds so I can learn the background hum. The metronome starts by itself.';
+  timer = setTimeout(async () => { await wake(); if (!on || J !== me) return; J.a0 = pctx.currentTime + .3; J.p0 = heardAt(J.a0); J.e0 = J.p0 / 1000 - lag; J.next = 0; eng.clicks = true; eng.warp = null; J.state = 'run'; jamTick(); }, 1900);
+}
+const jamClick = b => J.e0 + b * J.k; // when a click is on the recording, without the sound delay
+function jamTick() {
+  if (mode !== 'jam' || J?.state !== 'run') return; const ahead = document.hidden ? 3 : 1.2; // a page in the background gets its turn only about once a second
+  if (J.a0 + J.next * J.k < pctx.currentTime) J.next = Math.ceil((pctx.currentTime + .05 - J.a0) / J.k); // after a freeze the metronome goes on in the same beat
+  while (J.a0 + J.next * J.k < pctx.currentTime + ahead) { tock(J.a0 + J.next * J.k, beatOf(J.next, 4), +$('jVol').value); J.next++; } if (sounds.length > 40) sounds.splice(0, sounds.length - 20);
+  const beat = Math.floor((eng.time - J.e0) / J.k); if (beat >= (J.look ?? 4)) { J.look = beat + (beat < 16 ? 4 : 8); jamSync(beat); } if (++J.n % 10 === 0) jamHeard();
+  const s = Math.max(0, Math.floor(eng.time - J.e0)), out = jn.from; put('say', out !== null ? `${JK.name(out)} is ${JK.kindOf(out) === 'out' ? 'outside the key. That is allowed' : 'in the key, but not one of your five notes'}. ${JK.next(out).map(JK.name).join(' and ')} next to it would sound good now.` : `Recording ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. Play with the metronome and press Stop when you are done.`);
+}
+function jamSync(beat) { // the delay of the sound from the last clicks that the microphone heard. It is measured again and again, because the browser can lose small pieces of sound during a long recording
+  if ($('plug').value === '1') return; const was = J.delays.at(-1), base = was ? was.delay - .05 : 0, B = []; for (let b = Math.max(0, beat - 12); b < beat - Math.ceil(.7 / J.k); b++) B.push(b); if (B.length < 3) return;
+  const c = ear.check(B.map(b => jamClick(b) + base), J.k, B.map(b => beatOf(b, 4) % 2)); if (c?.ok && c.delay + base < .5) J.delays.push({ t: jamClick(B[B.length >> 1]), delay: c.delay + base });
+}
+function jamHeard() { // each pluck is checked once from the recording: a new note must bring new low sound
+  for (const n of TR.heard(eng, J.e0 - .3, .1)) { const id = n.t.toFixed(3); if (!J.seen.has(id) && n.t + .13 < rec.len / rec.sr) J.seen.set(id, IM.pluck((a, b) => rec.slice(a, b), rec.sr, n.t).ok); }
+}
+function jamStop() { // collects the notes of the whole recording; false when the metronome had not started
+  still(); jn = { m: null, cand: null, at: 0, hint: null, from: null }; jamPaint(); if (J?.state !== 'run') { J = null; $('say').textContent = jamSay(); jamLock(); jamText(); return false; }
+  const j = J, D = j.delays, synced = D.length > 0; if (!synced && !D.length) D.push({ t: 0, delay: cable() && +store.get(lagKey()) || 0 }); const at = t => { let d = D[0]; for (const q of D) if (Math.abs(q.t - t) < Math.abs(d.t - t)) d = q; return (t - d.delay - j.e0) / j.k; };
+  jamHeard(); const all = TR.heard(eng, j.e0 - .3, .1), last = jamPos(); j.notes = all.filter(n => n.ghost !== true && j.seen.get(n.t.toFixed(3)) && at(n.t) > -.5).map(n => ({ t: n.t, b: at(n.t), db: n.db, midi: n.m === null ? null : Math.round(n.m - eng.offset / 100), ring: n.poly.length > 0 }));
+  const dbs = j.notes.map(n => n.db).sort((a, b) => a - b), loud = dbs[dbs.length >> 1] ?? 0, click = t => { const b = at(t); return synced && Math.abs(b - Math.round(b)) * j.k < .07; }; // a sound exactly on a click can be the metronome itself, so it is not a mistake
+  j.noises = eng.noises.filter(n => n.t > j.e0 && n.t < last - .4 && n.db > loud - 12 && !click(n.t) && !all.some(o => Math.abs(o.t - n.t) < .1)).length; j.notes = j.notes.filter(n => n.midi !== null || n.t < last - .4 && !click(n.t)); // the hand that goes to the Stop button is not graded
+  j.R = IM.evaluate(j.notes, j.k, j.noises, synced ? .12 : .25); j.synced = synced; if (j.notes.length) j.clip = { x: rec.slice(Math.max(0, j.notes[0].t - .5), last), sr: rec.sr }; j.state = 'done'; return true;
+}
+const jamPos = () => rec.len / rec.sr, jamWord = (p, low) => p >= 95 ? 'Very good' : p >= 88 ? 'Good' : p >= 75 ? 'OK' : low;
+function jamResult() {
+  jamLock(); jamText(); const R = J.R, much = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`; if (!R) { $('say').textContent = `I heard ${much(J.notes.length, 'note')}. Play at least ${IM.LEAST} and you get a grade.`; $('cents').textContent = ''; return; }
+  $('note').textContent = R.points.toFixed(1); $('cents').textContent = 'points'; $('gr').textContent = R.points >= 99 ? 'S++' : TR.letter(R.points); $('gr').className = 'lock';
+  const ms = 1000 * R.lean, V = R.volume, C = R.clean, rows = [['Timing', R.rhythm, 'Loose', `Off by ${R.avg} ms on average, measured against ${R.grid}. ${R.early + R.late ? `${R.early} early and ${R.late} late out of ${much(R.count, 'note')}.` : `All ${R.count} notes landed close to the beat.`}${Math.abs(ms) > 25 ? ` Towards the end you played about ${Math.abs(ms).toFixed(0)} ms ${ms < 0 ? 'earlier' : 'later'} than at the start.` : ''}`, R.notes.map(d => ({ h: 50 + d * 300, off: Math.abs(d) > .09, late: d > .09 }))]];
+  if (V) rows.push(['Even volume', V.pct, 'Uneven', V.loud + V.quiet ? `${much(V.loud, 'note was', 'notes were')} clearly louder and ${V.quiet} clearly quieter than the rest.` : 'Every note was about equally loud.', V.off.map(d => ({ h: 50 + d * 4, off: Math.abs(d) > 3 }))]);
+  if (C) rows.push(['Clean sound', C.pct, 'Messy', C.noises + C.unclear + C.ring ? `I heard ${much(C.noises, 'scrape or thump', 'scrapes or thumps')}, ${much(C.unclear, 'unclear sound')} and another string ringing along ${much(C.ring, 'time')}. This is the least certain measure.` : 'No scrapes, unclear sounds or other strings ringing.']);
+  const weak = [[R.rhythm, R.rhythm >= 60 ? 'The beat is there. Play fewer notes and let each one land on a click.' : 'The notes and the clicks were often apart. Try a slower tempo and only two or three notes.'], [V?.pct ?? 100, 'Next time, pluck every note with the same strength.'], [C?.pct ?? 100, 'Next time, rest your free fingers on the strings you are not playing.']].sort((a, b) => a[0] - b[0])[0]; $('say').textContent = weak[0] >= 88 ? 'In time, even and clean. Try the next level of notes or a faster tempo.' : weak[1];
+  const N = J.notes.filter(n => n.midi !== null), inKey = N.filter(n => JK.kindOf(n.midi) !== 'out').length, homes = N.filter(n => JK.kindOf(n.midi) === 'home').length, h = document.createElement('h2'), e = document.createElement('p'); h.textContent = 'After the run'; e.textContent = `Your notes are not graded: ${inKey} of ${N.length} were in ${JK.title}, and you visited the home note ${much(homes, 'time')}. The points start from timing, and uneven volume and extra sounds take some away.${J.synced ? '' : ' The metronome was not heard through the microphone, so a steady delay was left out of the timing.'}`;
+  $('after').replaceChildren(h, ...rows.map(([name, pct, low, tip, bars]) => { const d = document.createElement('div'), n = document.createElement('b'), c = document.createElement('span'), t = document.createElement('p'); d.className = 'rv'; c.className = 'pc'; n.textContent = name; c.textContent = `${pct.toFixed(1)}% ${jamWord(pct, low)}`; t.textContent = tip; d.append(n, c); if (bars) { const l = document.createElement('div'); l.className = 'lv'; l.setAttribute('role', 'img'); l.setAttribute('aria-label', `${name}, your last notes one by one`); l.append(...bars.slice(-60).map(q => { const x = document.createElement('i'); x.style.height = Math.max(8, Math.min(100, q.h)) + '%'; if (q.off) x.className = 'off'; if (q.late) x.style.background = '#ff8a1f'; return x; })); d.append(l); } d.append(t); return d; }), e); $('after').hidden = false;
+}
+$('jHear').onclick = () => { if (player || prep) return stopPlay(); if (J?.clip) playClip(J.clip.x, J.clip.sr, 'jam'); };
 
 // Recording: pieces of one second in 16 bits
 class Rec {
@@ -471,11 +552,11 @@ async function start() {
   }
   src.connect(node); node.connect(mute); stream.getAudioTracks()[0].onended = stop;
   on = true; sid = new Date().toISOString().replace(/[:.]/g, '-'); eng.rec = [];
-  $('rec').disabled = false; $('rec').textContent = 'Stop'; $('rec').classList.add('stop'); $('say').textContent = mode === 'tune' ? TUSAY : 'Stay quiet for two seconds so I can learn the background hum. Then play!'; msg(auto() && wire ? `Your bass comes from ${input}. Can't hear it in your headphones? Turn on Hear your bass in the settings.` : auto() && input && !$('devL').hidden ? `Listening through ${input}. If that is wrong, press Recognize bass.` : mode === 'tune' ? 'Listening.' : 'Recording.'); if (mode === 'tune') { tuner(); eng.low = 24; } buttons(); if (mode === 'train') trainStart();
+  $('rec').disabled = false; $('rec').textContent = 'Stop'; $('rec').classList.add('stop'); $('say').textContent = mode === 'tune' ? TUSAY : 'Stay quiet for two seconds so I can learn the background hum. Then play!'; msg(auto() && wire ? `Your bass comes from ${input}. Can't hear it in your headphones? Turn on Hear your bass in the settings.` : auto() && input && !$('devL').hidden ? `Listening through ${input}. If that is wrong, press Recognize bass.` : mode === 'tune' ? 'Listening.' : 'Recording.'); if (mode === 'tune') { tuner(); eng.low = 24; } buttons(); if (mode === 'train') trainStart(); if (mode === 'jam') jamStart();
 }
 async function stop() {
-  if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); if (pctx) pctx.stale = true; eng.finish();
-  $('rec').classList.remove('stop'); $('rec').textContent = mode === 'tune' ? 'Start listening' : 'Start new'; msg(mode === 'tune' ? 'The tuner is off. Press Start listening to go on.' : over ? 'The run ended, so the recording stopped by itself.' : 'Recording stopped.'); if (!hold) $('note').textContent = '–'; if (!over) $('cents').textContent = ''; if (!over && mode === 'train') $('say').textContent = 'Stopped. Press Start new when you want to play again.'; light(null); $('lvl').style.width = 0;
+  if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); if (pctx) pctx.stale = true; eng.finish(); const jam = mode === 'jam' && jamStop();
+  $('rec').classList.remove('stop'); $('rec').textContent = mode === 'tune' ? 'Start listening' : mode === 'jam' ? 'Play again' : 'Start new'; msg(mode === 'tune' ? 'The tuner is off. Press Start listening to go on.' : over ? 'The run ended, so the recording stopped by itself.' : 'Recording stopped.'); if (!hold) $('note').textContent = '–'; if (!over) $('cents').textContent = ''; if (!over && mode === 'train') $('say').textContent = 'Stopped. Press Start new when you want to play again.'; light(null); $('lvl').style.width = 0; if (jam) jamResult();
   draw(); buttons(); await fame(); savedNote();
 }
 $('rec').onclick = () => on ? stop() : start();
@@ -486,7 +567,7 @@ const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }; 
 function tick() {
   if (on) {
     const hz = eng.live;
-    if (mode === 'tune') { tuneTick(); light(hz ? Math.round(69 + 12 * Math.log2(hz / pitch())) : null); } else if (hold || !V || hz > 240); else if (hz) { const m = eng.toMidi(hz), r = Math.round(m - eng.offset / 100), c = Math.round((m - r) * 100); put('note', noteName(r)); put('cents', Math.abs(c) <= 6 ? 'in tune' : `${c > 0 ? '+' : '−'}${Math.abs(c)} cents`); } else put('cents', '');
+    if (mode === 'tune') { tuneTick(); light(hz ? Math.round(69 + 12 * Math.log2(hz / pitch())) : null); } else if (mode === 'jam') jamLive(hz); else if (hold || !V || hz > 240); else if (hz) { const m = eng.toMidi(hz), r = Math.round(m - eng.offset / 100), c = Math.round((m - r) * 100); put('note', noteName(r)); put('cents', Math.abs(c) <= 6 ? 'in tune' : `${c > 0 ? '+' : '−'}${Math.abs(c)} cents`); } else put('cents', '');
     $('lvl').style.width = Math.max(0, Math.min(100, (eng.level + 70) * 1.6)) + '%';
     if (eng.time > SR_MAX) stop();
   }
@@ -503,7 +584,7 @@ function draw() {
   const o = Math.abs(eng.offset) > 20 ? eng.offset : 0; $('tune').hidden = $('tuneGo').hidden = !o; $('tune').textContent = o ? `The whole bass is about ${Math.abs(o)} cents ${o < 0 ? 'flat' : 'sharp'} of your tuning (A4 = ${$('a4').value} Hz). Tune it, or change Tuning (A4) in the tuner.` : '';
 }
 setInterval(() => { if (on) draw(); }, 300);
-setInterval(() => { if (on) trainTick(); }, 100);
+setInterval(() => { if (on) { trainTick(); jamTick(); } }, 100);
 setInterval(() => { if (on) trim(); }, 5000);
 
 // Claude
@@ -521,7 +602,7 @@ async function tidy(x, sr) {
 }
 async function neatRec() { if (neat?.of !== rec || neat.len !== rec.len) neat = { of: rec, len: rec.len, x: rec.slice(0, rec.len / rec.sr) }; const n = neat; if (n.R) return n.R; const c = await tidy(n.x, n.of.sr), R = new Rec(c.sr); R.add(c.x); n.R = R; return R; }
 const volume = () => rec?.len ? Bass.autoGain((p, q) => rec.slice(p, q), eng.notes, rec.len / rec.sr) : 0; // the volume of the downloaded file
-function stopPlay() { job++; prep = ''; if (player) { player.onended = null; try { player.stop(); } catch {} player = null; } spare.pause(); hearText(); bestText(); }
+function stopPlay() { job++; prep = ''; if (player) { player.onended = null; try { player.stop(); } catch {} player = null; } spare.pause(); hearText(); bestText(); jamText(); }
 $('save').onclick = async () => { const d = new Date(), p = n => String(n).padStart(2, '0'); $('save').disabled = true; $('save').textContent = 'Making the MP3…'; try { const v = volume(), data = await (await neatRec()).mp3(v); await downloads.save({ filename: `bass-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mp3`, data }); } catch { msg('The file was not downloaded.'); } $('save').textContent = 'Download audio file'; buttons(); };
 
 riffs(); setMode('train'); plugged(); if (auto() && !bass) setup();
