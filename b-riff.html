@@ -1069,14 +1069,14 @@ function riffs() {
 let V = null; // { kind: 'grid' | 'wait' | 'demo' | 'done', exp, p0 (moment of beat 0, ms), k (length of a beat, s), marks, state, pos }
 const BADGE = { noise: 1, buzz: 1, soft: 1, ring: 1, short: 1, long: 1 };
 function sign(g, kind, x, y) { // a symbol of its own for every kind of mistake
-  g.save(); g.translate(x, y); g.setLineDash([]); g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fillStyle = { soft: TEXT, buzz: '#ff9d5c', noise: TEXT }[kind] || '#ffc63d'; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+  g.save(); g.translate(x, y); g.setLineDash([]); g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fillStyle = { soft: TEXT, buzz: '#ff9d5c', noise: TEXT, late: COL.late }[kind] || COL.early; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
   if (kind === 'buzz') [-6, -3, 0, 3, 6].forEach((a, i) => g.lineTo(a, i % 2 ? -4 : 3));
   else if (kind === 'soft') { g.moveTo(-4, -2); g.lineTo(0, 3); g.lineTo(4, -2); }
   else if (kind === 'noise') { g.moveTo(-3.5, -3.5); g.lineTo(3.5, 3.5); g.moveTo(3.5, -3.5); g.lineTo(-3.5, 3.5); }
   else { const q = kind === 'late' ? 1 : -1; g.moveTo(-5 * q, 0); g.lineTo(5 * q, 0); g.moveTo(q, -3.5); g.lineTo(5 * q, 0); g.lineTo(q, 3.5); }
   g.stroke(); g.restore();
 }
-const INK = '#000', COL = { ok: '#f4eddd', late: '#ffc63d', early: '#ffc63d', wrong: '#ff5a48', extra: '#ff5a48', ring: '#b194ff', long: '#ff9d5c' }, PAPER = '#000', TEXT = '#f4eddd';
+const INK = '#000', COL = { ok: '#f4eddd', late: '#ff8a1f', early: '#ffc63d', wrong: '#ff5a48', extra: '#ff5a48', ring: '#b194ff', long: '#ff9d5c' }, PAPER = '#000', TEXT = '#f4eddd';
 // While the riff is moving, the tab always shows VIEW bars. The moving line stays at LINE of the width and the tab scrolls under it. A stopped tab shows the whole riff, and after the run the best take always fits in the window without scrolling
 const VIEW = 2, LINE = .25;
 const over = () => T?.riff === riff && T.over && V?.kind === 'done', other = () => over() && T.best?.view && T.last && T.best.view !== T.last ? V === T.last ? T.best.view : T.last : null; // the other one of the best take and the last take
