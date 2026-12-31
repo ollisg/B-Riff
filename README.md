@@ -37,7 +37,7 @@ The default tuning is A4 = 440 Hz, the most common one. You can change it from t
 
 The **Tune** tab at the top is a tuner. Play one open string at a time. B-Riff finds the string by itself, shows green when it is in tune and red when it is too low or too high, and tells you which way to turn. The reading is taken while the string rings, so muting it does not move the needle. It works for 4 and 5 strings.
 
-The **Improv** tab is for free playing. Choose a key, its mood (minor or major), which notes to show and a tempo, and press **Start playing**. The metronome starts, and the recording goes on until you press **Stop**. The neck shows the notes of the key in green and the home note with a ring. Start with five notes in one place on the neck, and then try seven notes and the whole neck. A note outside the key is not a mistake: the nearest green notes turn blue, because they are good places to go next. The grade comes from timing, even volume and clean sound, never from the notes you choose.
+The **Improv** tab is for free playing. Choose a key, its mood (minor or major), which notes to show and a tempo, and press **Start playing**. Listen to four clicks and start playing. One note on every click is enough. The recording goes on until you press **Stop**. The neck shows the notes of the key in green and the home note with a ring. Start with five notes in one place on the neck, and then try seven notes and the whole neck. A note outside the key is not a mistake: the nearest green notes turn blue, because they are good places to go next. The grade comes from timing, even volume and clean sound, never from the notes you choose.
 
 ## Feedback and your data
 

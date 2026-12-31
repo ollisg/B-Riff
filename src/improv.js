@@ -25,9 +25,10 @@ function pluck(slice, sr, t) { // slice(a, b): the recording from a to b seconds
 
 const med = a => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2 : 0; }, one = x => Math.round(x * 10) / 10;
 // Ways to divide a beat. The one that fits the playing best is used, so straight eighths, sixteenths and a shuffle are all right
-const GRIDS = [{ name: 'eighth notes', at: [0, .5] }, { name: 'a shuffle', at: [0, 1 / 3, 2 / 3] }, { name: 'sixteenth notes', at: [0, .25, .5, .75] }];
-const FINE = .035, ZERO = .15; // seconds: this close is exactly on the beat, this far earns nothing
-const credit = d => Math.max(0, Math.min(1, 1 - (Math.abs(d) - FINE) / (ZERO - FINE)));
+const GRIDS = [{ name: 'the clicks', at: [0] }, { name: 'eighth notes', at: [0, .5] }, { name: 'a shuffle', at: [0, 1 / 3, 2 / 3] }, { name: 'sixteenth notes', at: [0, .25, .5, .75] }];
+const FINE = .04, OFF = .07; // seconds: this close sounds exactly together, and further than OFF is counted as early or late
+const zero = step => Math.min(.3, Math.max(.15, .35 * step)); // this far earns nothing. step: the distance between the places in the grid. One note on every click has more room than fast notes
+const credit = (d, z) => Math.max(0, Math.min(1, 1 - (Math.abs(d) - FINE) / (z - FINE)));
 function off(b, grid) { let d = 9; for (const a of [...grid.at, 1]) { const q = b - Math.floor(b) - a; if (Math.abs(q) < Math.abs(d)) d = q; } return d; } // distance to the nearest place in the grid, in beats
 
 
@@ -40,20 +41,31 @@ function clean(notes, noises) { const pitched = notes.filter(n => n.midi !== nul
 // The points start from the rhythm, and uneven volume and extra sounds take some of them away. So they cannot lift a take that was out of time
 const LEAST = 8, COST = { volume: .4, clean: .3 };
 function evaluate(notes, k, noises = 0, most = .2) {
-  const v = notes; if (v.length < LEAST) return null; let best = null;
+  const v = notes.filter(n => n.midi !== null); if (v.length < LEAST) return null; /* a scrape or a thump is not a note that was out of time */ let best = null;
   for (const grid of GRIDS) {
-    const step = 1 / grid.at.length, cap = Math.min(most / k, step / 2); let luck = 0, N = 200; for (let i = 0; i < N; i++) luck += credit(((i + .5) / N - .5) * step * k) / N; // what random plucks would earn: a finer grid is easier to hit by chance
-    for (let i = -20; i <= 20; i++) { const shift = i / 20 * cap, sum = v.reduce((s, n) => s + credit(off(n.b - shift, grid) * k), 0) / v.length, score = (sum - luck) / (1 - luck) - .03 * GRIDS.indexOf(grid) - .02 * Math.abs(i / 20); if (!best || score > best.score) best = { score, shift, grid }; }
+    const step = 1 / grid.at.length, z = zero(step * k), cap = Math.min(most / k, step / 2); let luck = 0, N = 200; for (let i = 0; i < N; i++) luck += credit(((i + .5) / N - .5) * step * k, z) / N; // what random plucks would earn: a finer grid is easier to hit by chance
+    for (let i = -20; i <= 20; i++) { const shift = i / 20 * cap, sum = v.reduce((s, n) => s + credit(off(n.b - shift, grid) * k, z), 0) / v.length, score = (sum - luck) / (1 - luck) - .03 * GRIDS.indexOf(grid) - .02 * Math.abs(i / 20); if (!best || score > best.score) best = { score, shift, grid }; }
   }
   const mid = med(v.map(n => off(n.b - best.shift, best.grid))), shift = best.shift + mid, d = v.map(n => ({ n, d: off(n.b - shift, best.grid) * k }));
-  const step = k / best.grid.at.length; let luck = 0; for (let i = 0; i < 200; i++) luck += credit(((i + .5) / 200 - .5) * step) / 200;
-  const beat = one(100 * Math.max(0, Math.min(1, (d.reduce((s, q) => s + credit(q.d), 0) / d.length - luck) / (1 - luck))));
+  const step = k / best.grid.at.length, z = zero(step); let luck = 0; for (let i = 0; i < 200; i++) luck += credit(((i + .5) / 200 - .5) * step, z) / 200;
+  const beat = one(100 * Math.max(0, Math.min(1, (d.reduce((s, q) => s + credit(q.d, z), 0) / d.length - luck) / (1 - luck))));
   // steadiness: does the playing lean earlier or later from one quarter of the playing to the next
-  const first = v[0].b, span = Math.max(4, v.at(-1).b - first) + .01, parts = [0, 1, 2, 3].map(p => d.filter(q => Math.min(3, Math.max(0, Math.floor(4 * (q.n.b - first) / span))) === p)).filter(q => q.length > 2).map(q => med(q.map(r => r.d))), wander = parts.length > 1 ? Math.max(...parts) - Math.min(...parts) : null, lean = parts.length > 1 ? parts.at(-1) - parts[0] : 0;
-  const steady = wander === null ? null : one(100 * Math.max(0, Math.min(1, 1 - (wander - .02) / .13)));
-  const rhythm = one(steady === null ? beat : .8 * beat + .2 * steady), vol = volume(v), tidy = clean(v, noises), minus = COST.volume * (100 - (vol?.pct ?? 100)) + COST.clean * (100 - (tidy?.pct ?? 100));
+  const first = v[0].b, span = Math.max(4, v.at(-1).b - first) + .01, parts = [0, 1, 2, 3].map(p => d.filter(q => Math.min(3, Math.max(0, Math.floor(4 * (q.n.b - first) / span))) === p)).filter(q => q.length > 2).map(q => ({ n: q.length, mid: med(q.map(r => r.d)), d: q.map(r => r.d) })), mids = parts.map(q => q.mid), spread = med(parts.flatMap(q => q.d.map(x => Math.abs(x - q.mid)))) * 1.5, chance = parts.length ? 1.25 * spread / Math.sqrt(Math.min(...parts.map(q => q.n))) : 0, wander = parts.length > 1 ? Math.max(...mids) - Math.min(...mids) : null, raw = parts.length > 1 ? mids.at(-1) - mids[0] : 0, lean = Math.abs(raw) > 2.5 * chance ? raw : 0; // chance: how much loose playing moves the middle of a quarter by itself. That is not a change of tempo
+  const steady = wander === null ? null : one(100 * Math.max(0, Math.min(1, 1 - (wander - .02 - 2 * chance) / .13)));
+  const rhythm = one(steady === null ? beat : .8 * beat + .2 * steady), vol = volume(v), tidy = clean(notes, noises), minus = COST.volume * (100 - (vol?.pct ?? 100)) + COST.clean * (100 - (tidy?.pct ?? 100));
+  const whole = q => { const b = q.n.b - shift; return Math.abs(b - Math.round(b)) < .5 / best.grid.at.length; }, part = (L, f) => { const q = L.filter(f).map(x => x.d); return { count: q.length, avg: q.length ? Math.round(1000 * q.reduce((s, x) => s + Math.abs(x), 0) / q.length) : 0, side: Math.round(1000 * med(q)) }; };
   const avg = one(1000 * d.reduce((s, q) => s + Math.abs(q.d), 0) / d.length);
-  return { points: one(Math.max(0, rhythm - minus)), rhythm, beat, steady, avg, lean, wander, shift, grid: best.grid.name, volume: vol, clean: tidy, notes: d.map(q => q.d), count: v.length, late: d.filter(q => q.d > .09).length, early: d.filter(q => q.d < -.09).length };
+  return { points: one(Math.max(0, rhythm - minus)), rhythm, beat, steady, avg, lean, wander, shift, grid: best.grid.name, volume: vol, clean: tidy, notes: d.map(q => q.d), count: v.length, late: d.filter(q => q.d > OFF).length, early: d.filter(q => q.d < -OFF).length, on: part(d, q => whole(q)), between: part(d, q => !whole(q)), far: Math.round(1000 * [...d].map(q => Math.abs(q.d)).sort((a, b) => a - b)[Math.floor(.8 * d.length)]), steadyMs: Math.round(1000 * shift * k), bpm: Math.round(60 / k) };
 }
-root.BassImprov = { LEVELS, LEAST, FRETS, key, keyName, pluck, volume, clean, evaluate };
+// What to do about the timing: what happened, and one thing to try. null when the timing is good
+function advice(R) {
+  if (R.rhythm >= 93) return null; const side = x => x < 0 ? 'early' : 'late', slow = R.bpm < 75, lean = Math.round(1000 * R.lean);
+  if (R.steady !== null && Math.abs(lean) > 60) return `You ${lean < 0 ? 'ran ahead of the clicks: by the end you were' : 'fell behind the clicks: by the end you were'} ${Math.abs(lean)} ms ${lean < 0 ? 'earlier' : 'later'} than at the start. Listen to every click, and pluck together with it.`;
+  const gap = R.between.side - R.on.side; // a steady shift is shared by all notes, so only the difference tells about the notes between the clicks
+  if (R.between.count > 3 && R.on.count > 3 && Math.abs(gap) > 60) return `The notes between the clicks came about ${Math.abs(gap)} ms too ${side(gap)}, compared with the ones on the clicks. Count "one and two and" and play them exactly on "and".`;
+  if (R.between.count > 3 && R.on.count > 3 && R.between.avg > 45 && R.between.avg > 1.4 * R.on.avg) return `On the clicks you were ${R.on.avg} ms off, but between them ${R.between.avg} ms. Play only on the clicks first, and then add the others back.`;
+  const how = R.early > 2 * R.late ? `${R.early} notes came too early. Wait until you hear the click` : R.late > 2 * R.early ? `${R.late} notes came too late. Get your finger ready on the string before the click` : `Some notes came early and some late, often by ${R.far} ms. Count "one, two, three, four" with the clicks`;
+  return `${how}.${slow ? ' A very slow click is hard to hit, because the wait is long. Try 80 bpm.' : R.bpm > 95 ? ' A slower tempo gives you more time.' : R.grid === 'the clicks' ? ' Stay on one note until it feels easy.' : ' Play only one note on every click.'}`;
+}
+root.BassImprov = { advice, OFF, LEVELS, LEAST, FRETS, key, keyName, pluck, volume, clean, evaluate };
 })(typeof window === 'undefined' ? globalThis : window);
