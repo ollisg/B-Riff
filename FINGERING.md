@@ -53,7 +53,7 @@ The hand used to travel 19.8 metres when every riff was played once. Now it trav
 | Psycho Killer | 1351 | 533 | E5×7 E0 E3 D3 A5 A3 D3 A5 A3 D5 A7 A5 D5 A7 A5 E5×2 E3 E5×2 E3 E5×2 E3 E5×2 | E5×7 E0 E3 D3 D0 A3 D3 D0 A3 G0 D2 D0 G0 D2 D0 A0×2 E3 A0×2 E3 A0×2 E3 E5×2 |
 | Roundabout | 380 | 380 | E0 E2 E3×2 A0 A2 D0 D2 E0 E2 E3×2 A0 A2 D0 D2 | E0 E2 E3×2 A0 A2 D0 D2 E0 E2 E3×2 A0 A2 D0 D2 |
 | A Forest | 1049 | 502 | E5×2 E3 E5×3 A3×2 E5 A3×2 E0 E1×2 E0 E1×2 A3 A5×2 A3 A5×2 E3 | E5×2 E3 A0×3 A3×2 A0 A3×2 E0 E1×2 E0 E1×2 A3 D0×2 A3 D0×2 E3 |
-| Murderers | 486 | 388 | D9 D6 D7×2 G6 G9 D9 D7 D6 D7×2 | D9 A11 A12×2 D11 G9 D9 D7 D6 D7×2 |
+| Murderers Melody | 486 | 388 | D9 D6 D7×2 G6 G9 D9 D7 D6 D7×2 | D9 A11 A12×2 D11 G9 D9 D7 D6 D7×2 |
 | Let's Groove | 723 | 168 | E0 E3 E5 E3 E2 E7 E5 E7 | E0 E3 A0 E3 E2 A2 A0 A2 |
 | Head Over Heels | 735 | 280 | A0 A2 A0 A4 A0×3 D5 D4 D2 D0 D2 D5 D7 | A0 E7 A0 E9 A0×3 G0 A9 A7 D0 A7 G0 D7 |
 | La Grange | 185 | 32 | A0×12 A3 A5 A3 | A0×12 E8 D0 E8 |
