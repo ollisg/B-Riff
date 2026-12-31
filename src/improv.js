@@ -37,6 +37,17 @@ function volume(notes) { const v = notes.filter(n => n.midi !== null && n.db !==
 // Cleanness: scrapes, thumps and unclear sounds count as one, another string ringing along as a half, because hearing it is less certain
 function clean(notes, noises) { const pitched = notes.filter(n => n.midi !== null).length, unclear = notes.length - pitched, ring = notes.filter(n => n.ring).length; return pitched ? { pct: one(100 * Math.max(0, 1 - (noises + unclear + .5 * ring) / notes.length)), noises, unclear, ring } : null; }
 
+// Pauses and note length. Only hints, never part of the grade: playing on without a pause and short notes can both be a choice
+// notes: [{ b, e (start and end in beats), midi }]. A pause is a real gap in the rhythm. Short notes in an even row are not pauses, they are cut short
+const GAP = .1, REST = 16; // seconds of silence before the next note that is heard as a cut, and the clicks in a row after which a pause would be welcome
+function flow(notes, k) {
+  const v = notes.filter(n => n.e !== undefined).sort((a, b) => a.b - b.b); if (v.filter(n => n.midi !== null).length < LEAST) return null;
+  const runs = [], gaps = []; let from = v[0].b;
+  for (let i = 1; i < v.length; i++) { const step = v[i].b - v[i - 1].b, quiet = Math.max(0, v[i].b - v[i - 1].e); if (step >= 1.8 || step >= 1.4 && quiet >= .75) { runs.push(v[i - 1].b - from); from = v[i].b; } else if (v[i - 1].midi !== null) gaps.push(quiet * k); }
+  runs.push(v.at(-1).b - from); const longest = Math.round(Math.max(...runs)) + 1, cut = gaps.filter(g => g > GAP), enough = gaps.length >= LEAST;
+  return { pauses: runs.length - 1, longest, endless: longest > REST, joins: gaps.length, cut: cut.length, gap: cut.length ? Math.round(1000 * med(cut)) : 0, short: enough && cut.length > .5 * gaps.length };
+}
+
 // notes: [{ b (start in beats), midi, db, ring }]. noises: scrapes and thumps between the notes. most: the biggest steady delay (s) that is the device's and not the player's. Returns null when there is too little to grade
 // The points start from the rhythm, and uneven volume and extra sounds take some of them away. So they cannot lift a take that was out of time
 const LEAST = 8, COST = { volume: .4, clean: .3 };
@@ -67,5 +78,5 @@ function advice(R) {
   const how = R.early > 2 * R.late ? `${R.early} notes came too early. Wait until you hear the click` : R.late > 2 * R.early ? `${R.late} notes came too late. Get your finger ready on the string before the click` : `Some notes came early and some late, often by ${R.far} ms. Count "one, two, three, four" with the clicks`;
   return `${how}.${slow ? ' A very slow click is hard to hit, because the wait is long. Try 80 bpm.' : R.bpm > 95 ? ' A slower tempo gives you more time.' : R.grid === 'the clicks' ? ' Stay on one note until it feels easy.' : ' Play only one note on every click.'}`;
 }
-root.BassImprov = { advice, OFF, LEVELS, LEAST, FRETS, key, keyName, pluck, volume, clean, evaluate };
+root.BassImprov = { advice, OFF, LEVELS, LEAST, FRETS, key, keyName, pluck, volume, clean, flow, evaluate };
 })(typeof window === 'undefined' ? globalThis : window);
