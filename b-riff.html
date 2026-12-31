@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>B-Riff</title>
-<meta name="claude:search" content="Live listener for bass guitar practice. Records from the microphone, marks wrong notes, scrapes, fret buzz and strings ringing by accident. The riff trainer teaches famous riffs on a karaoke-style tab timeline in two stages and grades the best take from F-- to S++. Matte black theme with cream white controls. B-Riff, Bass Listener.">
+<meta name="claude:search" content="Live listener for bass guitar practice. Records from the microphone, marks wrong notes, scrapes and strings ringing by accident. The riff trainer teaches famous riffs on a karaoke-style tab timeline in two stages and grades the best take from F-- to S++. Matte black theme with cream white controls. B-Riff, Bass Listener.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
 <style>
@@ -18,13 +18,12 @@ h1{font-size:var(--s2);font-weight:800;font-stretch:125%;letter-spacing:-.02em;m
 .now{display:grid;grid-template-columns:minmax(150px,max-content) minmax(0,1fr) auto;gap:calc(20px*var(--sp)) calc(28px*var(--sp));align-items:center;min-height:150px}
 #note{font-size:var(--s3);font-weight:800;line-height:1;font-stretch:80%;white-space:nowrap}
 #big{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 18px}#gr{font-size:var(--s3);font-weight:800;line-height:1;font-stretch:80%;color:var(--accent);opacity:.38;transition:opacity .4s}#gr:empty{display:none}#gr.lock{opacity:1;font-size:var(--s3)}
-.vol{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-block:20px 18px}.vol input{flex:1 1 200px;min-width:0;max-width:420px;accent-color:var(--accent)}.vol output{min-width:76px;font-variant-numeric:tabular-nums}.vol button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);text-shadow:none}
 #after{padding:calc(18px*var(--sp)) calc(20px*var(--sp));border:var(--b) solid var(--ink);box-shadow:var(--edge);border-radius:var(--r);background:#000}#after h2{margin:0 0 6px}#after .rv+.rv{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}#after .rv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline}#after .pc{font-weight:800;font-size:var(--s2);color:var(--accent);font-variant-numeric:tabular-nums}#after p{margin:0;grid-column:1/-1}#after .lv{grid-column:1/-1;display:flex;align-items:flex-end;gap:4px;height:58px;margin:6px 0;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}#after .lv i{flex:1;max-width:44px;border-radius:4px;background:var(--accent)}#after .lv i.off{background:#ffc63d}
 #cents{margin-top:9px;min-height:24px;font-variant-numeric:tabular-nums}
 #say{font-size:var(--s2);line-height:1.5;font-weight:600;margin:0;overflow-wrap:anywhere}
 nav{display:flex;gap:4px;background:var(--card);border:var(--b) solid var(--ink);box-shadow:var(--edge);border-radius:var(--r);padding:4px}nav button{background:none;border:0;box-shadow:none;padding:6px 14px}nav button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);text-shadow:none}
 #lamp{--c:var(--accent);width:60px;display:grid;gap:8px;padding:6px;background:#000;border-radius:var(--r);box-shadow:var(--edge)}#lamp i{height:8px;border-radius:min(var(--r),3px);background:#2e2c28}#lamp i.on{background:var(--c);box-shadow:0 0 12px 1px color-mix(in srgb,var(--c) 70%,transparent)}#lamp i.now1{animation:lamp 1.1s ease-in-out infinite alternate}#lamp.full{--c:#58c795}#lamp.full i{opacity:var(--beat,1)}#lamp.full i.now1{animation:none}#lamp.over{--c:#eda36e}@keyframes lamp{to{opacity:.6}}
-#roll{overflow-x:auto;border-radius:var(--r);background:#000;border:var(--b) solid var(--glow);box-shadow:var(--edge)}#sync{margin-bottom:0;font-size:var(--s1);color:var(--soft)}#sync.warn{color:#ffc63d}#lane{display:block;width:100%;height:348px;transition:filter .2s,opacity .2s}/* the take is being checked: a grey tab and a ring in place of the text */body.busy:not(.tune) #lane{filter:grayscale(1);opacity:.4}body.busy:not(.tune) #roll{--glow:#5a574f!important}body.busy:not(.tune) #say{position:relative;color:transparent;text-shadow:none}body.busy:not(.tune) #say::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;box-sizing:border-box;border:6px solid #5a574f;border-top-color:var(--accent);border-radius:50%;box-shadow:0 0 0 var(--o) #000,inset 0 0 0 var(--o) #000;will-change:transform;animation:ring .9s linear infinite}@keyframes ring{to{transform:rotate(1turn)}}/* the legend is a small caption of the tab: symbols at half size, on one line */#key{display:flex;flex-wrap:wrap;gap:4px calc(16px*var(--sp));font-size:calc(var(--s1)*.65);line-height:1.4;margin-top:8px}#go{background:var(--accent);color:var(--accent-ink);border:0;font-size:var(--s1);font-weight:700}#key canvas{width:11px;height:11px;vertical-align:-2px;margin-right:5px;border-radius:min(var(--r),2px);background:#000;box-shadow:0 0 0 calc(var(--o)*.25) #000}#faults{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:max(14px*var(--sp),var(--o)*2 + 5px)}#faults li{display:flex;gap:max(14px*var(--sp),var(--o)*2 + 5px);border:0;padding:0}#faults button{text-align:left;font-weight:400;font-size:var(--s1);line-height:1.55;flex:1}#faults button+button{flex:none;font-size:var(--s1)}#faults button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);text-shadow:none}#faults b{display:block;margin:0}#faults button[aria-pressed=true] b{color:inherit}#go{font-size:var(--s1);padding:10px 24px}#ctl button{padding-inline:9px}#ctl select{padding-inline:6px}#mine{min-width:166px}/* the buttons fit on one row, and the row does not move when the text changes */.train .now{min-height:calc(var(--s2)*6.1)}.train #note{font-size:var(--s3)}#beat{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--accent);opacity:.2;vertical-align:-3px;margin-right:8px}
+#roll{overflow-x:auto;border-radius:var(--r);background:#000;border:var(--b) solid var(--glow);box-shadow:var(--edge)}#sync{margin-bottom:0;font-size:var(--s1);color:var(--soft)}#sync.warn{color:#ffc63d}#lane{display:block;width:100%;height:348px;transition:filter .2s,opacity .2s}/* the take is being checked: a grey tab and a ring in place of the text */body.busy:not(.tune) #lane{filter:grayscale(1);opacity:.4}body.busy:not(.tune) #roll{--glow:#5a574f!important}body.busy:not(.tune) #say{position:relative;color:transparent;text-shadow:none}body.busy:not(.tune) #say::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;box-sizing:border-box;border:6px solid #5a574f;border-top-color:var(--accent);border-radius:50%;box-shadow:0 0 0 var(--o) #000,inset 0 0 0 var(--o) #000;will-change:transform;animation:ring .9s linear infinite}@keyframes ring{to{transform:rotate(1turn)}}/* the legend is a small caption of the tab: symbols at half size, on one line */#key{display:flex;flex-wrap:wrap;gap:4px calc(16px*var(--sp));font-size:calc(var(--s1)*.65);line-height:1.4;margin-top:8px}#go{background:var(--accent);color:var(--accent-ink);border:0;font-size:var(--s1);font-weight:700}#key canvas{width:11px;height:11px;vertical-align:-2px;margin-right:5px;border-radius:min(var(--r),2px);background:#000;box-shadow:0 0 0 calc(var(--o)*.25) #000}#faults{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:max(14px*var(--sp),var(--o)*2 + 5px)}#faults li{display:flex;gap:max(14px*var(--sp),var(--o)*2 + 5px);border:0;padding:0}#faults button{text-align:left;font-weight:400;font-size:var(--s1);line-height:1.55;flex:1}#faults button+button{flex:none;font-size:var(--s1)}#faults button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);text-shadow:none}#faults b{display:block;margin:0}#faults button[aria-pressed=true] b{color:inherit}#go{font-size:var(--s1);padding:10px 24px}#ctl button{padding-inline:9px}#ctl select{padding-inline:6px}#mine{min-width:166px}/* the buttons fit on one row, and the row does not move when the text changes */.train .now{min-height:calc(var(--s2)*6.1)}.train #note{font-size:var(--s3)}
 .gap{margin-top:calc(36px*var(--sp))}.riffs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:max(18px*var(--sp),var(--o)*2 + 5px);margin-bottom:14px}.riffs button{display:grid;align-content:start;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;text-align:left;font-weight:400;padding:14px 16px;line-height:1.55}.riffs b{font-size:var(--s1)}.riffs i{font:800 var(--s2)/1 Archivo,sans-serif;grid-row:1/3;grid-column:2;align-self:center;color:var(--hot)}.riffs span{font-size:var(--s1);color:var(--soft)}.riffs button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);text-shadow:none}.riffs button[aria-pressed=true] :is(i,span){color:inherit}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--s1);color:var(--ink)}.check input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
 #board{display:block;width:100%;height:190px;overflow:visible}
@@ -33,26 +32,25 @@ button,select,input[type=text]{font:inherit;font-size:var(--s1);min-height:44px;
 button{cursor:pointer;font-weight:600}#rec,#go,#suOk,button[aria-pressed=true],button[aria-pressed=true] *{text-shadow:none}button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #f4eddd;outline-offset:2px}
 #rec{background:var(--accent);color:var(--accent-ink);border:0;padding:10px 24px;font-size:var(--s1);font-weight:700}
-.acts{display:flex;flex-wrap:wrap;gap:max(14px*var(--sp),var(--o)*2 + 5px);align-items:center}#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:var(--s1)}
+.acts{display:flex;flex-wrap:wrap;gap:max(14px*var(--sp),var(--o)*2 + 5px);align-items:center}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:max(16px*var(--sp),var(--o)*2 + 5px)}
-label{display:grid;gap:calc(var(--o) + 3px);font-size:var(--s1);color:var(--soft)}label>*{width:100%}
+#input{display:flex;flex-wrap:wrap;justify-content:center}#input label{flex:0 1 280px}label{display:grid;gap:calc(var(--o) + 3px);font-size:var(--s1);color:var(--soft)}label>*{width:100%}
 
 ul{list-style:none;margin:0;padding:0}li{border-bottom:1px solid var(--line);padding:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
 li b{font-variant-numeric:tabular-nums;color:var(--hot);margin-right:6px}li button{flex:none;font-size:var(--s1);padding:6px 12px}
-pre{border:var(--b) solid var(--ink);box-shadow:var(--edge);margin:0;font:var(--s1)/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow-y:auto;background:var(--card);padding:14px;border-radius:var(--r)}
-h3{font-size:var(--s1);margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{font-weight:600;color:var(--hot);margin:0 0 8px}
-#review{max-width:760px;margin-inline:auto;text-align:center}#review p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}small,.mut{color:var(--soft);font-size:var(--s1)}
+a{color:var(--hot);font-weight:600}#tune{font-weight:600;color:var(--hot);margin:0 0 8px}
+section:has(>#review:empty){display:none}#review{max-width:760px;margin-inline:auto;text-align:center}#review p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}small,.mut{color:var(--soft);font-size:var(--s1)}
 #tuL{margin-top:calc(18px*var(--sp))}#tuL li{display:grid;grid-template-columns:64px minmax(0,1fr) 190px;gap:16px;padding:14px 0}#tuL b{font-size:var(--s2);line-height:1;font-weight:800;margin:0;color:var(--ink)}#tuL .sc{position:relative;border:var(--b) solid var(--ink);box-shadow:var(--edge);height:34px;border-radius:var(--r);background:linear-gradient(#58c79533,#58c79533) 50%/10% 100% no-repeat,linear-gradient(var(--soft),var(--soft)) 50%/2px 100% no-repeat,var(--card)}#tuL .sc i{position:absolute;top:-4px;bottom:-4px;left:50%;width:8px;margin-left:-4px;border-radius:4px;background:var(--soft);opacity:0;transition:left .12s}#tuL span{font-weight:600;font-variant-numeric:tabular-nums;line-height:1.55}#tuL .good b,#tuL .good span{color:#58c795}#tuL .off b,#tuL .off span{color:#ff5a48}#tuL .good i{background:#58c795;opacity:1}#tuL .off i{background:#ff5a48;opacity:1}#tuL li.now2{box-shadow:inset 4px 0 0 var(--accent);padding-left:12px}
-body.tune .band:not(header),body.tune header>:not(.top,#setup,#tuner,#board,.now,.meter),body.tune .now>div{display:none!important}body.tune .now{display:block;min-height:0}body:not(.tune) #board{display:none}
+body.tune .band:not(header),body.tune header>:not(.top,#setup,#tuner,#board,.now,.meter),body.tune .now>div{display:none!important}body.tune .now{display:block;min-height:0}body:not(.tune) :is(#board,.meter){display:none}
 body.setup .band:not(header),body.setup header>:not(.top,#setup),body.setup nav,body.setup .top .acts{display:none!important}#setup{padding:14vh 0;text-align:center}#setup h2{font-size:var(--s2);margin:0 auto 14px;max-width:18em;overflow-wrap:anywhere}#setup p{color:var(--soft);font-size:var(--s1);margin:0 auto 26px;max-width:34em;overflow-wrap:anywhere}#setup .acts{justify-content:center}#suOk{background:var(--accent);color:var(--accent-ink);border:0;padding:12px 30px;font-size:var(--s1);font-weight:700}
 #ctl label{display:flex;align-items:center;gap:calc(var(--o) + 8px);margin-left:auto}#ctl select{width:auto}
 summary{cursor:pointer;color:var(--soft);padding:10px 0}
-/* Top row: the round buttons sit next to the clock and the Stop button, and their place is always reserved, so that nothing jumps between rounds */
+/* Top row: the round buttons sit next to the Stop button, and their place is always reserved, so that nothing jumps between rounds */
 .top{display:grid;grid-template-columns:auto auto 1fr auto}.top nav{margin-left:14px}.top>.acts{justify-content:flex-end}#rec{min-width:122px}.top .acts button{white-space:nowrap}#go::before,#rec.stop::before{content:'';display:inline-block;width:.8em;height:.8em;margin-right:.6em;vertical-align:-.04em;background:currentColor}#go::before{clip-path:polygon(8% 0,100% 50%,8% 100%)}#sync{min-height:3.2em}
 /* Everything centred: headings, texts, buttons, controls and lists. Long text inside boxes stays on the left so that it is easy to read */
-h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:center}.acts,.key,.vol{justify-content:center}.vol{display:grid;grid-template-columns:minmax(0,420px);justify-items:center;gap:14px}.vol span{display:flex;justify-content:center;gap:10px;white-space:nowrap}.vol output{min-width:0}.vol input{width:100%;max-width:none;margin:0}.vol button{text-align:center}/* the text, the slider and the button are on rows of their own */#after .lv{justify-content:center}#after p{text-align:center}#ctl label{margin-left:0}
+h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:center}.acts,.key{justify-content:center}#after .lv{justify-content:center}#after p{text-align:center}#ctl label{margin-left:0}
 .riffs{--n:4;--g:max(18px*var(--sp),var(--o)*2 + 5px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g)}.riffs button{flex:0 0 calc((100% - (var(--n) - 1)*var(--g))/var(--n))}
-#rounds,#sess{max-width:760px;margin-inline:auto}li.mut{justify-content:center;text-align:center}#tuRec,#tuneGo,#ask,#wipe{display:block;margin-inline:auto}#tuL li{grid-template-columns:170px minmax(0,1fr) 170px}#tuL b{text-align:right}body.tune #say{text-align:center}
+#tuRec,#tuneGo{display:block;margin-inline:auto}#tuL li{grid-template-columns:170px minmax(0,1fr) 170px}#tuL b{text-align:right}body.tune #say{text-align:center}
 /* The height of a capital letter in the logo is 0.686 of its font size, about 73 % of the top row buttons */
 .top h1{font-size:calc(46.7px*var(--logo));line-height:.7;white-space:nowrap}
 /* --bh is the height of the buttons in the top row. The area for the finger is never lower than 44 px */
@@ -71,11 +69,11 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
 { const WIDTH = 1120, root = document.documentElement, set = (k, v) => root.style.setProperty(k, v); let page = null;
   const fit = () => { const w = root.clientWidth, z = document.body?.classList.contains('setup') ? 1 : Math.min(1, w / WIDTH); set('--z', z); set('--vw', w / z / 100 + 'px'); set('--pw', z < 1 ? WIDTH + 'px' : 'auto'); set('--tf', z < 1 ? `scale(${z})` : 'none'); if (page) set('--fh', z < 1 ? Math.ceil(page.offsetHeight * z) + 'px' : 'auto'); };
   fit(); addEventListener('resize', fit); document.addEventListener('DOMContentLoaded', () => { page = document.getElementById('page'); fit(); new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ['class'] }); new ResizeObserver(fit).observe(page); }); }
-</script><style>section:has(>#ask){display:none}</style></head><body><div id="fit"><div id="page">
+</script><style>section:has(>#review){display:none}</style></head><body><div id="fit"><div id="page">
 <header class="band">
-  <div class="top"><h1>B-Riff</h1><nav aria-label="Mode"><button id="mTrain">Riff trainer</button><button id="mTune">Tune</button></nav><div class="acts tr" id="act"><button id="other" hidden>Other riffs</button><button id="hear" hidden>Hear your take</button><button id="go" hidden>Next round</button></div><div class="acts" id="main"><span id="beat" class="tr" aria-hidden="true"></span><span id="clock">0:00</span><button id="rec">Start riff</button></div></div>
+  <div class="top"><h1>B-Riff</h1><nav aria-label="Mode"><button id="mTrain">Riff trainer</button><button id="mTune">Tune</button></nav><div class="acts tr" id="act"><button id="other" hidden>Other riffs</button><button id="hear" hidden>Hear your take</button><button id="go" hidden>Next round</button></div><div class="acts" id="main"><button id="rec">Start riff</button></div></div>
   <div id="setup" hidden><h2 id="suH" aria-live="polite"></h2><p id="suP" aria-live="polite"></p><div class="acts"><button id="suOk"></button><button id="suNo"></button></div></div>
-  <div id="tuner" hidden><div class="set"><label>Bass<select id="tStr"></select></label><label>Tuning (A4)<select id="tA4"></select></label><label>Strings<select id="tDrop"></select></label></div><ul id="tuL"></ul><p class="mut" id="tuM" aria-live="polite"></p><button id="tuRec">Recognize bass</button></div>
+  <div id="tuner" hidden><div class="set"><label>Bass<select id="strings"><option value="4">4 strings</option><option value="5">5 strings</option></select></label><label>Tuning (A4)<select id="a4"><option value="440">440 Hz (standard)</option><option value="430">430 Hz</option><option value="432">432 Hz</option><option value="435">435 Hz</option><option value="438">438 Hz</option><option value="442">442 Hz</option><option value="444">444 Hz</option></select></label><label>Strings<select id="drop"><option value="0">E A D G</option><option value="1">Half step down (Eb)</option><option value="2">Whole step down (D)</option></select></label></div><ul id="tuL"></ul><p class="mut" id="tuM" aria-live="polite"></p><button id="tuRec">Recognize bass</button></div>
   <svg id="board" role="img" aria-label="Fretboard showing the note that is ringing"></svg>
   <div id="roll" class="tr"><canvas id="lane" role="img" aria-label="Riff tab on top and your own playing below on the same timeline"></canvas></div>
   <div class="key tr" id="key"></div>
@@ -86,23 +84,17 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
   <div id="after" class="tr" hidden></div>
   <ol id="faults" class="tr" hidden></ol>
 </header>
-<section class="band tr"><h2>Short exercises</h2><div class="riffs" id="drills"></div><h2 class="gap">Choose a riff</h2><div class="riffs" id="riffs"></div>
-  <h2 class="gap">Rounds</h2><ul id="rounds"><li class="mut">Every round and its main finding are listed here.</li></ul></section>
-<section class="band"><div class="set">
-  <label>Bass<select id="strings"><option value="4">4 strings</option><option value="5">5 strings</option></select></label>
-  <label>Tuning (A4)<select id="a4"><option value="440">440 Hz (standard)</option><option value="430">430 Hz</option><option value="432">432 Hz</option><option value="435">435 Hz</option><option value="438">438 Hz</option><option value="442">442 Hz</option><option value="444">444 Hz</option></select></label>
-  <label>Strings<select id="drop"><option value="0">E A D G</option><option value="1">Half step down (Eb)</option><option value="2">Whole step down (D)</option></select></label>
+<section class="band tr"><h2>Short exercises</h2><div class="riffs" id="drills"></div><h2 class="gap">Choose a riff</h2><div class="riffs" id="riffs"></div></section>
+<section class="band"><div class="set" id="input">
   <label>Bass sound comes from<select id="plug"><option value="auto">The input I recognized</option><option value="">The microphone</option><option value="1">A cable</option></select></label>
   <label id="devL" hidden>Input<select id="dev"></select></label>
   <label id="monL" hidden>Hear your bass<select id="mon"><option value="0">Off, my audio interface plays it</option><option value=".4">Quiet</option><option value="1">Normal</option><option value="2.2">Loud</option></select></label>
 </div><p class="mut" id="plugT" hidden>Use headphones, wired if you can. If your bass sounds late or doubled, set Hear your bass to Off and turn on direct monitoring in your audio interface.</p><div class="acts" style="margin-top:12px"><button id="recog">Recognize bass</button><span class="mut" id="recogT"></span></div><p class="mut" id="msg"></p><p id="tune" hidden></p><button id="tuneGo" hidden>Open the tuner</button></section>
-<section class="band"><h2>Claude feedback</h2><div id="review"></div><button id="ask" disabled>Ask for feedback on the whole recording</button></section>
+<section class="band"><h2>Claude feedback</h2><div id="review"></div></section>
 <section class="band"><h2>Recording</h2>
-  <div class="acts"><button id="play" disabled>Play</button><button id="save" disabled>Download audio file</button></div>
-  <div class="vol"><span><label for="vol">Playback volume</label><output id="volv" for="vol">Auto</output></span><input type="range" id="vol" min="0" max="40" step="0.5" value="0"><button id="vauto" aria-pressed="true">Auto</button></div>
+  <div class="acts"><button id="save" disabled>Download audio file</button></div>
   <p class="mut">The metronome is always removed from playback and downloads. Grading uses the original sound.</p>
-  <p class="mut" id="saved"></p><details><summary>Second-by-second analysis</summary><pre id="log">The analysis appears here while you play.</pre></details></section>
-<section class="band" id="old" hidden><h2>Earlier recordings</h2><p class="mut">New recordings are no longer saved here. Only your best take of each riff is.</p><button id="wipe" style="margin-bottom:12px">Delete all old recordings</button><ul id="sess"></ul></section>
+  <p class="mut" id="saved"></p></section>
 </div></div>
 <script>
 // Feedback button, only in the web version. The technical details have their own checkbox and field, separate from the writer's message; they can be read, edited or left out. Only Continue opens the Tally form and passes the details to it in the address, so nothing is sent before that.
@@ -783,7 +775,6 @@ function evalGrid(engine, exp, t0, k, now = engine.time, again = 0, cap = .35) {
     const next = exp[i + 1]?.b ?? Infinity, stop = e.b + e.d, gap = next - stop, over = Math.min(b + len, next) - stop, held = `held ${len.toFixed(1)} of ${e.d.toFixed(1)} beats`;
     if (e.d >= .8 && n.done && len < .5 * e.d && len * k < 1.2) { R.faults.push({ i, type: 'short', held }); R.marks.push({ i, kind: 'short', held, s: e.s, f: e.f, b: b + len, d: Math.max(.2, stop - b - len) }); }
     if (gap >= .4 && gap < 99 && over > .6 * gap && over * k > .15) { R.faults.push({ i, type: 'long', held }); R.marks.push({ i, kind: 'long', held, s: e.s, f: e.f, b: stop, d: over }); } // rang over the rest
-    if (n.buzz) { R.faults.push({ i, type: 'buzz' }); R.marks.push({ i, kind: 'buzz', s: e.s, f: e.f, b, d: len }); }
     if (n.db < loud - 8) { R.faults.push({ i, type: 'soft' }); R.marks.push({ i, kind: 'soft', s: e.s, f: e.f, b, d: len }); }
     for (const p of n.poly.slice(0, 1)) { const q = spot(p - best.off / 100, []); R.faults.push({ i, type: 'ring', got: q.f === 0 ? q.s : name(p) }); R.marks.push({ i, kind: 'ring', got: q.f === 0 ? q.s : name(p), ...q, b: b + .2, d: Math.min(len, 1) }); }
   });
@@ -906,9 +897,9 @@ class Wait {
   }
 }
 
-const WHAT = { soft: 'note too quiet', wrong: 'wrong note', miss: 'note missing', extra: 'extra note', late: 'too late', early: 'too early', short: 'note cut off too soon', long: 'note rang too long', noise: 'scrape or thump', buzz: 'fret buzz', ring: 'another string ringing' };
-const TIP = { long: 'Stop the string when the block ends: lift the finger slightly or rest your palm on it.', wrong: 'Check the fret before you play it.', miss: 'Pluck every note clearly.', extra: 'Mute the strings you are not playing.', late: 'Move your hand early, while the previous note rings.', early: 'Let the beat finish before you change.', short: 'Keep the finger pressed for the whole note.', noise: 'Lighten your grip before you shift.', soft: 'Pluck harder and press the string all the way down.', buzz: 'Press closer to the fret, just behind it.', ring: 'Rest your free fingers on the other strings.' };
-const WEIGHT = { wrong: 10, miss: 10, extra: 6, late: 4, early: 4, short: 3, long: 3, noise: .7, buzz: .7, soft: .7, ring: 1.5 };
+const WHAT = { soft: 'note too quiet', wrong: 'wrong note', miss: 'note missing', extra: 'extra note', late: 'too late', early: 'too early', short: 'note cut off too soon', long: 'note rang too long', noise: 'scrape or thump', ring: 'another string ringing' };
+const TIP = { long: 'Stop the string when the block ends: lift the finger slightly or rest your palm on it.', wrong: 'Check the fret before you play it.', miss: 'Pluck every note clearly.', extra: 'Mute the strings you are not playing.', late: 'Move your hand early, while the previous note rings.', early: 'Let the beat finish before you change.', short: 'Keep the finger pressed for the whole note.', noise: 'Lighten your grip before you shift.', soft: 'Pluck harder and press the string all the way down.', ring: 'Rest your free fingers on the other strings.' };
+const WEIGHT = { wrong: 10, miss: 10, extra: 6, late: 4, early: 4, short: 3, long: 3, noise: .7, soft: .7, ring: 1.5 };
 const place = (exp, i) => `Note ${(exp[i].n ?? i) + 1} (${nm(exp[i].midi)}${exp[i].again ? ', second time' : ''})`;
 
 function points(R) { let p = 100; for (const f of R.faults) p -= WEIGHT[f.type] * 14 / Math.max(7, R.exp.length); p -= Math.max(0, R.spread - .08) * 60; return Math.max(0, Math.round(p * 10) / 10); }
@@ -917,7 +908,7 @@ const SCALE = [['S+', 97], ['S', 94], ['S-', 92], ['A+', 89], ['A', 86], ['A-', 
 const letter = q => SCALE.find(x => q >= x[1])[0];
 function grade(R, ratio) { // points = accuracy × share of the original tempo: a clean take at half the tempo is 50 points
   const p = points(R), q = Math.round(p * Math.min(1, ratio) * 10) / 10;
-  const g = q >= 99 && R.faults.every(f => f.type === 'noise' || f.type === 'buzz' || f.type === 'soft') ? 'S++' : letter(q);
+  const g = q >= 99 && R.faults.every(f => f.type === 'noise' || f.type === 'soft') ? 'S++' : letter(q);
   return { grade: g, points: q };
 }
 // Final review: things that single mistake marks do not tell. A new measure is a new row here; pct is 0–100, or null if it cannot be judged.
@@ -1015,11 +1006,11 @@ const SR_MAX = 20 * 60;
 let eng = null, rec = null, on = false, ctx = null, stream = null, node = null, busy = false, sid = null, player = null, pctx = null;
 let db = null, sample = null, downloads = null;
 const store = { get: k => { try { return localStorage.getItem('basso-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('basso-' + k, v); } catch {} } };
-const msg = t => $('msg').textContent = $('tuM').textContent = t, tell = t => $('say').textContent = msg(t), /* tell is also shown at the top of the page: problems the player has to act on */ mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const msg = t => $('msg').textContent = $('tuM').textContent = t, tell = t => $('say').textContent = msg(t); /* tell is also shown at the top of the page: problems the player has to act on */
 
-for (const id of ['strings', 'a4', 'drop', 'metro', 'plug', 'mon']) { const v = store.get(id); if (v !== null) $(id).value = v; $(id).addEventListener('change', () => { store.set(id, $(id).value); if (id === 'strings') board(); }); }
+for (const id of ['strings', 'a4', 'drop', 'metro', 'plug', 'mon']) { const v = store.get(id); if (v !== null) $(id).value = v; $(id).addEventListener('change', () => { store.set(id, $(id).value); }); }
 
-const pitch = () => $('a4').value * 2 ** (-$('drop').value / 12), tuned = () => `A4 = ${$('a4').value} Hz${+$('drop').value ? ', ' + $('drop').selectedOptions[0].text.toLowerCase() + ', notes named by fret as in E A D G' : ''}`;
+const pitch = () => $('a4').value * 2 ** (-$('drop').value / 12);
 
 // Fretboard of the Tune tab: shows every place where the ringing note can be played
 let dots = [], liveMidi = null;
@@ -1043,9 +1034,8 @@ const TR = window.BassTrainer; let mode = 'train', T = null, riff = TR.RIFFS.fin
 function scale2(id, v) { const x = TR.RIFFS.find(q => q.id === id); if (!v || v.scale === 2 || !x || !(v.bpm > 0)) return v; const k = v.bpm / x.bpm, cap = k >= .95 ? 100 : k >= .8 ? 91 : k >= .6 ? 82 : 72, p = Math.round(Math.min(100, (v.points || 0) + 100 - cap) * Math.min(1, k) * 10) / 10; return { ...v, points: p, grade: v.grade === 'S++' ? v.grade : TR.letter(p), scale: 2 }; }
 try { best = JSON.parse(store.get('best') || '{}'); for (const id in best) { best[id] = scale2(id, best[id]); if (!(best[id]?.points > 0)) delete best[id]; } } catch {}
 // Tuning: the played string is recognized from the nearest open string. Less than 5 cents off is in tune.
-const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'], TWIN = { tStr: 'strings', tA4: 'a4', tDrop: 'drop' }; let ring = null, tuS = [];
+const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B']; let ring = null, tuS = [];
 function tuner() { // rows for the current choices
-  for (const [a, b] of Object.entries(TWIN)) { if (!$(a).length) $(a).append(...[...$(b).options].map(o => new Option(o.text, o.value))); $(a).value = $(b).value; }
   tuS = [43, 38, 33, 28, 23].slice(0, +$('strings').value).map(m => { const li = document.createElement('li'), b = document.createElement('b'), d = document.createElement('div'), i = document.createElement('i'), t = document.createElement('span'); b.textContent = FLATS[(m - $('drop').value) % 12]; d.className = 'sc'; d.append(i); t.textContent = 'Not checked yet'; li.append(b, d, t); return { m, li, i, t }; }); ring = new Bass.Tuner(); if (eng) ring.at = eng.time;
   $('tuL').replaceChildren(...tuS.map(s => s.li)); board();
 }
@@ -1067,11 +1057,10 @@ function riffs() {
 }
 // Timeline: the target above, your own playing below. The line moves from left to right.
 let V = null; // { kind: 'grid' | 'wait' | 'demo' | 'done', exp, p0 (moment of beat 0, ms), k (length of a beat, s), marks, state, pos }
-const BADGE = { noise: 1, buzz: 1, soft: 1, ring: 1, short: 1, long: 1 };
+const BADGE = { noise: 1, soft: 1, ring: 1, short: 1, long: 1 };
 function sign(g, kind, x, y) { // a symbol of its own for every kind of mistake
-  g.save(); g.translate(x, y); g.setLineDash([]); g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fillStyle = { soft: TEXT, buzz: '#ff9d5c', noise: TEXT, late: COL.late }[kind] || COL.early; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
-  if (kind === 'buzz') [-6, -3, 0, 3, 6].forEach((a, i) => g.lineTo(a, i % 2 ? -4 : 3));
-  else if (kind === 'soft') { g.moveTo(-4, -2); g.lineTo(0, 3); g.lineTo(4, -2); }
+  g.save(); g.translate(x, y); g.setLineDash([]); g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fillStyle = { soft: TEXT, noise: TEXT, late: COL.late }[kind] || COL.early; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+  if (kind === 'soft') { g.moveTo(-4, -2); g.lineTo(0, 3); g.lineTo(4, -2); }
   else if (kind === 'noise') { g.moveTo(-3.5, -3.5); g.lineTo(3.5, 3.5); g.moveTo(3.5, -3.5); g.lineTo(-3.5, 3.5); }
   else { const q = kind === 'late' ? 1 : -1; g.moveTo(-5 * q, 0); g.lineTo(5 * q, 0); g.moveTo(q, -3.5); g.lineTo(5 * q, 0); g.lineTo(q, 3.5); }
   g.stroke(); g.restore();
@@ -1111,7 +1100,7 @@ function lane() {
     const y = Y(y1, m.s); if (m.kind === 'miss') { bar(x + 1, y, w - 5, nh - 4, null, TEXT, [5, 4]); continue; }
     if (m.kind === 'short') { bar(x, y, w - 3, 12, null, '#ff5a48', [3, 4]); continue; }
     if (m.kind === 'long') { bar(x - 2, y, w, 9, COL.long, INK); continue; }
-    if (m.kind === 'buzz') { sign(g, 'buzz', x + Math.max(9, w - 6), y - nh / 2 - 2); continue; } if (m.kind === 'soft') { sign(g, 'soft', x + Math.max(9, w - 6), y + nh / 2 + 2); continue; }
+    if (m.kind === 'soft') { sign(g, 'soft', x + Math.max(9, w - 6), y + nh / 2 + 2); continue; }
     if (m.kind === 'ring') { bar(x, y, Math.max(w - 2, 10), 11, COL.ring); continue; }
     const min = u < 40 ? 4 : 15; bar(x, y, Math.max(w - 2, min), nh - 4, COL[m.kind], INK); const tw = m.f === null ? 0 : digits(m.f, w); g.textAlign = 'left'; g.fillStyle = INK; if (m.f !== null && (u >= 40 || w > tw + 4)) g.fillText(m.f, x + (u < 40 ? 2 : 4), y + 1);
     if (m.kind === 'late' || m.kind === 'early') sign(g, m.kind, x + Math.max(w - 2, min) + 1, y);
@@ -1168,15 +1157,15 @@ function glowMarks(v) { v.lit ||= new Set(); let w = -1; for (const m of v.marks
 const latency = () => (pctx?.outputLatency || pctx?.baseLatency || 0) * 1000; // delay of the headphones or the speaker, ms
 let round = null; // the latest take: start and end time on the recording
 const still = () => { clearTimeout(timer); quiet(); stopPlay(); $('go').hidden = $('hear').hidden = $('faults').hidden = true; };
-for (const [kinds, text] of [['ok', 'hit'], ['wrong', 'wrong or extra'], ['miss', 'missing'], ['short', 'cut off too soon'], ['long', 'rang too long'], ['ring', 'other string rings'], ['early', 'too early'], ['late', 'too late'], ['buzz', 'fret buzz'], ['soft', 'too quiet'], ['noise', 'scrape or thump']]) {
+for (const [kinds, text] of [['ok', 'hit'], ['wrong', 'wrong or extra'], ['miss', 'missing'], ['short', 'cut off too soon'], ['long', 'rang too long'], ['ring', 'other string rings'], ['early', 'too early'], ['late', 'too late'], ['soft', 'too quiet'], ['noise', 'scrape or thump']]) {
   const e = document.createElement('span'), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 44; g.scale(2, 2); c.setAttribute('aria-hidden', 'true');
-  if (['early', 'late', 'buzz', 'soft', 'noise'].includes(kinds)) sign(g, kinds, 11, 11); else { g.fillStyle = PAPER; g.fillRect(1, 4, 20, 14); if (COL[kinds]) { g.fillStyle = COL[kinds]; g.fillRect(3, kinds === 'ring' || kinds === 'long' ? 8 : 6, 16, kinds === 'ring' || kinds === 'long' ? 6 : 10); } else { g.strokeStyle = kinds === 'miss' ? TEXT : '#ff5a48'; g.lineWidth = 2; g.setLineDash([3, 2]); g.strokeRect(4, 7, 14, 8); } }
+  if (['early', 'late', 'soft', 'noise'].includes(kinds)) sign(g, kinds, 11, 11); else { g.fillStyle = PAPER; g.fillRect(1, 4, 20, 14); if (COL[kinds]) { g.fillStyle = COL[kinds]; g.fillRect(3, kinds === 'ring' || kinds === 'long' ? 8 : 6, 16, kinds === 'ring' || kinds === 'long' ? 6 : 10); } else { g.strokeStyle = kinds === 'miss' ? TEXT : '#ff5a48'; g.lineWidth = 2; g.setLineDash([3, 2]); g.strokeRect(4, 7, 14, 8); } }
   e.append(c, text); $('key').append(e);
 }
 const choose = i => { V.sel = i; lane(); [...$('faults').children].forEach(li => li.firstChild.setAttribute('aria-pressed', +li.dataset.i === i)); if (V.X) $('roll').scrollLeft = V.X(V.marks[i].b) - $('roll').clientWidth / 2; };
 function faults() { // all mistakes of the take in playing order
   const v = V, L = v.marks.map((m, i) => [m, i]).filter(q => q[0].kind !== 'ok').sort((a, b) => a[0].b - b[0].b); $('faults').hidden = !L.length || !T;
-  $('faults').replaceChildren(...L.map(([m, i]) => { const li = document.createElement('li'), a = document.createElement('button'), b = document.createElement('b'), x = document.createElement('button'), f = { i: m.i, type: m.kind, got: m.got, held: m.held }; li.dataset.i = i; b.textContent = T.describe(f, v.exp); a.append(b, TR.TIP[m.kind] || ''); a.onclick = () => choose(i); x.textContent = 'Not a mistake'; x.onclick = () => { T.ignored.add(T.key(f)); v.marks = v.marks.filter(q => q === m ? false : !(T.key({ i: q.i, type: q.kind }) === T.key(f))); v.sel = -1; if (v.R) { v.R.faults = v.sig; const ev = T.redo(v.R); if (ev) { v.sig = v.R.faults; $('rounds').firstChild?.remove(); result(ev, true); } } faults(); lane(); }; li.append(a); if (!T.over || v === T.last) li.append(x); /* only the last take can be graded again */ return li; }));
+  $('faults').replaceChildren(...L.map(([m, i]) => { const li = document.createElement('li'), a = document.createElement('button'), b = document.createElement('b'), x = document.createElement('button'), f = { i: m.i, type: m.kind, got: m.got, held: m.held }; li.dataset.i = i; b.textContent = T.describe(f, v.exp); a.append(b, TR.TIP[m.kind] || ''); a.onclick = () => choose(i); x.textContent = 'Not a mistake'; x.onclick = () => { T.ignored.add(T.key(f)); v.marks = v.marks.filter(q => q === m ? false : !(T.key({ i: q.i, type: q.kind }) === T.key(f))); v.sel = -1; if (v.R) { v.R.faults = v.sig; const ev = T.redo(v.R); if (ev) { v.sig = v.R.faults; result(ev, true); } } faults(); lane(); }; li.append(a); if (!T.over || v === T.last) li.append(x); /* only the last take can be graded again */ return li; }));
 }
 $('lane').onclick = e => { if (V?.kind !== 'done' || !V.X || $('faults').hidden) return; const b = $('lane').getBoundingClientRect(), k = $('lane').clientWidth / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k; let best = -1, D = 40; V.marks.forEach((m, i) => { if (m.kind === 'ok') return; const a = V.X(m.b), z = V.X(m.b + m.d), d = Math.hypot(x < a ? a - x : x > z ? x - z : 0, y - (m.kind === 'noise' ? V.noiseY : V.Y(V.y1, m.s))); if (d < D) { D = d; best = i; } }); if (best >= 0) choose(best); };
 async function demo() {
@@ -1186,10 +1175,10 @@ async function demo() {
   $('say').textContent = `Example, ${bpm} bpm. Follow the moving line.`; timer = setTimeout(() => { if (V !== mine) return; V = null; spare.pause(); if (on) next(); else { $('say').textContent = 'Press Start riff when you are ready.'; lane(); } }, (wait + riff.beats * k) * 1000 + 600);
 }
 function learnt() { $('sync').className = 'tr ' + (T.learned ? 'good' : ''); $('sync').textContent = (auto() ? `Your bass comes from ${input}. ` + (hearable() ? '' : 'To hear it in your headphones, turn on Hear your bass in the settings. ') : '') + (T.learned ? `Sound delay of ${(T.shift * 1000).toFixed(0)} ms is learned from your playing and corrected.` : 'The sound delay is learned from your first take, so play it as evenly as you can.'); }
-function trainStart() { still(); $('note').textContent = '–'; $('cents').textContent = ''; const old = T; T = new TR.Trainer(riff); if (cable()) { const s = store.get(lagKey()); T.shift = s === null ? stream?.getAudioTracks()[0].getSettings().latency || .01 : +s; T.learned = s !== null; learnt(); } else if (old && old.riff === riff) T.shift = old.shift; if (old && old.riff === riff) { T.ignored = old.ignored; if (old.reopened && !old.over) { T.stage = 2; T.tempo = old.tempo; T.best = old.best; T.twice = old.twice; } } hold = false; lastF = null; V = null; $('rounds').replaceChildren(); gradeNow(); riffs(); steps(); lane(); timer = setTimeout(next, 1900); }
-function trainStop(over) { if (over) { clearTimeout(timer); quiet(); } else still(); if (V && V.kind !== 'done') V = null; $('beat').style.opacity = .2;  riffs(); lane(); }
+function trainStart() { still(); $('note').textContent = '–'; $('cents').textContent = ''; const old = T; T = new TR.Trainer(riff); if (cable()) { const s = store.get(lagKey()); T.shift = s === null ? stream?.getAudioTracks()[0].getSettings().latency || .01 : +s; T.learned = s !== null; learnt(); } else if (old && old.riff === riff) T.shift = old.shift; if (old && old.riff === riff) { T.ignored = old.ignored; if (old.reopened && !old.over) { T.stage = 2; T.tempo = old.tempo; T.best = old.best; T.twice = old.twice; } } hold = false; lastF = null; V = null; gradeNow(); riffs(); steps(); lane(); timer = setTimeout(next, 1900); }
+function trainStop(over) { if (over) { clearTimeout(timer); quiet(); } else still(); if (V && V.kind !== 'done') V = null; riffs(); lane(); }
 async function next(great) { // a new round; in stages 2 and 3 a count-in of four beats
-  if (!on || !T) return; still(); hold = false; if (T.over) { T.fresh(); riffs(); $('rounds').replaceChildren(); $('review').textContent = ''; } $('note').textContent = '–'; $('cents').textContent = ''; gradeNow(); steps();
+  if (!on || !T) return; still(); hold = false; if (T.over) { T.fresh(); riffs(); $('review').textContent = ''; } $('note').textContent = '–'; $('cents').textContent = ''; gradeNow(); steps();
   if (T.stage === 1) { const w = new TR.Wait(eng, riff.notes, Math.max(0, eng.time - .5)); V = { kind: 'wait', exp: riff.notes, w, marks: w.marks, state: [], i: 0, pos: -.6 }; $('say').textContent = 'Play the note at the line. The line waits until you find it.'; return; }
   await wake(); if (!on) return; const k = 60 / T.tempo, exp = T.exp(), end = exp[exp.length - 1].b + exp[exp.length - 1].d, wait = .25 + 4 * k, t0 = pctx.currentTime + wait;
   const vol = +$('metro').value, clicks = []; for (let i = -4; i < (vol ? end : 0); i++) { tock(t0 + i * k, beatOf(i, riff.bar || 4), vol || .5); clicks.push(i); } eng.clicks = true; eng.warp = null;
@@ -1216,7 +1205,7 @@ function gradeNow() { const b = T?.stage === 2 && T.best; $('gr').textContent = 
     $('after').replaceChildren(h, ...z.review.map(r => { const d = document.createElement('div'), n = document.createElement('b'), c = document.createElement('span'), l = document.createElement('div'), t = document.createElement('p'); d.className = 'rv'; c.className = 'pc'; l.className = 'lv'; n.textContent = r.name; c.textContent = `${r.pct.toFixed(1)}% ${r.word}`; t.textContent = r.tip; l.setAttribute('role', 'img'); l.setAttribute('aria-label', `${r.name}, each note in your best take`); l.append(...(r.notes || []).map(q => { const x = document.createElement('i'); x.style.height = Math.max(8, Math.min(100, q.h)) + '%'; if (q.off) x.className = 'off'; return x; })); d.append(n, c, l, t); return d; }), e); if (z.strings) { const q = document.createElement('p'); q.className = 'mut'; q.textContent = z.strings; $('after').append(q); } }
   if (b && hold) $('cents').textContent = T.over ? `notes hit, grade ${T.final.grade} locked` : `notes hit, grade right now ${b.grade}`; }
 function result(ev, redone) { eng.clicks = false;
-  hold = true; light(null); lane(); pulse(!ev.R || ev.type === 'up' || ev.type === 'pass' || (ev.type === 'end' && ev.take === 'S++') || ev.points >= 83 ? 'ok' : ev.points >= 60 ? 'minor' : 'bad'); $('roll').scrollLeft = 0; $('say').textContent = ev.text; steps(); lastF = ev.f || null; row(ev);
+  hold = true; light(null); lane(); pulse(!ev.R || ev.type === 'up' || ev.type === 'pass' || (ev.type === 'end' && ev.take === 'S++') || ev.points >= 83 ? 'ok' : ev.points >= 60 ? 'minor' : 'bad'); $('roll').scrollLeft = 0; $('say').textContent = ev.text; steps(); lastF = ev.f || null;
   clearTimeout(timer); $('note').textContent = ev.R ? ev.R.hits + '/' + ev.R.exp.length : riff.notes.length + '/' + riff.notes.length; $('cents').textContent = 'notes hit'; gradeNow(); $('go').hidden = false; $('go').textContent = ev.type === 'none' ? 'Try again' : ev.type === 'end' ? 'Play it again' : 'Next round';
   const b = T.best; if (V?.kind === 'done') { T.last = V; if (b && !b.view) b.view = V; if (ev.type === 'end' && b.view !== V && !redone) show(b.view); else lane(); } // after the run the tab shows the best take, the one that gave the grade
   keep(); if (ev.final) saveBest(ev.final); if (!on) fame(); if (ev.type === 'end') { riffs(); advise(ev); }
@@ -1228,8 +1217,8 @@ function keep() { const b = T?.best; if (!b || b.clip || !round || !rec) return;
 const hearText = () => $('hear').textContent = prep === 'hear' ? 'Preparing…' : player?.clip === 'hear' ? 'Stop' : T?.over && T.best?.clip ? 'Hear best take' : 'Hear your take';
 async function playClip(x, sr, tag) { // its own volume, because the level of a take does not depend on the recording that is open now
   stopPlay(); const j = job; prep = tag; arm(); hearText(); bestText(); await wake(); try { ({ x, sr } = await tidy(x, sr)); } catch { msg('The metronome could not be removed, so this is the original.'); } finally { if (j === job) prep = ''; } if (j !== job) return;
-  const cut = (a, b) => x.subarray(Math.max(0, Math.floor(a * sr)), Math.max(1, Math.floor(b * sr))), y = Bass.boost(cut, sr, 0, x.length / sr, manual ?? Bass.autoGain(cut, [], x.length / sr)); if (!y.length) return stopPlay();
-  sound(y, sr, tag); playing = null; hearText(); bestText();
+  const cut = (a, b) => x.subarray(Math.max(0, Math.floor(a * sr)), Math.max(1, Math.floor(b * sr))), y = Bass.boost(cut, sr, 0, x.length / sr, Bass.autoGain(cut, [], x.length / sr)); if (!y.length) return stopPlay();
+  sound(y, sr, tag); hearText(); bestText();
 }
 // The best take of every riff, for the button Play your best riff. Index: progress/fame, sounds: progress/<riff>/takes/<letter>
 let hall = {}, hallOk = false; const fresh = {}, clips = new WeakMap(); // fresh: a best take that did not fit in the storage, so it can be played only until the page is closed
@@ -1250,18 +1239,17 @@ async function fameSave() { // the best take of the attempt is saved if it is th
   const old = Object.keys(hall).filter(k => hall[k].riff === R && k !== key(z.grade[0])); for (const k of old) delete hall[k]; delete fresh[R]; hall[key(z.grade[0])] = v; bestText();
   await db.doc('progress/fame').set({ list: hall }); for (const k of old) await db.doc(path(k.slice(R.length + 1))).delete().catch(() => {}); // the index first: a deleted take is never listed
 }
-function row(ev) { const l = T.log.findLast(q => q.result && q.result !== 'slower'), li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b'); b.textContent = ev.take || { pass: 'Passed', up: 'Passed', same: 'Again', retry: 'Again', none: 'Silent' }[ev.type]; s.append(b, `${l.bpm ? `${l.bpm} bpm` : 'Finding the notes'}. ${l.faults ? l.faults.slice(0, 3).join('. ') || 'Clean.' : ''}`); li.append(s); $('rounds').prepend(li); }
 const rank = g => TR.ORDER.indexOf(g);
 function saveBest(ev) { if (!(ev.points > 0)) return; /* a run with no points is not a record */ const o = best[riff.id]; if (o && (rank(o.grade) > rank(ev.grade) || (o.grade === ev.grade && o.points >= ev.points))) return; const v = { grade: ev.grade, points: ev.points, bpm: ev.bpm, scale: 2, at: new Date().toISOString() }; best[riff.id] = v; store.set('best', JSON.stringify(best)); riffs(); if (db) db.doc('progress/' + riff.id).set(v).catch(() => {}); }
 async function loadBest() { if (!db) return; try { const q = await db.collection('progress').get(); for (const d of q.docs) { if (d.id === 'fame') { hall = { ...d.data().list, ...hall }; continue; } const v = scale2(d.id, d.data()), o = best[d.id]; if (rank(v.grade) >= 0 && v.points > 0 && (!o || rank(v.grade) > rank(o.grade))) best[d.id] = v; } hallOk = true; riffs(); bestText(); } catch {} }
 async function advise(ev) {
   if (!sample || busy) return; busy = true; const t = T; $('review').textContent = 'Claude is thinking of a tip…';
-  try { const r = await sample(RULES + `The player practised the riff ${riff.name} in rising tempo until the quality dropped, and the best take got the grade ${ev.grade} (scale from F-- to S++: F, D, C, B, A, S, each with a minus or a plus, S also S++ and F also F--). In at most 50 words, say what improved over the rounds and which one thing would raise the grade. Plain text only. Rounds: ` + JSON.stringify(t.log.slice(-25)), { cache: false }); if (t === T) { $('review').textContent = r.text.trim(); said.push(`${riff.name}, ${ev.grade}: ${r.text.trim()}`); } } catch (x) { if (x.code === 'not_granted') sample = null; $('review').textContent = ''; }
+  try { const r = await sample(RULES + `The player practised the riff ${riff.name} in rising tempo until the quality dropped, and the best take got the grade ${ev.grade} (scale from F-- to S++: F, D, C, B, A, S, each with a minus or a plus, S also S++ and F also F--). In at most 50 words, say what improved over the rounds and which one thing would raise the grade. Plain text only. Rounds: ` + JSON.stringify(t.log.slice(-25)), { cache: false }); if (t === T) { $('review').textContent = r.text.trim(); } } catch (x) { if (x.code === 'not_granted') sample = null; $('review').textContent = ''; }
   busy = false;
 }
 $('mTrain').onclick = () => go2('train'); $('mTune').onclick = $('tuneGo').onclick = () => { scrollTo(0, 0); go2('tune'); };
-for (const [a, b] of Object.entries(TWIN)) $(a).onchange = () => { $(b).value = $(a).value; $(b).dispatchEvent(new Event('change')); tuner(); if (on) $('say').textContent = TUSAY; };
- $('demo').onclick = demo; $('swap').onclick = () => { const o = other(); if (o) show(o); };
+for (const id of ['strings', 'a4', 'drop']) $(id).addEventListener('change', () => { tuner(); if (on) $('say').textContent = TUSAY; });
+$('demo').onclick = demo; $('swap').onclick = () => { const o = other(); if (o) show(o); };
 $('go').onclick = () => { if (on) next(); else if (!$('rec').disabled) start(); }; $('other').onclick = () => $('riffs').parentElement.scrollIntoView({ behavior: calmMove(), block: 'start' });
 $('hear').onclick = () => { if (player || prep) return stopPlay(); const c = T?.over && T.best?.clip; if (c) playClip(c.x, c.sr, 'hear'); else if (round) playClip(rec.slice(round[0], round[1]), rec.sr, 'hear'); };
 addEventListener('keydown', e => { if (e.code === 'Space' && mode === 'train' && on && !$('go').hidden && !e.target.closest('button,input,select,a')) { e.preventDefault(); next(); } });
@@ -1284,7 +1272,7 @@ class Rec {
 }
 function reset(sr) {
   eng = new Engine(sr, { a4: pitch() }); rec = new Rec(sr); ear = new Bass.ClickEar(sr); lags = []; full = false; sid = null;
-  $('review').textContent = ''; $('log').textContent = ''; $('saved').textContent = '';
+  $('review').textContent = ''; $('saved').textContent = '';
 }
 let ear = null;
 // Bass by cable: the sound comes from the audio interface, the player hears the bass and the metronome in the headphones, and the metronome is not on the recording. The delay of the sound is learned from the player's own hits.
@@ -1388,12 +1376,12 @@ async function start() {
   $('rec').disabled = false; $('rec').textContent = 'Stop'; $('rec').classList.add('stop'); $('say').textContent = mode === 'tune' ? TUSAY : 'Stay quiet for two seconds so I can learn the background hum. Then play!'; msg(auto() && wire ? `Your bass comes from ${input}. Can't hear it in your headphones? Turn on Hear your bass in the settings.` : auto() && input && !$('devL').hidden ? `Listening through ${input}. If that is wrong, press Recognize bass.` : mode === 'tune' ? 'Listening.' : 'Recording.'); if (mode === 'tune') { tuner(); eng.low = 24; } buttons(); if (mode === 'train') trainStart();
 }
 async function stop() {
-  if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); if (pctx) pctx.stale = true; eng.finish(); volume();
+  if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); if (pctx) pctx.stale = true; eng.finish();
   $('rec').classList.remove('stop'); $('rec').textContent = mode === 'tune' ? 'Start listening' : 'Start new'; msg(mode === 'tune' ? 'The tuner is off. Press Start listening to go on.' : over ? 'The run ended, so the recording stopped by itself.' : 'Recording stopped.'); if (!hold) $('note').textContent = '–'; if (!over) $('cents').textContent = ''; if (!over && mode === 'train') $('say').textContent = 'Stopped. Press Start new when you want to play again.'; light(null); $('lvl').style.width = 0;
-  draw(); buttons(); await fame(); savedNote(); sessions();
+  draw(); buttons(); await fame(); savedNote();
 }
-$('wipe').onclick = wipe; $('rec').onclick = () => on ? stop() : start();
-function buttons() { const has = rec && rec.len > 0 && !on; $('play').disabled = !has; $('save').disabled = !has || !downloads; $('ask').disabled = !has || !sample || busy; $('a4').disabled = $('drop').disabled = on; }
+$('rec').onclick = () => on ? stop() : start();
+function buttons() { const has = rec && rec.len > 0 && !on; $('save').disabled = !has || !downloads; }
 
 // Display
 const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }; // the same text is not drawn again in every frame
@@ -1401,12 +1389,12 @@ function tick() {
   if (on) {
     const hz = eng.live;
     if (mode === 'tune') { tuneTick(); light(hz ? Math.round(69 + 12 * Math.log2(hz / pitch())) : null); } else if (hold || !V || hz > 240); else if (hz) { const m = eng.toMidi(hz), r = Math.round(m - eng.offset / 100), c = Math.round((m - r) * 100); put('note', noteName(r)); put('cents', Math.abs(c) <= 6 ? 'in tune' : `${c > 0 ? '+' : '−'}${Math.abs(c)} cents`); } else put('cents', '');
-    $('lvl').style.width = Math.max(0, Math.min(100, (eng.level + 70) * 1.6)) + '%'; put('clock', mmss(eng.time));
+    $('lvl').style.width = Math.max(0, Math.min(100, (eng.level + 70) * 1.6)) + '%';
     if (eng.time > SR_MAX) stop();
   }
   if (mode === 'train' && V && V.kind !== 'done') {
     if (V.kind === 'wait') { const q = V.exp[Math.min(V.i, V.exp.length - 1)]; V.pos += (q.b + .02 - V.pos) * .15; }
-    else if (V.kind === 'grid') { V.p0 += (heardAt(V.a0) - V.p0) * .05; const b = (performance.now() - V.p0) / 1000 / V.k; $('beat').style.opacity = (b + 8) % 1 < .2 ? 1 : .2; $('lamp').style.setProperty('--beat', (1 - .5 * Math.min(1, (b + 8) % 1 * 1.6)).toFixed(2)); }
+    else if (V.kind === 'grid') { V.p0 += (heardAt(V.a0) - V.p0) * .05; const b = (performance.now() - V.p0) / 1000 / V.k; $('lamp').style.setProperty('--beat', (1 - .5 * Math.min(1, (b + 8) % 1 * 1.6)).toFixed(2)); }
     lane();
   }
   requestAnimationFrame(tick);
@@ -1414,104 +1402,32 @@ function tick() {
 plugged(); requestAnimationFrame(tick);
 function draw() {
   if (!eng) return;
-  const o = Math.abs(eng.offset) > 20 ? eng.offset : 0; $('tune').hidden = $('tuneGo').hidden = !o; $('tune').textContent = o ? `The whole bass is about ${Math.abs(o)} cents ${o < 0 ? 'flat' : 'sharp'} of your tuning (A4 = ${$('a4').value} Hz). Tune it, or change the tuning setting.` : '';
-  const L = $('log'), end = L.scrollHeight - L.scrollTop - L.clientHeight < 40; L.textContent = eng.text(Math.max(0, eng.time - 600)); if (end) L.scrollTop = L.scrollHeight;
+  const o = Math.abs(eng.offset) > 20 ? eng.offset : 0; $('tune').hidden = $('tuneGo').hidden = !o; $('tune').textContent = o ? `The whole bass is about ${Math.abs(o)} cents ${o < 0 ? 'flat' : 'sharp'} of your tuning (A4 = ${$('a4').value} Hz). Tune it, or change Tuning (A4) in the tuner.` : '';
 }
 setInterval(() => { if (on) draw(); }, 300);
 setInterval(() => { if (on) trainTick(); }, 100);
 setInterval(() => { if (on) trim(); }, 5000);
 
 // Claude
-const TB = 'https://www.talkingbass.net/top-5-bass-riffs-for-beginners/';
-const LESSON = { seven: 'https://www.talkingbass.net/how-to-play-seven-nation-army-on-bass/', dust: TB, feel: 'https://playelectricbass.com/bass-tabs-for-feel-good-inc/', comeas: TB, stand: TB, sunshine: TB, without: 'https://www.gear4music.com/blog/easy-bass-riffs' }; // the riffs themselves are in trainer.js
 const RULES = 'You are an encouraging but precise bass teacher. Answer in English. You get an automatic analysis of the playing, not the audio itself. Lines: time, then note @start length volume tuning, and [finding] or (noise). Detection can be wrong: the microphone, speech in the room and background hum create false marks. If many sounds are unclear, say that you could not hear well, and do not blame the player. Never present a single finding as certain. If the whole bass is out of tune, suggest tuning once and do not criticise the tuning of single notes. Do not invent anything that is not in the data. You do not know which finger or string the player used. ';
-const info = () => `Bass tuning, chosen on purpose: ${tuned()}\nThe player chose this riff in the app: ${riff.name}, ${riff.by}\n`;
-async function review() {
-  while (busy) await new Promise(r => setTimeout(r, 200)); if (!sample || on) return;
-  busy = true; buttons(); const e = eng; $('review').textContent = 'Claude is going through your playing…';
-  try {
-    const r = await sample(RULES + 'The playing ended. Give clear, everyday feedback to a beginner. Suggest only riffs and short exercises from the list below, never scales or repeating one note. If you are certain which known riff was played, name it and give a tip for it. Answer with JSON only: {"good":"what was good, 1 sentence","improvements":[{"what":"what was heard, with the time mm:ss","advice":"one concrete piece of advice"}],"riffs":[{"id":"from the list","why":"which weakness this trains","advice":"starting tempo and what to listen for"}]}. At most 2 improvements and 2 riffs.\nRiffs: ' + JSON.stringify(TR.RIFFS.map(({ id, name, by, bpm, train }) => ({ id, name, by, bpm, train }))) + '\n' + info() + e.summary() + '\n' + e.text().slice(-24000), { cache: false });
-    const v = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1));
-    if (e === eng) showReview(v);
-  } catch (x) { if (e === eng) $('review').textContent = 'No feedback this time. Try again in a moment.'; }
-  busy = false; buttons();
-}
-function showReview(v) {
-  const box = $('review'), add = (tag, t) => { const n = document.createElement(tag); n.textContent = t; box.append(n); return n; }; box.replaceChildren();
-  add('p', String(v.good || ''));
-  if (v.improvements?.length) { add('h3', 'Improve this'); for (const q of v.improvements.slice(0, 2)) add('p', `${q.what} ${q.advice}`); }
-  const R = (v.riffs || []).map(q => [TR.RIFFS.find(z => z.id === q.id), q]).filter(q => q[0]).slice(0, 2);
-  if (R.length) add('h3', 'Practise with these riffs');
-  for (const [z, q] of R) { const p = add('p', `${z.name}, ${z.by} (${z.bpm} bpm). ${q.why} ${q.advice} `), b = document.createElement('button'); if (LESSON[z.id]) { const a = document.createElement('a'); a.href = LESSON[z.id]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open lesson'; p.append(a); } b.textContent = 'Train it here'; b.style.cssText = 'display:block;margin-top:6px'; b.onclick = () => { if (!on) pick(z); }; p.append(b); }
-}
-$('ask').onclick = review;
-
-// Saving: sound in pieces of 5 s (12 kHz, 16 bits), analysis in pieces of 30 s
-// only the best take of each riff is saved online. Old recordings can be deleted all at once; deleting starts only at the second press.
-let full = false, armed = 0; const isFull = x => x?.code === 'quota_exceeded', WIPE = 'Delete all old recordings';
-async function wipe() {
-  if (!db) return; if (on) return msg('Stop the recording first.'); const b = $('wipe'); if (Date.now() - armed > 6000) { armed = Date.now(); b.textContent = 'Press again to delete them for good'; setTimeout(() => { if (!b.disabled) b.textContent = WIPE; }, 6000); return; }
-  armed = 0; b.disabled = true;
-  try {
-    const q = await db.collection('sessions').orderBy('createdAt', 'desc').limit(500).get(); let n = 0;
-    for (const d of q.docs) { b.textContent = `Deleting ${++n} of ${q.docs.length}…`; const v = d.data(), L = []; for (let i = 0; i < (v.audioParts || 0) + 2; i++) L.push(`audio/${i}`); for (let i = 0; i < Math.ceil((v.seconds || 0) / 30) + 2; i++) L.push(`text/${i}`); while (L.length) await Promise.all(L.splice(0, 4).map(p => db.doc(`sessions/${d.id}/${p}`).delete())); await db.doc('sessions/' + d.id).delete(); } // the index row last: an interrupted deletion continues from the same place
-    full = false; msg('Old recordings are deleted. There is room for your best takes.'); fame();
-  } catch { msg('Deleting stopped halfway. Press the button again to continue.'); }
-  b.disabled = false; b.textContent = WIPE; sessions();
-}
+// Saving: only the best take of each riff is saved online.
+let full = false; const isFull = x => x?.code === 'quota_exceeded';
 function trim() { const e = eng, cut = (e?.rec?.length || 0) - 60 * Math.round(e?.fs || 0); if (cut > 0) { e.rec.splice(0, cut); e.rec0 = (e.rec0 || 0) + cut; } } // a minute of the engine's recording is kept: the best take is cut from it
-function savedNote() { $('saved').textContent = full ? 'Online storage is full, so your best take was not saved. Delete old recordings below to make room.' : mode === 'train' ? 'Only your best take of each riff is saved. The whole recording stays on this page until you start a new one, so download it if you want to keep it.' : 'This recording is not saved online. Download it if you want to keep it.'; }
-async function sessions() {
-  if (!db) return; let q; try { q = await db.collection('sessions').orderBy('createdAt', 'desc').limit(50).get(); } catch { return; }
-  $('old').hidden = !q.size;
-  $('sess').replaceChildren(...q.docs.map(d => {
-    const v = d.data(), li = document.createElement('li'), s = document.createElement('span'), w = document.createElement('span'), o = document.createElement('button'), x = document.createElement('button');
-    const dt = new Date(String(v.createdAt).replace(/T(\d+)-(\d+)-(\d+)-(\d+)Z/, 'T$1:$2:$3.$4Z')); s.textContent = `${dt.toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })}, ${mmss(+v.seconds || 0)}${v.goal ? ', ' + v.goal : ''}`;
-    o.textContent = 'Open'; o.hidden = !v.audioParts; o.onclick = () => load(d.id, v); x.textContent = 'Delete'; x.style.marginLeft = '6px';
-    x.onclick = async () => { if (x.textContent === 'Delete') { x.textContent = 'Confirm delete'; setTimeout(() => x.textContent = 'Delete', 4000); return; } x.disabled = true; try { for (const c of ['audio', 'text']) { const k = c === 'audio' ? v.audioParts : Math.ceil(v.seconds / 30) + 1; for (let i = 0; i < k; i++) await db.doc(`sessions/${d.id}/${c}/${i}`).delete(); } await db.doc('sessions/' + d.id).delete(); li.remove(); } catch { x.disabled = false; x.textContent = 'Delete'; } };
-    w.style.flex = 'none'; w.append(o, x); li.append(s, w); return li;
-  }));
-}
-async function load(id, v) {
-  if (on || busy) return; msg('Opening the recording…');
-  try {
-    const parts = []; for (let i = 0; i < v.audioParts; i++) { const s = await db.doc(`sessions/${id}/audio/${i}`).get(); if (s.exists) parts.push(Bass.unpack(s.data())); }
-    const x = new Float32Array(parts.reduce((a, p) => a + p.length, 0)); let k = 0; for (const p of parts) { x.set(p, k); k += p.length; }
-    if (v.a4) { $('a4').value = v.a4; $('drop').value = v.drop || 0; } await analyse(x, Math.round(v.fs));
-    draw();
-    msg('Recording opened.'); $('play').scrollIntoView({ block: 'center' });
-  } catch { msg('The recording could not be opened.'); }
-}
-async function analyse(x, sr) {
-  setMode('train'); stopPlay(); reset(sr); for (let i = 0; i < x.length; i += 16384) { feed(x.subarray(i, i + 16384)); if (i % (16384 * 20) === 0) { $('clock').textContent = mmss(i / sr); await new Promise(r => setTimeout(r)); } }
-  eng.finish(); volume(); $('clock').textContent = mmss(eng.time); draw(); buttons(); $('say').textContent = `${eng.notes.length} notes.`;
-}
-// Volume: automatic until the slider is moved. The same value applies to playback and to the downloaded file.
+function savedNote() { $('saved').textContent = full ? 'Online storage is full, so your best take was not saved. Download the recording if you want to keep it.' : mode === 'train' ? 'Only your best take of each riff is saved. The whole recording stays on this page until you start a new one, so download it if you want to keep it.' : 'This recording is not saved online. Download it if you want to keep it.'; }
 // Playback and the downloaded file are the original sound without the metronome. It is removed in pieces so that the page does not freeze, and the result is remembered for each recording.
 let neat = null, prep = '', job = 0; const tidied = new WeakMap();
-async function tidy(x, sr, tell) {
+async function tidy(x, sr) {
   if (x.length < sr * .3) return { x, sr }; if (tidied.has(x)) return tidied.get(x); const S = 20 * sr, M = sr, dry = []; let fs = sr;
-  for (let a = 0; a < x.length; a += S) { tell?.(Math.round(100 * a / x.length)); await new Promise(r => setTimeout(r, 20)); const s = Math.max(0, a - M), c = Bass.clean(x.subarray(s, Math.min(x.length, a + S + M)), sr); fs = c.fs; const u = Math.round((a - s) / sr * fs), v = Math.round((Math.min(x.length, a + S) - s) / sr * fs); dry.push(c.dry.subarray(u, v)); }
+  for (let a = 0; a < x.length; a += S) { await new Promise(r => setTimeout(r, 20)); const s = Math.max(0, a - M), c = Bass.clean(x.subarray(s, Math.min(x.length, a + S + M)), sr); fs = c.fs; const u = Math.round((a - s) / sr * fs), v = Math.round((Math.min(x.length, a + S) - s) / sr * fs); dry.push(c.dry.subarray(u, v)); }
   const y = new Float32Array(dry.reduce((n, q) => n + q.length, 0)); let k = 0; for (const q of dry) { y.set(q, k); k += q.length; } const v = { x: y, sr: fs }; tidied.set(x, v); return v;
 }
-async function neatRec(tell) { if (neat?.of !== rec || neat.len !== rec.len) neat = { of: rec, len: rec.len, x: rec.slice(0, rec.len / rec.sr) }; const n = neat; if (n.R) return n.R; const c = await tidy(n.x, n.of.sr, tell), R = new Rec(c.sr); R.add(c.x); n.R = R; return R; }
-let manual = (store.get('vol') ?? '') === '' ? null : Math.max(0, Math.min(40, +store.get('vol') || 0)), playing = null, volT = 0;
-function volume() { if (manual !== null) return showVol(manual); return showVol(rec?.len ? Bass.autoGain((p, q) => rec.slice(p, q), eng.notes, rec.len / rec.sr) : 0); }
-function showVol(v) { $('vol').value = v; $('volv').textContent = manual === null && !rec?.len ? 'Auto' : `+${v.toFixed(1)} dB`; $('vauto').setAttribute('aria-pressed', manual === null); return v; }
-function volChanged() { volume(); clearTimeout(volT); if (player && playing) volT = setTimeout(() => { if (player && playing) play(Math.min(playing.b, playing.a + pctx.currentTime - playing.at), playing.b); }, 180); }
-$('vol').oninput = () => { manual = +$('vol').value; store.set('vol', manual); volChanged(); }; $('vauto').onclick = () => { manual = null; store.set('vol', ''); volChanged(); }; showVol(manual ?? 0);
-function stopPlay() { job++; prep = ''; if (player) { player.onended = null; try { player.stop(); } catch {} player = null; } spare.pause(); $('play').textContent = 'Play'; hearText(); bestText(); }
-async function play(a, b) {
-  stopPlay(); const j = job; b = Math.min(b, rec.len / rec.sr); a = Math.max(0, a); prep = 'rec'; if (b - a > 6) $('play').textContent = 'Preparing the sound…'; arm(); await wake(); let R = rec, o = 0;
-  try { if (b - a <= 6 && neat?.of !== rec) { o = Math.max(0, a - 1.5); const c = await tidy(rec.slice(o, b + 1.5), rec.sr); R = new Rec(c.sr); R.add(c.x); } else R = await neatRec(p => { if (j === job && b - a > 6) $('play').textContent = `Preparing the sound, ${p} %`; }); } finally { if (j === job) prep = ''; } if (j !== job) return;
-  const x = Bass.boost((p, q) => R.slice(p, q), R.sr, a - o, b - o, volume()); if (!x.length) return stopPlay();
-  sound(x, R.sr); playing = { a, b, at: pctx.currentTime }; $('play').textContent = 'Stop';
-}
-$('play').onclick = () => player || prep ? stopPlay() : play(0, Infinity);
+async function neatRec() { if (neat?.of !== rec || neat.len !== rec.len) neat = { of: rec, len: rec.len, x: rec.slice(0, rec.len / rec.sr) }; const n = neat; if (n.R) return n.R; const c = await tidy(n.x, n.of.sr), R = new Rec(c.sr); R.add(c.x); n.R = R; return R; }
+const volume = () => rec?.len ? Bass.autoGain((p, q) => rec.slice(p, q), eng.notes, rec.len / rec.sr) : 0; // the volume of the downloaded file
+function stopPlay() { job++; prep = ''; if (player) { player.onended = null; try { player.stop(); } catch {} player = null; } spare.pause(); hearText(); bestText(); }
 $('save').onclick = async () => { const d = new Date(), p = n => String(n).padStart(2, '0'); $('save').disabled = true; $('save').textContent = 'Making the MP3…'; try { const v = volume(), data = await (await neatRec()).mp3(v); await downloads.save({ filename: `bass-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.mp3`, data }); } catch { msg('The file was not downloaded.'); } $('save').textContent = 'Download audio file'; buttons(); };
 
 riffs(); setMode('train'); plugged(); if (auto() && !bass) setup();
 const use = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
-bestText(); use('db').then(d => { db = d; sessions(); loadBest(); }); use('sample').then(s => { sample = s; buttons(); }); use('downloads').then(d => { downloads = d; buttons(); });
+bestText(); use('db').then(d => { db = d; loadBest(); }); use('sample').then(s => { sample = s; buttons(); }); use('downloads').then(d => { downloads = d; buttons(); });
 }
 </script></body></html>

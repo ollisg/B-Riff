@@ -33,7 +33,7 @@ To change the input later, press **Recognize bass** in the settings or in the **
 
 Almost all song riffs are written so that your fretting hand moves as little as possible, so some notes are on another string than in the original tab. [FINGERING.md](FINGERING.md) has the rule and the original tabs.
 
-The default tuning is A4 = 440 Hz, the most common one. You can change it from the **Tuning** menu, and B-Riff remembers your choice in this browser.
+The default tuning is A4 = 440 Hz, the most common one. You can change it from the **Tuning** menu in the **Tune** tab, and B-Riff remembers your choice in this browser.
 
 The **Tune** tab at the top is a tuner. Play one open string at a time. B-Riff finds the string by itself, shows green when it is in tune and red when it is too low or too high, and tells you which way to turn. The reading is taken while the string rings, so muting it does not move the needle. It works for 4 and 5 strings.
 
