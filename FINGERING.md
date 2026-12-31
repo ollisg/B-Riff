@@ -29,7 +29,7 @@ Then add a line to the table below. `node route.js` checks every riff in the app
 
 ## Findings
 
-The hand used to travel 19.4 metres when every riff was played once. Now it travels 13.2 metres. ×3 means that the note is played three times in a row.
+The hand used to travel 19.8 metres when every riff was played once. Now it travels 13.6 metres. ×3 means that the note is played three times in a row.
 
 | Riff | Before, mm | Now, mm | Original tab | Tab in B-Riff |
 |---|---|---|---|---|
@@ -51,6 +51,7 @@ The hand used to travel 19.4 metres when every riff was played once. Now it trav
 | A Whiter Shade of Pale | 753 | 612 | A3×2 A2×2 A0×2 E3 E2 D3×2 D2×2 D0×2 A3×2 D2 D3 D5×2 D3×2 D2×2 D0×2 A3×2 D3×2 G0×2 E3×3 | A3×2 A2×2 A0×2 E3 E2 D3×2 D2×2 D0×2 A3×2 D2 D3 G0×2 D3×2 D2×2 D0×2 A3×2 D3×2 G0×2 E3×3 |
 | Dock of the Bay | 2373 | 1524 | E3 A5 E3 A5 A0 A2 D4 A2 D4 A2 A3 D5 A3 A2 A1 A0 D2 A0 D2 E3 A5 E3 A5 A0 A2 D4 A2 D4 A2 A3 D5 A3 A2 A1 A0 D2 A0 D2 | E3 D0 E3 D0 A0 A2 D4 A2 D4 A2 A3 G0 A3 A2 A1 A0 D2 A0 D2 E3 D0 E3 D0 A0 A2 D4 A2 D4 A2 A3 G0 A3 A2 A1 A0 D2 A0 D2 |
 | Psycho Killer | 1351 | 533 | E5×7 E0 E3 D3 A5 A3 D3 A5 A3 D5 A7 A5 D5 A7 A5 E5×2 E3 E5×2 E3 E5×2 E3 E5×2 | E5×7 E0 E3 D3 D0 A3 D3 D0 A3 G0 D2 D0 G0 D2 D0 A0×2 E3 A0×2 E3 A0×2 E3 E5×2 |
+| Roundabout | 380 | 380 | E0 E2 E3×2 A0 A2 D0 D2 E0 E2 E3×2 A0 A2 D0 D2 | E0 E2 E3×2 A0 A2 D0 D2 E0 E2 E3×2 A0 A2 D0 D2 |
 | A Forest | 1049 | 502 | E5×2 E3 E5×3 A3×2 E5 A3×2 E0 E1×2 E0 E1×2 A3 A5×2 A3 A5×2 E3 | E5×2 E3 A0×3 A3×2 A0 A3×2 E0 E1×2 E0 E1×2 A3 D0×2 A3 D0×2 E3 |
 | Murderers | 501 | 403 | D9 D6 D7×2 G6 G9 D9 D7 D6 D7 A9 | D9 A11 A12×2 D11 G9 D9 D7 D6 D7 A9 |
 | Let's Groove | 723 | 168 | E0 E3 E5 E3 E2 E7 E5 E7 | E0 E3 A0 E3 E2 A2 A0 A2 |
