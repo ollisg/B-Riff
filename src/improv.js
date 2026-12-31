@@ -12,7 +12,9 @@ function key(home, kind, level = LEVELS[0], low = 0) {
   let from = 0, to = FRETS; if (level.area) { from = mod(rel - 3 + low - 4); if (from > FRETS - 3) from -= 5; to = from + 3; }
   const kindOf = m => pc(m) === home ? 'home' : good.has(pc(m)) ? 'good' : seven.has(pc(m)) ? 'also' : 'out'; // also: in the key, but not one of the five
   const next = m => { if (good.has(pc(m))) return []; const out = []; for (const d of [-1, 1]) for (let i = 1; i < 4; i++) if (good.has(pc(m + d * i))) { out.push(m + d * i); break; } return out; }; // the nearest shown notes below and above a note that is not shown
-  return { home, kind, level, low, from, to, name, kindOf, next, title: `${names[home]} ${kind}`, notes: [...good].map(p => names[p]), inside: f => f >= from && f <= to };
+  // The family of a note: the chord that starts from it, every other note of the key. shown: the ones that belong to the chosen level (five notes leave some families short)
+  const family = m => { const all = SCALE[kind].map(v => mod(home + v)), i = all.indexOf(pc(m)); if (i < 0) return null; const pcs = [0, 2, 4].map(d => all[(i + d) % 7]), third = mod(pcs[1] - pcs[0]), fifth = mod(pcs[2] - pcs[0]), shown = pcs.filter(p => good.has(p)); return { pcs, shown, names: shown.map(p => names[p]), missing: pcs.filter(p => !good.has(p)).map(p => names[p]), chord: `${names[pcs[0]]} ${fifth === 6 ? 'diminished' : third === 4 ? 'major' : 'minor'}`, has: x => shown.includes(pc(x)) }; };
+  return { home, kind, level, low, from, to, name, kindOf, next, family, title: `${names[home]} ${kind}`, notes: [...good].map(p => names[p]), inside: f => f >= from && f <= to };
 }
 const keyName = (home, kind) => key(home, kind).title.split(' ')[0];
 
