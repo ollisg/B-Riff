@@ -36,10 +36,9 @@ button{cursor:pointer;font-weight:600}#rec,#go,#suOk,button[aria-pressed=true],b
 .acts{display:flex;flex-wrap:wrap;gap:max(14px*var(--sp),var(--o)*2 + 5px);align-items:center}#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:var(--s1)}
 .set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:max(16px*var(--sp),var(--o)*2 + 5px)}
 label{display:grid;gap:calc(var(--o) + 3px);font-size:var(--s1);color:var(--soft)}label>*{width:100%}
-.cols{display:grid;gap:calc(36px*var(--sp))}
+
 ul{list-style:none;margin:0;padding:0}li{border-bottom:1px solid var(--line);padding:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
 li b{font-variant-numeric:tabular-nums;color:var(--hot);margin-right:6px}li button{flex:none;font-size:var(--s1);padding:6px 12px}
-.list{max-height:420px;overflow-y:auto}
 pre{border:var(--b) solid var(--ink);box-shadow:var(--edge);margin:0;font:var(--s1)/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow-y:auto;background:var(--card);padding:14px;border-radius:var(--r)}
 h3{font-size:var(--s1);margin:14px 0 4px}a{color:var(--hot);font-weight:600}#tune{font-weight:600;color:var(--hot);margin:0 0 8px}
 #review{max-width:760px;margin-inline:auto;text-align:center}#review p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}small,.mut{color:var(--soft);font-size:var(--s1)}
@@ -53,7 +52,7 @@ summary{cursor:pointer;color:var(--soft);padding:10px 0}
 /* Everything centred: headings, texts, buttons, controls and lists. Long text inside boxes stays on the left so that it is easy to read */
 h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:center}.acts,.key,.vol{justify-content:center}.vol{display:grid;grid-template-columns:minmax(0,420px);justify-items:center;gap:14px}.vol span{display:flex;justify-content:center;gap:10px;white-space:nowrap}.vol output{min-width:0}.vol input{width:100%;max-width:none;margin:0}.vol button{text-align:center}/* the text, the slider and the button are on rows of their own */#after .lv{justify-content:center}#after p{text-align:center}#ctl label{margin-left:0}
 .riffs{--n:4;--g:max(18px*var(--sp),var(--o)*2 + 5px);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--g)}.riffs button{flex:0 0 calc((100% - (var(--n) - 1)*var(--g))/var(--n))}
-#rounds,#ev,#sess{max-width:760px;margin-inline:auto}li.mut{justify-content:center;text-align:center}#tuRec,#tuneGo,#ask,#wipe{display:block;margin-inline:auto}#tuL li{grid-template-columns:170px minmax(0,1fr) 170px}#tuL b{text-align:right}body.tune #say{text-align:center}
+#rounds,#sess{max-width:760px;margin-inline:auto}li.mut{justify-content:center;text-align:center}#tuRec,#tuneGo,#ask,#wipe{display:block;margin-inline:auto}#tuL li{grid-template-columns:170px minmax(0,1fr) 170px}#tuL b{text-align:right}body.tune #say{text-align:center}
 /* The height of a capital letter in the logo is 0.686 of its font size, about 73 % of the top row buttons */
 .top h1{font-size:calc(46.7px*var(--logo));line-height:.7;white-space:nowrap}
 /* --bh is the height of the buttons in the top row. The area for the finger is never lower than 44 px */
@@ -96,11 +95,8 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
   <label>Bass sound comes from<select id="plug"><option value="auto">The input I recognized</option><option value="">The microphone</option><option value="1">A cable</option></select></label>
   <label id="devL" hidden>Input<select id="dev"></select></label>
   <label id="monL" hidden>Hear your bass<select id="mon"><option value="0">Off, my audio interface plays it</option><option value=".4">Quiet</option><option value="1">Normal</option><option value="2.2">Loud</option></select></label>
-</div><p class="mut" id="plugT" hidden>Use headphones, wired if you can. If your bass sounds late or doubled, set Hear your bass to Off and turn on direct monitoring in your audio interface.</p><div class="acts" style="margin-top:12px"><button id="recog">Recognize bass</button><span class="mut" id="recogT"></span></div><p class="mut" id="msg"></p></section>
-<section class="band"><div class="cols">
-  <div><h2>Findings</h2><p id="tune" hidden></p><button id="tuneGo" hidden style="margin-bottom:10px">Open the tuner</button><div class="list"><ul id="ev"><li class="mut">Mistakes and odd sounds are listed here.</li></ul></div></div>
-  <div><h2>Claude feedback</h2><div id="review"></div><button id="ask" disabled>Ask for feedback on the whole recording</button></div>
-</div></section>
+</div><p class="mut" id="plugT" hidden>Use headphones, wired if you can. If your bass sounds late or doubled, set Hear your bass to Off and turn on direct monitoring in your audio interface.</p><div class="acts" style="margin-top:12px"><button id="recog">Recognize bass</button><span class="mut" id="recogT"></span></div><p class="mut" id="msg"></p><p id="tune" hidden></p><button id="tuneGo" hidden>Open the tuner</button></section>
+<section class="band"><h2>Claude feedback</h2><div id="review"></div><button id="ask" disabled>Ask for feedback on the whole recording</button></section>
 <section class="band"><h2>Recording</h2>
   <div class="acts"><button id="play" disabled>Play</button><button id="save" disabled>Download audio file</button></div>
   <div class="vol"><span><label for="vol">Playback volume</label><output id="volv" for="vol">Auto</output></span><input type="range" id="vol" min="0" max="40" step="0.5" value="0"><button id="vauto" aria-pressed="true">Auto</button></div>
@@ -113,7 +109,7 @@ h2,p.mut,#sync,summary,#tune,label{text-align:center}select{text-align-last:cent
 {
 const $ = id => document.getElementById(id), { Engine, noteName, toMidi, toHz } = Bass;
 const SR_MAX = 20 * 60;
-let eng = null, rec = null, on = false, ctx = null, stream = null, node = null, busy = false, sid = null, player = null, pctx = null, shownEv = -1, dismissed = new Set();
+let eng = null, rec = null, on = false, ctx = null, stream = null, node = null, busy = false, sid = null, player = null, pctx = null;
 let db = null, sample = null, downloads = null;
 const store = { get: k => { try { return localStorage.getItem('basso-' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('basso-' + k, v); } catch {} } };
 const msg = t => $('msg').textContent = $('tuM').textContent = t, tell = t => $('say').textContent = msg(t), /* tell is also shown at the top of the page: problems the player has to act on */ mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -384,8 +380,8 @@ class Rec {
   }
 }
 function reset(sr) {
-  eng = new Engine(sr, { a4: pitch() }); rec = new Rec(sr); ear = new Bass.ClickEar(sr); lags = []; full = false; shownEv = -1; dismissed = new Set(); sid = null;
-  $('review').textContent = ''; $('ev').replaceChildren(); $('log').textContent = ''; $('saved').textContent = '';
+  eng = new Engine(sr, { a4: pitch() }); rec = new Rec(sr); ear = new Bass.ClickEar(sr); lags = []; full = false; sid = null;
+  $('review').textContent = ''; $('log').textContent = ''; $('saved').textContent = '';
 }
 let ear = null;
 // Bass by cable: the sound comes from the audio interface, the player hears the bass and the metronome in the headphones, and the metronome is not on the recording. The delay of the sound is learned from the player's own hits.
@@ -490,11 +486,11 @@ async function start() {
 }
 async function stop() {
   if (!on) return; on = false; const over = mode === 'train' && !!T?.over && V?.kind === 'done'; trainStop(over); if (!over) calm(); stream.getTracks().forEach(t => t.stop()); node.disconnect(); ctx.close(); if (pctx) pctx.stale = true; eng.finish(); volume();
-  $('rec').classList.remove('stop'); $('rec').textContent = mode === 'tune' ? 'Start listening' : 'Start new'; msg(mode === 'tune' ? 'The tuner is off. Press Start listening to go on.' : over ? 'The run ended, so the recording stopped by itself.' : 'Recording stopped. Listen to each spot from the Findings list.'); if (!hold) $('note').textContent = '–'; if (!over) $('cents').textContent = ''; light(null); $('lvl').style.width = 0;
-  draw(true); buttons(); await fame(); savedNote(); sessions();
+  $('rec').classList.remove('stop'); $('rec').textContent = mode === 'tune' ? 'Start listening' : 'Start new'; msg(mode === 'tune' ? 'The tuner is off. Press Start listening to go on.' : over ? 'The run ended, so the recording stopped by itself.' : 'Recording stopped.'); if (!hold) $('note').textContent = '–'; if (!over) $('cents').textContent = ''; light(null); $('lvl').style.width = 0;
+  draw(); buttons(); await fame(); savedNote(); sessions();
 }
 $('wipe').onclick = wipe; $('rec').onclick = () => on ? stop() : start();
-function buttons() { const has = rec && rec.len > 0 && !on; $('play').disabled = !has; $('save').disabled = !has || !downloads; $('ask').disabled = !has || !sample || busy; $('a4').disabled = $('drop').disabled = on; for (const b of $('ev').querySelectorAll('button')) b.disabled = on; }
+function buttons() { const has = rec && rec.len > 0 && !on; $('play').disabled = !has; $('save').disabled = !has || !downloads; $('ask').disabled = !has || !sample || busy; $('a4').disabled = $('drop').disabled = on; }
 
 // Display
 const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }; // the same text is not drawn again in every frame
@@ -513,16 +509,8 @@ function tick() {
   requestAnimationFrame(tick);
 }
 plugged(); requestAnimationFrame(tick);
-function draw(force) {
-  if (!eng) return; const ev = eng.events().filter(e => !dismissed.has(e.t + e.text));
-  if (force || ev.length !== shownEv) {
-    shownEv = ev.length;
-    $('ev').replaceChildren(...ev.slice(-150).reverse().map(e => {
-      const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b'), w = document.createElement('span'), p = document.createElement('button'), x = document.createElement('button');
-      b.textContent = mmss(e.t); s.append(b, (e.note ? e.note + ': ' : '') + e.text); p.textContent = 'Listen'; p.disabled = on; p.onclick = () => play(e.t - .5, e.t + 1.2); x.textContent = 'Not a mistake'; x.style.marginLeft = '6px'; x.onclick = () => { dismissed.add(e.t + e.text); draw(true); }; w.style.flex = 'none'; w.append(p, x); li.append(s, w); return li;
-    }));
-    if (!ev.length) { const li = document.createElement('li'); li.className = 'mut'; li.textContent = 'No findings.'; $('ev').append(li); }
-  }
+function draw() {
+  if (!eng) return;
   const o = Math.abs(eng.offset) > 20 ? eng.offset : 0; $('tune').hidden = $('tuneGo').hidden = !o; $('tune').textContent = o ? `The whole bass is about ${Math.abs(o)} cents ${o < 0 ? 'flat' : 'sharp'} of your tuning (A4 = ${$('a4').value} Hz). Tune it, or change the tuning setting.` : '';
   const L = $('log'), end = L.scrollHeight - L.scrollTop - L.clientHeight < 40; L.textContent = eng.text(Math.max(0, eng.time - 600)); if (end) L.scrollTop = L.scrollHeight;
 }
@@ -535,12 +523,11 @@ const TB = 'https://www.talkingbass.net/top-5-bass-riffs-for-beginners/';
 const LESSON = { seven: 'https://www.talkingbass.net/how-to-play-seven-nation-army-on-bass/', dust: TB, feel: 'https://playelectricbass.com/bass-tabs-for-feel-good-inc/', comeas: TB, stand: TB, sunshine: TB, without: 'https://www.gear4music.com/blog/easy-bass-riffs' }; // the riffs themselves are in trainer.js
 const RULES = 'You are an encouraging but precise bass teacher. Answer in English. You get an automatic analysis of the playing, not the audio itself. Lines: time, then note @start length volume tuning, and [finding] or (noise). Detection can be wrong: the microphone, speech in the room and background hum create false marks. If many sounds are unclear, say that you could not hear well, and do not blame the player. Never present a single finding as certain. If the whole bass is out of tune, suggest tuning once and do not criticise the tuning of single notes. Do not invent anything that is not in the data. You do not know which finger or string the player used. ';
 const info = () => `Bass tuning, chosen on purpose: ${tuned()}\nThe player chose this riff in the app: ${riff.name}, ${riff.by}\n`;
-const waved = () => dismissed.size ? `The player dismissed ${dismissed.size} findings as wrong.\n` : '';
 async function review() {
   while (busy) await new Promise(r => setTimeout(r, 200)); if (!sample || on) return;
   busy = true; buttons(); const e = eng; $('review').textContent = 'Claude is going through your playing…';
   try {
-    const r = await sample(RULES + 'The playing ended. Give clear, everyday feedback to a beginner. Suggest only riffs and short exercises from the list below, never scales or repeating one note. If you are certain which known riff was played, name it and give a tip for it. Answer with JSON only: {"good":"what was good, 1 sentence","improvements":[{"what":"what was heard, with the time mm:ss","advice":"one concrete piece of advice"}],"riffs":[{"id":"from the list","why":"which weakness this trains","advice":"starting tempo and what to listen for"}]}. At most 2 improvements and 2 riffs.\nRiffs: ' + JSON.stringify(TR.RIFFS.map(({ id, name, by, bpm, train }) => ({ id, name, by, bpm, train }))) + '\n' + info() + waved() + e.summary() + '\n' + e.text().slice(-24000), { cache: false });
+    const r = await sample(RULES + 'The playing ended. Give clear, everyday feedback to a beginner. Suggest only riffs and short exercises from the list below, never scales or repeating one note. If you are certain which known riff was played, name it and give a tip for it. Answer with JSON only: {"good":"what was good, 1 sentence","improvements":[{"what":"what was heard, with the time mm:ss","advice":"one concrete piece of advice"}],"riffs":[{"id":"from the list","why":"which weakness this trains","advice":"starting tempo and what to listen for"}]}. At most 2 improvements and 2 riffs.\nRiffs: ' + JSON.stringify(TR.RIFFS.map(({ id, name, by, bpm, train }) => ({ id, name, by, bpm, train }))) + '\n' + info() + e.summary() + '\n' + e.text().slice(-24000), { cache: false });
     const v = JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1));
     if (e === eng) showReview(v);
   } catch (x) { if (e === eng) $('review').textContent = 'No feedback this time. Try again in a moment.'; }
@@ -588,13 +575,13 @@ async function load(id, v) {
     const parts = []; for (let i = 0; i < v.audioParts; i++) { const s = await db.doc(`sessions/${id}/audio/${i}`).get(); if (s.exists) parts.push(Bass.unpack(s.data())); }
     const x = new Float32Array(parts.reduce((a, p) => a + p.length, 0)); let k = 0; for (const p of parts) { x.set(p, k); k += p.length; }
     if (v.a4) { $('a4').value = v.a4; $('drop').value = v.drop || 0; } await analyse(x, Math.round(v.fs));
-    (v.dismissed || []).forEach(t => dismissed.add(t)); draw(true);
+    draw();
     msg('Recording opened.'); $('play').scrollIntoView({ block: 'center' });
   } catch { msg('The recording could not be opened.'); }
 }
 async function analyse(x, sr) {
   setMode('train'); stopPlay(); reset(sr); for (let i = 0; i < x.length; i += 16384) { feed(x.subarray(i, i + 16384)); if (i % (16384 * 20) === 0) { $('clock').textContent = mmss(i / sr); await new Promise(r => setTimeout(r)); } }
-  eng.finish(); volume(); $('clock').textContent = mmss(eng.time); draw(true); buttons(); $('say').textContent = `${eng.notes.length} notes, ${eng.events().length} findings.`;
+  eng.finish(); volume(); $('clock').textContent = mmss(eng.time); draw(); buttons(); $('say').textContent = `${eng.notes.length} notes.`;
 }
 // Volume: automatic until the slider is moved. The same value applies to playback and to the downloaded file.
 // Playback and the downloaded file are the original sound without the metronome. It is removed in pieces so that the page does not freeze, and the result is remembered for each recording.
