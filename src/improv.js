@@ -24,21 +24,23 @@ function groups(K) { // the small ones first, then the ones that the chosen leve
   for (const [end, steps] of shapes) for (const d of SCALE[K.kind]) { const pcs = steps.map(v => mod(K.home + d + v)), id = [...pcs].sort((a, b) => a - b).join(); if (seen.has(id) || !pcs.every(K.owns)) continue; seen.add(id); list.push({ name: K.names[pcs[0]] + (end === 'penta' ? ' penta' : end), pcs, names: pcs.map(p => K.names[p]), whole: pcs.every(K.shows) }); }
   return list.map((g, i) => ({ g, i })).sort((a, b) => a.g.pcs.length - b.g.pcs.length || b.g.whole - a.g.whole || (b.g.pcs[0] === K.home) - (a.g.pcs[0] === K.home) || a.i - b.i).map(q => q.g);
 }
-// Follows the groups in two steps. An open group must get its notes without any other note in between, so every note leaves fewer groups open. When no group goes on, the note starts a new round. A full group is kept until the end of the playing
-const KEEP = 8; // clicks without a new note after which the open groups are given up
+// Which groups to practise. Triads are the plain chords of three notes, one from each note of the key
+const PICKS = [{ id: '3', name: 'Triads' }, { id: '4', name: '4 notes' }, { id: '5', name: '5 notes' }, { id: 'all', name: 'All' }];
+const pick = (K, id) => { const G = groups(K); return id === 'all' ? G : id === '3' ? G.filter(g => g.pcs.length === 3 && !g.name.endsWith('sus4')).sort((a, b) => mod(a.pcs[0] - K.home) - mod(b.pcs[0] - K.home)) : G.filter(g => g.pcs.length === +id); };
+// Follows every group by itself, all in the same way all the time: a note of the group lights up, and any other note empties the group. So the lit notes are always the latest ones, played in a row. A full group goes to the front of the full ones and changes nothing else
+const KEEP = 8; // clicks without a new note after which all groups are emptied
 function tracker(list) {
-  const open = new Map(), up = []; let last = null; // open: number of the group -> its played notes. up: the full ones, the oldest first
-  const old = b => { if (last && b - last.b > KEEP) { open.clear(); last = null; } };
+  const lit = list.map(() => new Set()), times = list.map(() => 0), first = []; let up = [], last = null, fills = 0; // up: the full ones, the newest first. first: in the order of the first filling
+  const old = b => { if (last && b - last.b > KEEP) { lit.forEach(s => s.clear()); last = null; } };
   return {
     play(pc, b) { // a new note, of the key or outside it. The same note again changes nothing
       old(b); if (last?.pc === pc) { last.b = b; return; } last = { pc, b };
-      for (const [i, lit] of open) if (list[i].pcs.includes(pc)) lit.add(pc); else open.delete(i);
-      if (!open.size) list.forEach((g, i) => { if (g.pcs.includes(pc) && !up.includes(i)) open.set(i, new Set([pc])); });
-      for (const [i, lit] of open) if (lit.size === list[i].pcs.length) { open.delete(i); up.push(i); }
+      list.forEach((g, i) => { if (!g.pcs.includes(pc)) { lit[i].clear(); return; } const was = lit[i].size; lit[i].add(pc); if (was < lit[i].size && lit[i].size === g.pcs.length) { times[i]++; fills++; if (!first.includes(i)) first.push(i); up = [i, ...up.filter(q => q !== i)]; } });
     },
     ring(pc, b) { if (last?.pc === pc) last.b = b; }, // the latest note still sounds
-    look(b) { old(b); return { open: list.map((g, i) => open.has(i) ? g.pcs.map(p => open.get(i).has(p)) : null), up: [...up] }; },
-    done: () => up.map(i => list[i].name),
+    look(b) { old(b); return { open: list.map((g, i) => lit[i].size ? g.pcs.map(p => lit[i].has(p)) : null), up: [...up], fills }; },
+    order: i => first.indexOf(i),
+    done: () => list.map((g, i) => ({ name: g.name, times: times[i] })).filter(q => q.times).sort((a, b) => b.times - a.times),
   };
 }
 const keyName = (home, kind) => key(home, kind).title.split(' ')[0];
@@ -105,5 +107,5 @@ function advice(R) {
   const how = R.early > 2 * R.late ? `${R.early} notes came too early. Wait until you hear the click` : R.late > 2 * R.early ? `${R.late} notes came too late. Get your finger ready on the string before the click` : `Some notes came early and some late, often by ${R.far} ms. Count "one, two, three, four" with the clicks`;
   return `${how}.${slow ? ' A very slow click is hard to hit, because the wait is long. Try 80 bpm.' : R.bpm > 95 ? ' A slower tempo gives you more time.' : R.grid === 'the clicks' ? ' Stay on one note until it feels easy.' : ' Play only one note on every click.'}`;
 }
-root.BassImprov = { advice, OFF, LEVELS, LEAST, FRETS, KEEP, key, keyName, groups, tracker, pluck, volume, clean, flow, evaluate };
+root.BassImprov = { advice, OFF, LEVELS, LEAST, FRETS, KEEP, key, keyName, groups, PICKS, pick, tracker, pluck, volume, clean, flow, evaluate };
 })(typeof window === 'undefined' ? globalThis : window);
