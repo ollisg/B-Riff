@@ -27,18 +27,24 @@ function groups(K) { // the small ones first, then the ones that the chosen leve
 // Which groups to practise. Triads are the plain chords of three notes, one from each note of the key
 const PICKS = [{ id: '3', name: 'Triads' }, { id: '4', name: '4 notes' }, { id: '5', name: '5 notes' }, { id: 'all', name: 'All' }];
 const pick = (K, id) => { const G = groups(K); return id === 'all' ? G : id === '3' ? G.filter(g => g.pcs.length === 3 && !g.name.endsWith('sus4')).sort((a, b) => mod(a.pcs[0] - K.home) - mod(b.pcs[0] - K.home)) : G.filter(g => g.pcs.length === +id); };
-// Follows every group by itself, all in the same way all the time: a note of the group lights up, and any other note empties the group. So the lit notes are always the latest ones, played in a row. A full group starts again from the next note, so the same chord can be filled over and over. Filling changes nothing in the other groups
-const KEEP = 8; // clicks without a new note after which all groups are emptied
+// Follows every group by itself, all in the same way all the time: a note of the group lights up, and any other note empties the group. So the lit notes are always the latest ones, played in a row. A full group starts again from the next note, so the same chord can be filled over and over
+// Only one group is active: the chord that is being played now. The first full one becomes active. Another one is first only a candidate, because side notes fill chords by accident. It takes over when it is filled AGAIN times and no note that belongs only to the active chord is played in between
+const KEEP = 8, AGAIN = 2; // KEEP: clicks without a new note after which all groups are emptied. A candidate is forgotten after twice as long
 function tracker(list) {
-  const lit = list.map(() => new Set()), times = list.map(() => 0), done = list.map(() => false); let up = [], last = null, fills = 0; // up: the full ones, the newest first. done: full until the next note
-  const old = b => { if (last && b - last.b > KEEP) { lit.forEach(s => s.clear()); done.fill(false); last = null; } };
+  const lit = list.map(() => new Set()), full = list.map(() => false), times = list.map(() => 0), maybe = new Map(), path = []; let last = null; // maybe: candidate -> { n: how many times full, b }. path: the active chords in the order of playing
+  const now = () => path.at(-1) ?? null, has = (i, pc) => i !== null && list[i].pcs.includes(pc);
+  const old = b => { if (last && b - last.b > KEEP) { lit.forEach(s => s.clear()); full.fill(false); maybe.clear(); last = null; } for (const [i, q] of maybe) if (b - q.b > 2 * KEEP) maybe.delete(i); };
   return {
     play(pc, b) { // a new note, of the key or outside it. The same note again changes nothing
-      old(b); if (last?.pc === pc) { last.b = b; return; } last = { pc, b };
-      list.forEach((g, i) => { if (done[i]) { lit[i].clear(); done[i] = false; } if (!g.pcs.includes(pc)) { lit[i].clear(); return; } lit[i].add(pc); if (lit[i].size === g.pcs.length) { done[i] = true; times[i]++; fills++; up = [i, ...up.filter(q => q !== i)]; } });
+      old(b); if (last?.pc === pc) { last.b = b; return; } last = { pc, b }; const ready = [];
+      if (has(now(), pc)) for (const i of maybe.keys()) if (!has(i, pc)) maybe.delete(i);
+      list.forEach((g, i) => { if (full[i]) { lit[i].clear(); full[i] = false; } if (!g.pcs.includes(pc)) { lit[i].clear(); return; } lit[i].add(pc); if (lit[i].size === g.pcs.length) { full[i] = true; times[i]++; ready.push(i); } });
+      for (const i of ready) if (i !== now() && now() !== null) { const n = (maybe.get(i)?.n || 0) + 1; maybe.delete(i); maybe.set(i, { n, b }); }
+      const next = now() === null ? ready : ready.filter(i => maybe.get(i)?.n >= AGAIN); if (next.length) { path.push(next.reduce((a, i) => list[i].pcs.length < list[a].pcs.length ? i : a)); maybe.clear(); } // the smallest one says the least that was not played
     },
     ring(pc, b) { if (last?.pc === pc) last.b = b; }, // the latest note still sounds
-    look(b) { old(b); return { open: list.map((g, i) => lit[i].size ? g.pcs.map(p => lit[i].has(p)) : null), up: [...up], fills }; },
+    look(b) { old(b); return { open: list.map((g, i) => lit[i].size ? g.pcs.map(p => lit[i].has(p)) : null), now: now(), before: path.at(-2) ?? null, maybe: [...maybe.keys()].at(-1) ?? null, changes: path.length }; },
+    path: () => path.map(i => list[i].name),
     done: () => list.map((g, i) => ({ name: g.name, times: times[i] })).filter(q => q.times).sort((a, b) => b.times - a.times),
   };
 }
