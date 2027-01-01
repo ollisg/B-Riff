@@ -24,16 +24,22 @@ function groups(K) { // the small ones first, then the ones that the chosen leve
   for (const [end, steps] of shapes) for (const d of SCALE[K.kind]) { const pcs = steps.map(v => mod(K.home + d + v)), id = [...pcs].sort((a, b) => a - b).join(); if (seen.has(id) || !pcs.every(K.owns)) continue; seen.add(id); list.push({ name: K.names[pcs[0]] + (end === 'penta' ? ' penta' : end), pcs, names: pcs.map(p => K.names[p]), whole: pcs.every(K.shows) }); }
   return list.map((g, i) => ({ g, i })).sort((a, b) => a.g.pcs.length - b.g.pcs.length || b.g.whole - a.g.whole || (b.g.pcs[0] === K.home) - (a.g.pcs[0] === K.home) || a.i - b.i).map(q => q.g);
 }
-// Follows every group by itself, so nobody has to guess which chord is meant. One note can light up a place in many groups, and a note of the key that is not in a group does it no harm. Notes outside the key are fine too, but only FREE of them in a row: one more empties every group
-const KEEP = 8, FREE = 2; // KEEP: clicks that a played note stays lit
+// Follows the groups in two steps. An open group must get its notes without any other note in between, so every note leaves fewer groups open. When no group goes on, the note starts a new round. A full group moves up to the ones that are being played, and there it takes more than FREE other notes in a row to lose it
+const KEEP = 8, FREE = 2; // KEEP: clicks without any note of the group after which it is given up
 function tracker(list) {
-  const S = list.map(() => ({ at: new Map(), full: false, times: 0 })), old = b => { for (const s of S) { for (const [p, t] of s.at) if (b - t > KEEP) { s.at.delete(p); s.full = false; } } };
-  let outs = 0;
+  let open = new Map(), up = [], last = null; const times = list.map(() => 0); // open: number of the group -> its played notes. up: the full ones, the oldest first
+  const old = b => { if (last && b - last.b > KEEP) { open.clear(); last = null; } up = up.filter(q => b - q.b <= KEEP); };
   return {
-    play(pc, b) { outs = 0; old(b); list.forEach((g, i) => { const s = S[i]; if (!g.pcs.includes(pc)) return; s.at.set(pc, b); if (!s.full && s.at.size === g.pcs.length) { s.full = true; s.times++; } }); },
-    out() { if (++outs > FREE) for (const s of S) { s.at.clear(); s.full = false; } return outs > FREE; }, // a new note outside the key
-    look(b) { old(b); return S.map((s, i) => ({ open: s.at.size > 0, full: s.full, lit: list[i].pcs.map(p => s.at.has(p)) })); },
-    done: () => list.map((g, i) => ({ name: g.name, times: S[i].times })).filter(q => q.times),
+    play(pc, b) { // a new note, of the key or outside it. The same note again changes nothing
+      old(b); if (last?.pc === pc) { this.ring(pc, b); return; } last = { pc, b };
+      for (const q of up) if (list[q.i].pcs.includes(pc)) { q.miss = 0; q.b = b; } else q.miss++; up = up.filter(q => q.miss <= FREE);
+      for (const [i, lit] of open) if (list[i].pcs.includes(pc)) lit.add(pc); else open.delete(i);
+      if (!open.size) list.forEach((g, i) => { if (g.pcs.includes(pc) && !up.some(q => q.i === i)) open.set(i, new Set([pc])); });
+      for (const [i, lit] of open) if (lit.size === list[i].pcs.length) { open.delete(i); up.push({ i, miss: 0, b }); times[i]++; }
+    },
+    ring(pc, b) { if (last?.pc !== pc) return; last.b = b; for (const q of up) if (list[q.i].pcs.includes(pc)) q.b = b; }, // the latest note still sounds
+    look(b) { old(b); return { open: list.map((g, i) => open.has(i) ? g.pcs.map(p => open.get(i).has(p)) : null), up: up.map(q => q.i) }; },
+    done: () => list.map((g, i) => ({ name: g.name, times: times[i] })).filter(q => q.times),
   };
 }
 const keyName = (home, kind) => key(home, kind).title.split(' ')[0];
