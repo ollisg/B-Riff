@@ -27,19 +27,18 @@ function groups(K) { // the small ones first, then the ones that the chosen leve
 // Which groups to practise. Triads are the plain chords of three notes, one from each note of the key
 const PICKS = [{ id: '3', name: 'Triads' }, { id: '4', name: '4 notes' }, { id: '5', name: '5 notes' }, { id: 'all', name: 'All' }];
 const pick = (K, id) => { const G = groups(K); return id === 'all' ? G : id === '3' ? G.filter(g => g.pcs.length === 3 && !g.name.endsWith('sus4')).sort((a, b) => mod(a.pcs[0] - K.home) - mod(b.pcs[0] - K.home)) : G.filter(g => g.pcs.length === +id); };
-// Follows every group by itself, all in the same way all the time: a note of the group lights up, and any other note empties the group. So the lit notes are always the latest ones, played in a row. A full group goes to the front of the full ones and changes nothing else
+// Follows every group by itself, all in the same way all the time: a note of the group lights up, and any other note empties the group. So the lit notes are always the latest ones, played in a row. A full group starts again from the next note, so the same chord can be filled over and over. Filling changes nothing in the other groups
 const KEEP = 8; // clicks without a new note after which all groups are emptied
 function tracker(list) {
-  const lit = list.map(() => new Set()), times = list.map(() => 0), first = []; let up = [], last = null, fills = 0; // up: the full ones, the newest first. first: in the order of the first filling
-  const old = b => { if (last && b - last.b > KEEP) { lit.forEach(s => s.clear()); last = null; } };
+  const lit = list.map(() => new Set()), times = list.map(() => 0), done = list.map(() => false); let up = [], last = null, fills = 0; // up: the full ones, the newest first. done: full until the next note
+  const old = b => { if (last && b - last.b > KEEP) { lit.forEach(s => s.clear()); done.fill(false); last = null; } };
   return {
     play(pc, b) { // a new note, of the key or outside it. The same note again changes nothing
       old(b); if (last?.pc === pc) { last.b = b; return; } last = { pc, b };
-      list.forEach((g, i) => { if (!g.pcs.includes(pc)) { lit[i].clear(); return; } const was = lit[i].size; lit[i].add(pc); if (was < lit[i].size && lit[i].size === g.pcs.length) { times[i]++; fills++; if (!first.includes(i)) first.push(i); up = [i, ...up.filter(q => q !== i)]; } });
+      list.forEach((g, i) => { if (done[i]) { lit[i].clear(); done[i] = false; } if (!g.pcs.includes(pc)) { lit[i].clear(); return; } lit[i].add(pc); if (lit[i].size === g.pcs.length) { done[i] = true; times[i]++; fills++; up = [i, ...up.filter(q => q !== i)]; } });
     },
     ring(pc, b) { if (last?.pc === pc) last.b = b; }, // the latest note still sounds
     look(b) { old(b); return { open: list.map((g, i) => lit[i].size ? g.pcs.map(p => lit[i].has(p)) : null), up: [...up], fills }; },
-    order: i => first.indexOf(i),
     done: () => list.map((g, i) => ({ name: g.name, times: times[i] })).filter(q => q.times).sort((a, b) => b.times - a.times),
   };
 }
