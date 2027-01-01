@@ -29,6 +29,16 @@ assert.equal(I.evaluate(make([1],0).slice(0,5),k),null);
 // one note on every click at a slow tempo: compared with the clicks, small human errors are fine, and a thump is not a late note
 for(const [sd,lo,hi] of [[.02,97,101],[.05,84,100],[.08,65,90],[.16,0,60]]){let a=0,grid=0;for(let j=0;j<20;j++){const q=60/50,N=Array.from({length:32},(_,i)=>({b:i+sd*gauss()/q,midi:33,db:-20}));N.push({b:9.4,midi:null,db:-25});const R=I.evaluate(N,q);a+=R.rhythm/20;grid+=R.grid==='the clicks';assert.equal(R.count,32)}console.log('one note a click',sd*1000,'ms',a.toFixed(0),grid);assert(a>lo&&a<hi)}
 {const q=60/50,play=f=>I.evaluate(Array.from({length:32},(_,i)=>({b:i/2+f(i)/q,midi:33,db:-20})),q),A=[I.advice(play(()=>0)),I.advice(play(i=>(i%2?-.1:0)+.08*gauss())),I.advice(I.evaluate(make([1],.09),q)),I.advice(I.evaluate(make([1],.01,{drift:-.3}),k))];console.log(A.join('\n'));assert.equal(A[0],null);assert(A[1].includes('between'));assert(A[2].includes('80 bpm')&&!A[2].includes('slower'));assert(A[3].includes('ahead'))}
+// chords and groups of notes: all in the key, none twice, and each one is followed by itself
+for(const kind of ['major','minor'])for(let h=0;h<12;h++)for(const L of I.LEVELS){const K=I.key(h,kind,L),G=I.groups(K);assert.equal(G.length,32);assert.equal(new Set(G.map(g=>[...g.pcs].sort().join())).size,32);assert.equal(new Set(G.map(g=>g.name)).size,32);assert(G.every(g=>g.pcs.every(K.owns)));assert.deepEqual([3,4,5].map(n=>G.filter(g=>g.pcs.length===n).length),[12,12,8])}
+{const K=I.key(9,'minor'),G=I.groups(K),T=I.tracker(G),at=(n,b)=>T.look(b)[G.findIndex(g=>g.name===n)],play=(m,b)=>T.play(K.pc(m),b);console.log(G.map(g=>g.name).join(', '));
+ assert.equal(G[0].name,'Am');assert(T.look(0).every(q=>!q.open));play(33,0);assert(at('Am',0).open&&at('F',0).open&&at('Dm',0).open&&!at('Em',0).open);
+ play(36,1);play(42,2);assert.deepEqual(at('Am',2).lit,[true,true,false],'a note outside the key empties nothing');play(40,3);assert(at('Am',3).full&&!at('C',3).full&&at('C',3).open);
+ play(43,4);assert(at('C',4).full,'chords can overlap');assert(at('Am7',4).full);assert(at('Am',8).full&&!at('Am',8.5).full);assert(T.look(13).every(q=>!q.open));
+ play(33,20);play(36,21);play(40,29);assert(!at('Am',29).full,'too far apart');assert.equal(T.done().find(q=>q.name==='Am').times,1)}
+{const K=I.key(9,'minor'),T=I.tracker(I.groups(K)),p=(m,b)=>T.play(K.pc(m),b),am=b=>T.look(b)[0];p(33,0);p(36,1);assert(!T.out()&&!T.out());p(40,4);assert(am(4).full,'two outside notes in a row are fine');
+ p(33,5);T.out();T.out();p(38,7);assert(!T.out()&&!T.out()&&am(8).open,'a note of the key starts the count again');assert(T.out());assert(T.look(8).every(q=>!q.open&&!q.full));p(40,9);assert.deepEqual(am(9).lit,[false,false,true])}
+{const K=I.key(9,'minor',I.LEVELS[0],2);assert(I.groups(K)[0].pcs.includes(K.pc(35)))} // tuned down: the sounding note counts
 // pauses and note length: hints that never touch the grade
 {const seq=(steps,len)=>{let b=0;const N=[];for(let i=0;b<48;i++){const d=steps[i%steps.length];N.push({b,e:b+len(d),midi:33,db:-20});b+=d}return N},F=(s,l)=>I.flow(seq(s,l),k),join=d=>d-.03,short=()=>.25;
  let f=F([1],join);assert(f.endless&&!f.short&&f.pauses===0);f=F([1],short);assert(f.endless&&f.short&&f.pauses===0,'short notes on every click are not pauses');

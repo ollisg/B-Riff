@@ -14,7 +14,27 @@ function key(home, kind, level = LEVELS[0], low = 0) {
   const next = m => { if (good.has(pc(m))) return []; const out = []; for (const d of [-1, 1]) for (let i = 1; i < 4; i++) if (good.has(pc(m + d * i))) { out.push(m + d * i); break; } return out; }; // the nearest shown notes below and above a note that is not shown
   // The family of a note: the chord that starts from it, every other note of the key. shown: the ones that belong to the chosen level (five notes leave some families short)
   const family = m => { const all = SCALE[kind].map(v => mod(home + v)), i = all.indexOf(pc(m)); if (i < 0) return null; const pcs = [0, 2, 4].map(d => all[(i + d) % 7]), third = mod(pcs[1] - pcs[0]), fifth = mod(pcs[2] - pcs[0]), shown = pcs.filter(p => good.has(p)); return { pcs, shown, names: shown.map(p => names[p]), missing: pcs.filter(p => !good.has(p)).map(p => names[p]), chord: `${names[pcs[0]]} ${fifth === 6 ? 'diminished' : third === 4 ? 'major' : 'minor'}`, has: x => shown.includes(pc(x)) }; };
-  return { home, kind, level, low, from, to, name, kindOf, next, family, title: `${names[home]} ${kind}`, notes: [...good].map(p => names[p]), inside: f => f >= from && f <= to };
+  return { home, kind, level, low, from, to, pc, names, owns: p => seven.has(p), shows: p => good.has(p), name, kindOf, next, family, title: `${names[home]} ${kind}`, notes: [...good].map(p => names[p]), inside: f => f >= from && f <= to };
+}
+
+// Chords and other small groups of notes in which every note belongs to the key. Groups with the same notes are listed once, under the first name
+const SHAPES = [['', [0, 4, 7]], ['m', [0, 3, 7]], ['dim', [0, 3, 6]], ['sus4', [0, 5, 7]], ['maj7', [0, 4, 7, 11]], ['7', [0, 4, 7, 10]], ['m7', [0, 3, 7, 10]], ['m7b5', [0, 3, 6, 10]], ['add9', [0, 2, 4, 7]], ['m add9', [0, 2, 3, 7]], ['maj9', [0, 2, 4, 7, 11]], ['9', [0, 2, 4, 7, 10]], ['m9', [0, 2, 3, 7, 10]], ['penta', [0, 2, 4, 7, 9]], ['m penta', [0, 3, 5, 7, 10]]];
+function groups(K) { // the small ones first, then the ones that the chosen level shows completely, then the ones built on the home note
+  const seen = new Set(), list = [], shapes = K.kind === 'minor' ? [...SHAPES.slice(0, -2), SHAPES.at(-1), SHAPES.at(-2)] : SHAPES;
+  for (const [end, steps] of shapes) for (const d of SCALE[K.kind]) { const pcs = steps.map(v => mod(K.home + d + v)), id = [...pcs].sort((a, b) => a - b).join(); if (seen.has(id) || !pcs.every(K.owns)) continue; seen.add(id); list.push({ name: K.names[pcs[0]] + (end === 'penta' ? ' penta' : end), pcs, names: pcs.map(p => K.names[p]), whole: pcs.every(K.shows) }); }
+  return list.map((g, i) => ({ g, i })).sort((a, b) => a.g.pcs.length - b.g.pcs.length || b.g.whole - a.g.whole || (b.g.pcs[0] === K.home) - (a.g.pcs[0] === K.home) || a.i - b.i).map(q => q.g);
+}
+// Follows every group by itself, so nobody has to guess which chord is meant. One note can light up a place in many groups, and a note of the key that is not in a group does it no harm. Notes outside the key are fine too, but only FREE of them in a row: one more empties every group
+const KEEP = 8, FREE = 2; // KEEP: clicks that a played note stays lit
+function tracker(list) {
+  const S = list.map(() => ({ at: new Map(), full: false, times: 0 })), old = b => { for (const s of S) { for (const [p, t] of s.at) if (b - t > KEEP) { s.at.delete(p); s.full = false; } } };
+  let outs = 0;
+  return {
+    play(pc, b) { outs = 0; old(b); list.forEach((g, i) => { const s = S[i]; if (!g.pcs.includes(pc)) return; s.at.set(pc, b); if (!s.full && s.at.size === g.pcs.length) { s.full = true; s.times++; } }); },
+    out() { if (++outs > FREE) for (const s of S) { s.at.clear(); s.full = false; } return outs > FREE; }, // a new note outside the key
+    look(b) { old(b); return S.map((s, i) => ({ open: s.at.size > 0, full: s.full, lit: list[i].pcs.map(p => s.at.has(p)) })); },
+    done: () => list.map((g, i) => ({ name: g.name, times: S[i].times })).filter(q => q.times),
+  };
 }
 const keyName = (home, kind) => key(home, kind).title.split(' ')[0];
 
@@ -80,5 +100,5 @@ function advice(R) {
   const how = R.early > 2 * R.late ? `${R.early} notes came too early. Wait until you hear the click` : R.late > 2 * R.early ? `${R.late} notes came too late. Get your finger ready on the string before the click` : `Some notes came early and some late, often by ${R.far} ms. Count "one, two, three, four" with the clicks`;
   return `${how}.${slow ? ' A very slow click is hard to hit, because the wait is long. Try 80 bpm.' : R.bpm > 95 ? ' A slower tempo gives you more time.' : R.grid === 'the clicks' ? ' Stay on one note until it feels easy.' : ' Play only one note on every click.'}`;
 }
-root.BassImprov = { advice, OFF, LEVELS, LEAST, FRETS, key, keyName, pluck, volume, clean, flow, evaluate };
+root.BassImprov = { advice, OFF, LEVELS, LEAST, FRETS, KEEP, FREE, key, keyName, groups, tracker, pluck, volume, clean, flow, evaluate };
 })(typeof window === 'undefined' ? globalThis : window);
