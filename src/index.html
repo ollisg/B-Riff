@@ -383,11 +383,14 @@ $('jFam').addEventListener('change', () => { store.set('jFam', $('jFam').value);
 for (const id of ['jKey', 'jKind', 'jLevel', 'jBpm', 'jVol']) $(id).addEventListener('change', () => { store.set(id, $(id).value); if (id === 'jKind') jamHomes(); if (id !== 'jVol') { jamKey(); if (!on && mode === 'jam') { jamClear(); $('say').textContent = jamSay(); } } });
 function jamHomes() { const was = $('jKey').value; $('jKey').replaceChildren(...HOMES.map(h => new Option(IM.keyName(h, $('jKind').value), h))); if (was) $('jKey').value = was; }
 function jamFam() { $('jkin').hidden = $('jFam').value !== '1'; jamPaint(); } // families can be turned on and off while playing
-function jamKey() { JK = IM.key(+$('jKey').value, $('jKind').value, IM.LEVELS.find(l => l.id === $('jLevel').value) || IM.LEVELS[0], +$('drop').value); jn = { m: null, cand: null, at: 0, hint: null, from: null, kin: null }; if (mode === 'jam') { jamFam(); board(); } }
+function jamKey() { JK = IM.key(+$('jKey').value, $('jKind').value, IM.LEVELS.find(l => l.id === $('jLevel').value) || IM.LEVELS[0], +$('drop').value); jn = { m: null, cand: null, at: 0, hint: null, from: null, kin: null }; if (mode === 'jam') { jamFam(); board(); jamView(); } }
 const jamSay = () => `${JK.title}: play ${JK.level.area ? `the green notes between frets ${JK.from || 'open'} and ${JK.to}` : 'any green note on the neck'}. The home note is ${JK.name(JK.home + JK.low)}, so start and end there. Press Start playing, and Stop when you have had enough.`;
-function jamClear() { stopPlay(); J = null; $('after').hidden = true; $('gr').textContent = $('cents').textContent = ''; $('gr').className = ''; $('note').textContent = '–'; jamText(); }
+function jamClear() { stopPlay(); J = null; $('after').hidden = true; $('gr').textContent = $('cents').textContent = ''; $('gr').className = ''; $('note').textContent = '–'; jamText(); jamView(); }
 function jamMode(yes) { for (const n of document.querySelectorAll('.jm')) n.hidden = !yes; const was = document.body.classList.contains('jam'); document.body.classList.toggle('jam', yes); if (yes || was) jamClear(); jamLock(); jamKey(); if (was && !yes) board(); }
-function jamLock() { for (const id of ['jKey', 'jKind', 'jLevel', 'jBpm']) $(id).disabled = on; $('jsets').hidden = mode !== 'jam' || !on; $('jact').hidden = mode !== 'jam' || on; } // the groups take the place of the listening button while you play
+function jamLock() { for (const id of ['jKey', 'jKind', 'jLevel', 'jBpm']) $(id).disabled = on; jamView(); }
+function jamView() { // below the text: before playing a preview of all the groups of the key, while playing the ones that the notes open, and after that the listening button and the grade
+  const jam = mode === 'jam', over = !on && !!J; $('jsets').hidden = !jam || over; $('jact').hidden = !jam || !over; if (jam && !on && !J && JK) { jamSets(); for (const s of $('jsets').children) s.classList.add('open'); }
+}
 function jamText() { playText('jHear', 'jam', 'Hear your take'); $('jHear').disabled = on || !J?.clip; }
 function jamNeck(open, x, y, L, top, bh) { // every place on the neck. Outside the chosen place on the neck the notes of the key are only small dots
   let h = ''; const at = f => f ? (x(f) + x(f - 1)) / 2 : L - 2;
@@ -402,9 +405,9 @@ function jamPaint() { // colours of the places: what the note is in the key, wha
     c.setAttribute('fill', fill); c.setAttribute('r', !big ? 6 : play || next || good ? 15 : 12); c.setAttribute('stroke', home && big ? '#f4eddd' : '#000'); c.setAttribute('stroke-width', home && big ? 4 : 2); if (home && play) c.setAttribute('stroke', HUES.good); d.setAttribute('opacity', big ? 1 : good ? .55 : 0); t.setAttribute('visibility', big ? 'visible' : 'hidden'); t.setAttribute('fill', play || next || good ? '#000' : '#b9b3a5');
   }
 }
-function jamSets() { // one circle for each group of notes, each in its own fixed place. All are hidden until a note opens them
-  const list = IM.groups(JK); J.sets = IM.tracker(list); J.shown = '';
-  $('jsets').innerHTML = list.map(g => `<svg viewBox="0 0 88 98"><circle class="ring" cx="44" cy="41" r="39"/>${g.names.map((n, i) => { const a = 2 * Math.PI * i / g.names.length - Math.PI / 2, x = (44 + 24 * Math.cos(a)).toFixed(1), y = 41 + 24 * Math.sin(a); return `<g><circle cx="${x}" cy="${y.toFixed(1)}" r="13"/><text x="${x}" y="${(y + 4.5).toFixed(1)}">${n}</text></g>`; }).join('')}<text x="44" y="95">${g.name}</text></svg>`).join('');
+function jamSets() { // one circle for each group of notes, each in its own fixed place, empty and hidden. Returns what follows them
+  const list = IM.groups(JK), id = JSON.stringify(list); if (id === jamSets.id) { for (const s of $('jsets').children) { s.classList.remove('open', 'full'); s.querySelectorAll('g').forEach(g => g.classList.remove('lit')); } return IM.tracker(list); } jamSets.id = id; // the same circles stay, so that the preview can fade away
+  $('jsets').innerHTML = list.map(g => `<svg viewBox="0 0 88 98"><circle class="ring" cx="44" cy="41" r="39"/>${g.names.map((n, i) => { const a = 2 * Math.PI * i / g.names.length - Math.PI / 2, x = (44 + 24 * Math.cos(a)).toFixed(1), y = 41 + 24 * Math.sin(a); return `<g><circle cx="${x}" cy="${y.toFixed(1)}" r="13"/><text x="${x}" y="${(y + 4.5).toFixed(1)}">${n}</text></g>`; }).join('')}<text x="44" y="95">${g.name}</text></svg>`).join(''); return IM.tracker(list);
 }
 function jamGroups() { // lights the played notes. A note that rings on stays lit
   const b = (eng.time - J.e0) / J.k; if (jn.m !== null && b > 3.5 && JK.kindOf(jn.m) !== 'out') J.sets.play(JK.pc(jn.m), b); const L = J.sets.look(b), key = L.map(q => +q.full + q.lit.map(Number).join('')).join(); if (key === J.shown) return; J.shown = key;
@@ -420,7 +423,7 @@ function jamLive(hz) { // a note counts after a short moment, so that the attack
   jamPaint();
 }
 function jamStart() {
-  still(); const bpm = +$('jBpm').value, k = 60 / bpm, me = J = { state: 'wait', bpm, k, delays: [], seen: new Map(), n: 0 }; $('after').hidden = true; $('gr').textContent = $('cents').textContent = ''; $('gr').className = ''; $('note').textContent = '–'; jamKey(); jamSets(); jamLock(); jamText(); $('say').textContent = 'Stay quiet for two seconds so I can learn the background hum. Then listen to four clicks and start playing.';
+  still(); const bpm = +$('jBpm').value, k = 60 / bpm, me = J = { state: 'wait', bpm, k, delays: [], seen: new Map(), n: 0 }; $('after').hidden = true; $('gr').textContent = $('cents').textContent = ''; $('gr').className = ''; $('note').textContent = '–'; jamKey(); J.sets = jamSets(); J.shown = ''; jamLock(); jamText(); $('say').textContent = 'Stay quiet for two seconds so I can learn the background hum. Then listen to four clicks and start playing.';
   timer = setTimeout(async () => { await wake(); if (!on || J !== me) return; J.a0 = pctx.currentTime + .3; J.p0 = heardAt(J.a0); J.heard0 = J.p0; J.lag0 = lag; J.e0 = J.p0 / 1000 - lag; J.clock = []; J.next = 0; eng.clicks = true; eng.warp = null; J.state = 'run'; jamTick(); }, 1900);
 }
 function jamKin() { // the family of the latest note in words
