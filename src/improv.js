@@ -24,22 +24,21 @@ function groups(K) { // the small ones first, then the ones that the chosen leve
   for (const [end, steps] of shapes) for (const d of SCALE[K.kind]) { const pcs = steps.map(v => mod(K.home + d + v)), id = [...pcs].sort((a, b) => a - b).join(); if (seen.has(id) || !pcs.every(K.owns)) continue; seen.add(id); list.push({ name: K.names[pcs[0]] + (end === 'penta' ? ' penta' : end), pcs, names: pcs.map(p => K.names[p]), whole: pcs.every(K.shows) }); }
   return list.map((g, i) => ({ g, i })).sort((a, b) => a.g.pcs.length - b.g.pcs.length || b.g.whole - a.g.whole || (b.g.pcs[0] === K.home) - (a.g.pcs[0] === K.home) || a.i - b.i).map(q => q.g);
 }
-// Follows the groups in two steps. An open group must get its notes without any other note in between, so every note leaves fewer groups open. When no group goes on, the note starts a new round. A full group moves up to the ones that are being played, and there it takes more than FREE other notes in a row to lose it
-const KEEP = 8, FREE = 2; // KEEP: clicks without any note of the group after which it is given up
+// Follows the groups in two steps. An open group must get its notes without any other note in between, so every note leaves fewer groups open. When no group goes on, the note starts a new round. A full group is kept until the end of the playing
+const KEEP = 8; // clicks without a new note after which the open groups are given up
 function tracker(list) {
-  let open = new Map(), up = [], last = null; const times = list.map(() => 0); // open: number of the group -> its played notes. up: the full ones, the oldest first
-  const old = b => { if (last && b - last.b > KEEP) { open.clear(); last = null; } up = up.filter(q => b - q.b <= KEEP); };
+  const open = new Map(), up = []; let last = null; // open: number of the group -> its played notes. up: the full ones, the oldest first
+  const old = b => { if (last && b - last.b > KEEP) { open.clear(); last = null; } };
   return {
     play(pc, b) { // a new note, of the key or outside it. The same note again changes nothing
-      old(b); if (last?.pc === pc) { this.ring(pc, b); return; } last = { pc, b };
-      for (const q of up) if (list[q.i].pcs.includes(pc)) { q.miss = 0; q.b = b; } else q.miss++; up = up.filter(q => q.miss <= FREE);
+      old(b); if (last?.pc === pc) { last.b = b; return; } last = { pc, b };
       for (const [i, lit] of open) if (list[i].pcs.includes(pc)) lit.add(pc); else open.delete(i);
-      if (!open.size) list.forEach((g, i) => { if (g.pcs.includes(pc) && !up.some(q => q.i === i)) open.set(i, new Set([pc])); });
-      for (const [i, lit] of open) if (lit.size === list[i].pcs.length) { open.delete(i); up.push({ i, miss: 0, b }); times[i]++; }
+      if (!open.size) list.forEach((g, i) => { if (g.pcs.includes(pc) && !up.includes(i)) open.set(i, new Set([pc])); });
+      for (const [i, lit] of open) if (lit.size === list[i].pcs.length) { open.delete(i); up.push(i); }
     },
-    ring(pc, b) { if (last?.pc !== pc) return; last.b = b; for (const q of up) if (list[q.i].pcs.includes(pc)) q.b = b; }, // the latest note still sounds
-    look(b) { old(b); return { open: list.map((g, i) => open.has(i) ? g.pcs.map(p => open.get(i).has(p)) : null), up: up.map(q => q.i) }; },
-    done: () => list.map((g, i) => ({ name: g.name, times: times[i] })).filter(q => q.times),
+    ring(pc, b) { if (last?.pc === pc) last.b = b; }, // the latest note still sounds
+    look(b) { old(b); return { open: list.map((g, i) => open.has(i) ? g.pcs.map(p => open.get(i).has(p)) : null), up: [...up] }; },
+    done: () => up.map(i => list[i].name),
   };
 }
 const keyName = (home, kind) => key(home, kind).title.split(' ')[0];
@@ -106,5 +105,5 @@ function advice(R) {
   const how = R.early > 2 * R.late ? `${R.early} notes came too early. Wait until you hear the click` : R.late > 2 * R.early ? `${R.late} notes came too late. Get your finger ready on the string before the click` : `Some notes came early and some late, often by ${R.far} ms. Count "one, two, three, four" with the clicks`;
   return `${how}.${slow ? ' A very slow click is hard to hit, because the wait is long. Try 80 bpm.' : R.bpm > 95 ? ' A slower tempo gives you more time.' : R.grid === 'the clicks' ? ' Stay on one note until it feels easy.' : ' Play only one note on every click.'}`;
 }
-root.BassImprov = { advice, OFF, LEVELS, LEAST, FRETS, KEEP, FREE, key, keyName, groups, tracker, pluck, volume, clean, flow, evaluate };
+root.BassImprov = { advice, OFF, LEVELS, LEAST, FRETS, KEEP, key, keyName, groups, tracker, pluck, volume, clean, flow, evaluate };
 })(typeof window === 'undefined' ? globalThis : window);

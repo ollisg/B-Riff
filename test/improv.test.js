@@ -35,8 +35,8 @@ for(const kind of ['major','minor'])for(let h=0;h<12;h++)for(const L of I.LEVELS
  let q=run();assert.equal(q.n,0);const one=run(33),two=run(33,36),three=run(33,36,40);console.log('open after one, two and three notes',one.n,two.n,three.n,three.up);assert(one.n>two.n&&two.n>three.n&&three.n>0);assert.deepEqual(two.open('Am'),[true,true,false]);assert.deepEqual(three.up,['Am']);
  assert.equal(run(33,36,38).open('Am'),null,'another note of the key closes an open circle');q=run(33,36,34);assert.equal(q.n,0,'so does a note outside the key');assert.deepEqual(run(33,36,34,40).open('Am'),[false,false,true]);
  assert.deepEqual(run(33,33,45,36,40).up,['Am'],'the same note again, also an octave up, changes nothing');
- assert(run(33,36,40,34,42).up.includes('Am'));assert(run(33,36,40,34,42,33,34,42).up.includes('Am'),'a note of the chord starts the count again');assert(!run(33,36,40,34,42,39).up.includes('Am'));
- assert(run(33,36,40,43).up.join()==='Am,Am7','a bigger chord goes on from a smaller one');assert.equal(run(33,36,40,'9',34).up.length,0,'forgotten in a long pause');assert.deepEqual(run(33,36,40,38,33,36,40).T.done().find(g=>g.name==='Am').times,1)}
+ assert.deepEqual(run(33,36,40,34,42,39,'20',33,36,40).up.filter(n=>n==='Am'),['Am'],'a full one stays, and only once');assert.equal(run(33,36,'9',40).open('Am')[0],false,'a long pause starts again');
+ assert(run(33,36,40,43).up.join()==='Am,Am7','a bigger chord goes on from a smaller one');assert.deepEqual(run(33,36,40,43).T.done(),['Am','Am7'])}
 {const K=I.key(9,'minor',I.LEVELS[0],2);assert(I.groups(K)[0].pcs.includes(K.pc(35)))} // tuned down: the sounding note counts
 // pauses and note length: hints that never touch the grade
 {const seq=(steps,len)=>{let b=0;const N=[];for(let i=0;b<48;i++){const d=steps[i%steps.length];N.push({b,e:b+len(d),midi:33,db:-20});b+=d}return N},F=(s,l)=>I.flow(seq(s,l),k),join=d=>d-.03,short=()=>.25;
