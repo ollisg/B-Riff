@@ -129,30 +129,15 @@ function pulse(k, sure) { // k: seconds in a beat. sure: the delay of the sound 
   };
 }
 // Which note rings now, for the picture. The raw pitch jumps to other octaves and drops out for a moment, so a shown note changes only for a good reason: a new pluck, or another pitch that stays
-function register(e, m) { // the same pitch an octave up or down, if the overtones say so. A string has both odd and even overtones: only even ones mean that the real note is an octave higher
-  const S = e.spectrum(4096, e.w4096), bw = e.fs / 4096, at = f => { const c = Math.round(f / bw); return Math.max(S[c - 1], S[c], S[c + 1]); }, sum = (m, hs) => hs.reduce((s, h) => s + at(h * e.toHz(m)), 1e-12), odd = [1, 3, 5, 7], even = [2, 4, 6, 8];
-  if (m < 46 && sum(m, odd) < .0015 * sum(m, even)) return m + 12; if (m - 12 >= 27.5 && sum(m - 12, odd) > .06 * sum(m - 12, even)) return m - 12; return m;
-}
 function ringing() {
-  let shown = null, since = 0, cand = null, at = 0, pluck = -1, gone = null, turn = 0; const val = (e, hz) => e.toMidi(hz) - e.offset / 100, mid = (e, n) => { const v = n.m ?? (n.p.length >= 3 ? med(n.p.slice(-7).map(q => q[1])) : null); return v === null ? null : v - e.offset / 100; };
+  let shown = null, since = 0, cand = null, at = 0, pluck = -1, gone = null; const val = (e, hz) => e.toMidi(hz) - e.offset / 100, mid = (e, n) => { const v = n.m ?? (n.p.length >= 5 && Math.max(...n.p.slice(-4).map(q => q[1])) - Math.min(...n.p.slice(-4).map(q => q[1])) < .6 ? med(n.p.slice(-4).map(q => q[1])) : null); return v === null ? null : v - e.offset / 100; };
   return e => { // e: the engine. Returns the note as midi, or null
     const t = e.time, n = e.notes.at(-1), raw = e.live && e.live < 240 ? val(e, e.live) : null, set = m => { shown = m; since = t; cand = null; gone = null; };
     if (n && n.ghost !== true && n.t > pluck) { const m = mid(e, n); if (m !== null && m < 58) { pluck = n.t; if (shown === null || Math.abs(m - shown) > .6) set(Math.round(m)); else { gone = null; since = t; } return shown; } } // a new pluck: its own middle pitch decides
     const near = raw !== null && shown !== null && Math.abs(raw - shown) < .75, octave = raw !== null && shown !== null && Math.abs(Math.abs(raw - shown) % 12 - 6) > 5.4;
-    if (raw === null || near || octave) cand = null; else { const m = Math.round(raw); if (m !== cand) { cand = m; at = t; } if (t - at > (shown === null ? .1 : .16)) set(m); }
-    const live = e.cur && !e.cur.damp && (raw !== null || e.cur.toneT && t - e.cur.toneT < .3); if (live || shown === null) gone = null; else gone ??= t; if (gone !== null && t - gone > .15 && t - since > .3) { shown = null; cand = null; }
-    if (shown !== null && raw !== null && t - since > .18 && t - since < .6) { const m = register(e, shown + e.offset / 100); if (Math.abs(m - shown - e.offset / 100) > 6) { if (++turn > 2) { shown = Math.round(m - e.offset / 100); turn = 0; } } else turn = 0; } // heard three times in a row
+    if (raw === null || near || octave) cand = null; else { const m = Math.round(raw); if (m !== cand) { cand = m; at = t; } if (t - at > (shown === null ? .1 : .25)) set(m); }
+    const live = e.cur && !e.cur.damp && (raw !== null || e.cur.toneT && t - e.cur.toneT < .3); if (live || shown === null) gone = null; else gone ??= t; if (gone !== null && t - gone > .5 && t - since > .3) { shown = null; cand = null; }
     return shown;
-  };
-}
-// Where on the neck a note was probably played. The same pitch is on several strings and the sound does not tell them apart, so this follows the hand: a place near the latest notes is likely, and a jump is not
-function hand(open, start, frets, ok = () => true) { // open: the open strings as midi, start: the fret where the hand is at first, ok(fret): is the place in use. Keeps the best few stories of the hand and returns [string, fret] of the best one
-  let H = [{ h: start, s: null, c: 0 }], was = H;
-  return (m, again = false) => { // again: the previous note was heard an octave wrong, and this is the same note
-    if (again) H = was; was = H;
-    const P = []; for (const all of [false, true]) { if (!P.length) open.forEach((o, i) => { const f = m - o; if (f >= 0 && f <= frets && (all || ok(f))) P.push([i, f]); }); } if (!P.length) return null;
-    const N = H.flatMap(q => P.map(([s, f]) => { const d = f - q.h, far = Math.abs(d); let c = .85 * q.c + (q.s === null ? 0 : .2 * Math.abs(s - q.s)), h = q.h; if (!f) c += .1 + .1 * Math.max(0, h - 4); else { c += .2 * far + Math.max(0, far - 2); h = far > 2 ? f - 2 * Math.sign(d) : h + .25 * d; } return { h, s, f, c }; })).sort((a, b) => a.c - b.c || a.f - b.f);
-    H = N.filter((q, i) => !N.slice(0, i).some(r => r.s === q.s && Math.abs(r.h - q.h) < 1)).slice(0, 10); const low = H[0].c; H = H.map(q => ({ ...q, c: q.c - low })); return [H[0].s, H[0].f];
   };
 }
 // What to do about the timing: what happened, and one thing to try. null when the timing is good
@@ -165,5 +150,5 @@ function advice(R) {
   const how = R.early > 2 * R.late ? `${R.early} ${R.early === 1 ? 'note' : 'notes'} came too early. Wait until you hear the click` : R.late > 2 * R.early ? `${R.late} ${R.late === 1 ? 'note' : 'notes'} came too late. Get your finger ready on the string before the click` : `Some notes came early and some late, often by ${R.far} ms. Count "one, two, three, four" with the clicks`;
   return `${how}.${slow ? ' A very slow click is hard to hit, because the wait is long. Try 80 bpm.' : R.bpm > 95 ? ' A slower tempo gives you more time.' : R.grid === 'the clicks' ? ' Stay on one note until it feels easy.' : R.per ? ' Stay on one count a little longer before you change to another.' : ' Play only one note on every click.'}`;
 }
-root.BassImprov = { advice, OFF, LEVELS, LEAST, FRETS, KEEP, key, keyName, groups, PICKS, pick, tracker, pluck, volume, clean, flow, pulse, ringing, register, hand, evaluate };
+root.BassImprov = { advice, OFF, LEVELS, LEAST, FRETS, KEEP, key, keyName, groups, PICKS, pick, tracker, pluck, volume, clean, flow, pulse, ringing, evaluate };
 })(typeof window === 'undefined' ? globalThis : window);
