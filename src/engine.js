@@ -181,7 +181,7 @@ class Engine {
     f.db = dB(e); f.hf = dB(hf); f.flat = Math.exp(lg / c) / (hf / c + 1e-14);
     const p2 = this.frames[this.frames.length - 2]; f.flux = 0;
     if (p2) for (let i = 2; i < 254; i++) { const v = Math.max(0, f.log[i] - Math.max(p2.log[i - 1], p2.log[i], p2.log[i + 1])); f.flux += v; }
-    this.floor = f.db < this.floor ? Math.max(-90, f.db) : Math.min(-48, this.floor + .004);
+    const held = this.cur?.toneT && f.t - this.cur.toneT < .5; this.floor = f.db < this.floor ? Math.max(-90, f.db) : Math.min(-48, this.floor + (held ? 0 : .004)); // the noise level rises slowly, but not while a note is heard: otherwise long playing without pauses would itself become the noise, and quiet notes would disappear
     f.on = f.db > Math.max(-62, this.floor + 9);
     if (this.fi++ % 2 === 0 && (f.on || this.cur)) { const p = this.pitch(); if (p) { f.hz = p.hz; f.clar = p.clar; } }
     this.frames.push(f); if (this.frames.length > 120) this.frames.shift();

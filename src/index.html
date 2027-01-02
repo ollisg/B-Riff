@@ -134,8 +134,9 @@ const pitch = () => $('a4').value * 2 ** (-$('drop').value / 12);
 
 // Fretboard of the Tune tab: shows every place where the ringing note can be played. Improv draws the notes of the key on it
 let mode = 'train', dots = [], jdots = [], JK = null, liveMidi = null;
+const strings = () => [43, 38, 33, 28, 23].slice(0, +$('strings').value); // the open strings from the top
 function board() {
-  const s = $('board'), W = s.clientWidth || 600, H = s.clientHeight || 236, n = +$('strings').value, open = [43, 38, 33, 28, 23].slice(0, n), F = 12, L = 34, top = 8, bh = H - 30, low = +$('drop').value, jam = mode === 'jam' ? JK : null, name = m => jam ? jam.name(m) : low ? FLATS[(m - low) % 12] : noteName(m).replace(/-?\d/, '');
+  const s = $('board'), W = s.clientWidth || 600, H = s.clientHeight || 236, n = +$('strings').value, open = strings(), F = 12, L = 34, top = 8, bh = H - 30, low = +$('drop').value, jam = mode === 'jam' ? JK : null, name = m => jam ? jam.name(m) : low ? FLATS[(m - low) % 12] : noteName(m).replace(/-?\d/, '');
   const x = f => L + (W - L - 6) * (1 - 2 ** (-f / 12)) / (1 - 2 ** (-F / 12)), y = i => top + bh * (i + .5) / n;
   let h = `<rect x="${L - 12}" y="${top - 7}" width="${W - L + 19}" height="${bh + 14}" rx="10" fill="#000"/><rect x="${L}" y="${top}" width="${W - L}" height="${bh}" fill="#000"/><rect x="${L}" y="${top + bh}" width="${W - L}" height="5" fill="#0004"/><rect x="${L - 5}" y="${top}" width="6" height="${bh}" fill="var(--ink)"/>`;
   for (let f = 1; f <= F; f++) h += `<rect x="${x(f) - 1.5}" y="${top}" width="3" height="${bh}" fill="var(--line)"/><text x="${(x(f) + x(f - 1)) / 2}" y="${H - 4}" fill="var(--ink)" font-size="13" text-anchor="middle">${f}</text>`;
@@ -428,15 +429,15 @@ function jamText() { playText('jHear', 'jam', 'Hear your take'); $('jHear').disa
 function jamNeck(open, x, y, L, top, bh) { // every place on the neck. Outside the chosen place on the neck the notes of the key are only small dots
   let h = ''; const at = f => f ? (x(f) + x(f - 1)) / 2 : L - 2;
   if (JK.level.area) { const a = JK.from ? x(JK.from - 1) + 3 : L - 18, b = x(JK.to) - 3; h += `<rect x="${a}" y="${top - 3}" width="${b - a}" height="${bh + 6}" rx="8" fill="#58c79522" stroke="#58c795" stroke-width="2"/>`; }
-  open.forEach((m, i) => { for (let f = 0; f <= IM.FRETS; f++) { const k = JK.kindOf(m + f), good = k === 'home' || k === 'good', area = JK.inside(f), r = !area ? 6 : good ? 15 : 12; h += `<g data-m="${m + f}" data-k="${k}" data-a="${+area}"><circle cx="${at(f)}" cy="${y(i)}" r="${r}"/><text x="${at(f)}" y="${y(i) + 5}" text-anchor="middle" font-weight="700">${JK.name(m + f)}</text><g></g></g>`; } });
+  open.forEach((m, i) => { for (let f = 0; f <= IM.FRETS; f++) { const k = JK.kindOf(m + f), good = k === 'home' || k === 'good', area = JK.inside(f), r = !area ? 6 : good ? 15 : 12; h += `<g data-m="${m + f}" data-s="${i}" data-f="${f}" data-k="${k}" data-a="${+area}"><circle cx="${at(f)}" cy="${y(i)}" r="${r}"/><text x="${at(f)}" y="${y(i) + 5}" text-anchor="middle" font-weight="700">${JK.name(m + f)}</text><g></g></g>`; } });
   return h;
 }
 function jamPaint() { // colours of the places: what the note is in the key, what rings now, and where a note outside the key could go next
   const near = new Set(jn.hint || []), kin = jn.kin !== null && $('jFam').value === '1' ? JK.family(jn.kin) : null, here = m => jdots.some(d => d.dataset.a === '1' && +d.dataset.m === m);
   const top = jamTop(), busy = J?.state === 'run'; // while playing, only the letters that matter are shown
   for (const d of jdots) {
-    const m = +d.dataset.m, k = d.dataset.k, area = d.dataset.a === '1', home = k === 'home', good = home || k === 'good', play = m === jn.m && (area || !here(m)), next = !play && near.has(m) && (area || !here(m)), rel = !play && !next && area && !!kin?.has(m), big = area || play || next, [c, t, ring] = d.children, mine = area && top?.g.pcs.includes(JK.pc(m)) ? top.c[0] : '', fill = play ? HUES.now : next ? HUES.next : rel ? HUES.kin : good ? HUES.good : HUES.out;
-    d.classList.toggle('now', play); c.setAttribute('fill', fill); c.setAttribute('r', !big ? 6 : play || next || good ? 15 : 12); c.setAttribute('stroke', home && big ? 'var(--ink)' : '#000'); c.setAttribute('stroke-width', home && big ? 4 : 2); if (home && play) c.setAttribute('stroke', HUES.good); d.setAttribute('opacity', big ? 1 : good ? .55 : 0); t.setAttribute('visibility', big && (!busy || good || play || next || rel || mine) ? 'visible' : 'hidden'); t.setAttribute('fill', play || next || good ? '#000' : 'var(--ink)'); if (mine !== (ring.dataset.c || '')) { ring.dataset.c = mine; const one = (v, w) => `<circle cx="${c.getAttribute('cx')}" cy="${c.getAttribute('cy')}" r="19.5" fill="none" stroke="${v}" stroke-width="${w}"/>`; ring.innerHTML = mine ? one('#000', 6.5) + one(mine, 3.5) : ''; }
+    const m = +d.dataset.m, k = d.dataset.k, area = d.dataset.a === '1', home = k === 'home', good = home || k === 'good', spot = !!jn.spot && +d.dataset.s === jn.spot[0] && +d.dataset.f === jn.spot[1], play = jn.m !== null && (spot || area && JK.pc(m) === JK.pc(jn.m)), next = !play && near.has(m) && (area || !here(m)), rel = !play && !next && area && !!kin?.has(m), big = area || play || next, [c, t, ring] = d.children, mine = area && top?.g.pcs.includes(JK.pc(m)) ? top.c[0] : '', fill = play ? HUES.now : next ? HUES.next : rel ? HUES.kin : good ? HUES.good : HUES.out;
+    d.classList.toggle('now', spot); c.setAttribute('fill', fill); c.setAttribute('r', !big ? 6 : play || next || good ? 15 : 12); c.setAttribute('stroke', home && big ? 'var(--ink)' : '#000'); c.setAttribute('stroke-width', home && big ? 4 : 2); if (home && play) c.setAttribute('stroke', HUES.good); d.setAttribute('opacity', big ? 1 : good ? .55 : 0); t.setAttribute('visibility', big && (!busy || good || play || next || rel || mine) ? 'visible' : 'hidden'); t.setAttribute('fill', play || next || good ? '#000' : 'var(--ink)'); if (mine !== (ring.dataset.c || '')) { ring.dataset.c = mine; const one = (v, w) => `<circle cx="${c.getAttribute('cx')}" cy="${c.getAttribute('cy')}" r="19.5" fill="none" stroke="${v}" stroke-width="${w}"/>`; ring.innerHTML = mine ? one('#000', 6.5) + one(mine, 3.5) : ''; }
   }
   jamNow();
 }
@@ -472,16 +473,16 @@ function jamFull() { // the active chord in words for a few clicks, and how to c
   if ((eng.time - J.e0) / J.k - J.upAt <= 4) return `${J.before ? `You changed from ${J.before.name} to ${g.name}` : `You are playing ${g.name}`}: ${and(g.names)}. Its notes have ${c[1]} rings on the neck.`;
   if (!J.maybe) return ''; const own = g.names.filter(n => !J.maybe.names.includes(n)); return `${J.maybe.name} went by. To change to it, play it once more${own.length ? ` without ${and(own)}` : ''}.`;
 }
-function jamLive(hz) { // a note counts after a short moment, so that the attack of the string does not flash wrong notes
-  if (!J || J.state !== 'run') return; const now = performance.now(), m = hz && hz < 240 ? Math.round(69 + 12 * Math.log2(hz / pitch()) - eng.offset / 100) : null; if (m !== jn.cand) { jn.cand = m; jn.at = now; }
-  if (m === jn.m || now - jn.at < (m === null ? 150 : 70)) return; jn.m = m;
+function jamLive() { // IM.ringing keeps the note steady, and IM.hand guesses on which string it is
+  if (!J || J.state !== 'run') return; const now = performance.now(), m = J.ring(eng), was = jn.m; if (m === was) return; jn.m = jn.cand = m; const octave = m !== null && was !== null && Math.abs(m - was) === 12 && now - jn.at < 700; jn.at = now;
+  jn.spot = m === null ? null : J.hand(m, octave);
   if (m !== null) {
     const k = JK.kindOf(m); const good = k === 'home' || k === 'good', came = good && jn.hint?.includes(m); put('note', JK.name(m)); put('cents', k === 'home' ? 'home note' : came ? 'nice move back' : k === 'good' ? 'in the key' : k === 'also' ? 'in the key, not one of the five' : 'outside the key'); jn.hint = good ? null : JK.next(m); jn.from = good ? null : m; jn.kin = good ? m : null;
   }
   jamPaint();
 }
 function jamStart() {
-  still(); const bpm = +$('jBpm').value, k = 60 / bpm, me = J = { state: 'wait', bpm, k, delays: [], seen: new Map(), n: 0 }; $('after').hidden = true; $('gr').textContent = $('cents').textContent = ''; $('gr').className = ''; $('note').textContent = '–'; jamKey(); J.sets = jamSets(); J.shown = ''; jamBar(); jamLock(); jamText(); $('say').textContent = 'Stay quiet for two seconds so I can learn the background hum. Then listen to four clicks and start playing.';
+  still(); const bpm = +$('jBpm').value, k = 60 / bpm, me = J = { state: 'wait', bpm, k, delays: [], seen: new Map(), n: 0 }; $('after').hidden = true; $('gr').textContent = $('cents').textContent = ''; $('gr').className = ''; $('note').textContent = '–'; jamKey(); J.sets = jamSets(); J.shown = ''; J.ring = IM.ringing(); J.hand = IM.hand(strings(), JK.from ? (JK.from + JK.to) / 2 : 6.5, IM.FRETS, f => JK.inside(f)); jamBar(); jamLock(); jamText(); $('say').textContent = 'Stay quiet for two seconds so I can learn the background hum. Then listen to four clicks and start playing.';
   timer = setTimeout(async () => { await wake(); if (!on || J !== me) return; J.a0 = pctx.currentTime + .3; J.p0 = heardAt(J.a0); J.heard0 = J.p0; J.lag0 = lag; J.e0 = J.p0 / 1000 - lag; J.clock = []; J.next = 0; eng.clicks = true; eng.warp = null; J.state = 'run'; jamPaint(); jamTick(); }, 1900);
 }
 function jamKin() { // the family of the latest note in words
@@ -683,7 +684,7 @@ const put = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }; 
 function tick() {
   if (on) {
     const hz = eng.live;
-    if (mode === 'tune') { tuneTick(); light(hz ? Math.round(69 + 12 * Math.log2(hz / pitch())) : null); } else if (mode === 'jam') jamLive(hz); else if (hold || !V || hz > 240); else if (hz) { const m = eng.toMidi(hz), r = Math.round(m - eng.offset / 100), c = Math.round((m - r) * 100); put('note', noteName(r)); put('cents', Math.abs(c) <= 6 ? 'in tune' : `${c > 0 ? '+' : '−'}${Math.abs(c)} cents`); } else put('cents', '');
+    if (mode === 'tune') { tuneTick(); light(hz ? Math.round(69 + 12 * Math.log2(hz / pitch())) : null); } else if (mode === 'jam') jamLive(); else if (hold || !V || hz > 240); else if (hz) { const m = eng.toMidi(hz), r = Math.round(m - eng.offset / 100), c = Math.round((m - r) * 100); put('note', noteName(r)); put('cents', Math.abs(c) <= 6 ? 'in tune' : `${c > 0 ? '+' : '−'}${Math.abs(c)} cents`); } else put('cents', '');
     $('lvl').style.width = Math.max(0, Math.min(100, (eng.level + 70) * 1.6)) + '%';
     if (eng.time > SR_MAX) stop();
   }
